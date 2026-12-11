@@ -1,8 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import HeroCanvas from '../components/three/HeroCanvas.tsx';
-import Narrative from '../components/sections/Narrative.tsx';
-import ServicesExplorer from '../components/sections/ServicesExplorer.tsx';
+import HeroCanvas from '../components/three/HeroCanvas';
+import Narrative from '../components/sections/Narrative';
+import ServicesExplorer from '../components/sections/ServicesExplorer';
 import FaqAccordion from '../components/ui/FaqAccordion.astro';
 import EnquiryForm from '../components/forms/EnquiryForm.astro';
 import { heroContent, audiences, processSteps, whyChooseUs, journeys } from '../lib/config/content';
@@ -32,37 +32,62 @@ const orgSchema = {
 
 <BaseLayout structuredData={orgSchema}>
   <!-- HERO -->
-  <section id="hero" class="relative overflow-hidden bg-midnight">
-    <div class="absolute inset-0 hero-grain" aria-hidden="true"></div>
-    <div class="relative h-[280px] w-full md:absolute md:inset-y-0 md:right-0 md:h-auto md:w-[58%]" aria-hidden="true">
+  <section id="hero" class="relative overflow-hidden bg-midnight pt-16 md:min-h-[680px] md:pt-0 lg:min-h-[760px]">
+    <!-- Atmospheric depth glows -->
+    <div
+      class="pointer-events-none absolute inset-0"
+      style="background: radial-gradient(ellipse 65% 60% at 72% 45%, rgba(28, 66, 118, 0.38), transparent 70%), radial-gradient(ellipse 45% 45% at 78% 38%, rgba(201, 166, 107, 0.14), transparent 65%), radial-gradient(ellipse 50% 50% at 15% 85%, rgba(16, 36, 62, 0.45), transparent 65%);"
+      aria-hidden="true"
+    ></div>
+
+    <!-- Single WebGL Hero Canvas: compact stage below mobile header, full-bleed universe on desktop -->
+    <div class="relative h-[310px] w-full sm:h-[360px] md:absolute md:inset-0 md:h-full" aria-hidden="true">
       <HeroCanvas client:load scrollTargetId="story" />
+      <!-- Mobile bottom blend into copy -->
+      <div class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-midnight via-midnight/70 to-transparent md:hidden"></div>
     </div>
-    <div class="container-site relative pb-16 pt-28 md:pb-24 md:pt-36 lg:pb-32 lg:pt-40">
-      <div class="max-w-[560px]">
-        <p class="eyebrow eyebrow-light">{heroContent.eyebrow}</p>
-        <h1 class="mt-4 font-display text-[38px] font-extrabold leading-[1.08] tracking-tight text-ivory sm:text-5xl lg:text-[64px]" style="text-wrap: balance">
+
+    <!-- Desktop left editorial legibility scrim (zero vertical seam) -->
+    <div
+      class="pointer-events-none absolute inset-0 hidden md:block"
+      style="background: linear-gradient(90deg, rgba(7,17,31,0.94) 0%, rgba(7,17,31,0.82) 34%, rgba(7,17,31,0.32) 56%, rgba(7,17,31,0.0) 76%);"
+      aria-hidden="true"
+    ></div>
+
+    <div class="container-site relative z-10 pb-12 pt-3 md:pb-24 md:pt-36 lg:pb-28 lg:pt-40">
+      <div class="max-w-[580px]">
+        <p class="inline-flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.2em] text-champagne md:text-xs">
+          <span class="inline-block h-px w-6 bg-champagne/80" aria-hidden="true"></span>
+          {heroContent.eyebrow}
+        </p>
+        <h1
+          class="mt-3.5 font-display text-[34px] font-extrabold leading-[1.07] tracking-tight text-ivory sm:text-5xl lg:text-[56px]"
+          style="text-wrap: balance"
+        >
           {heroContent.headline}
         </h1>
-        <p class="mt-5 text-base leading-relaxed text-muted-light md:text-lg">{heroContent.subcopy}</p>
-        <div class="mt-8 flex flex-wrap gap-3">
-          <a href={waReady ? buildWhatsAppUrl() : '#enquiry'} {...(waReady ? { target: '_blank', rel: 'noopener noreferrer' } : {})} class="btn-primary text-base" data-track="whatsapp-hero">
+        <p class="mt-4 max-w-[490px] text-[15px] leading-relaxed text-muted-light md:mt-5 md:text-lg">
+          {heroContent.subcopy}
+        </p>
+        <div class="mt-6 flex flex-wrap gap-3 md:mt-8">
+          <a href={waReady ? buildWhatsAppUrl() : '#enquiry'} {...(waReady ? { target: '_blank', rel: 'noopener noreferrer' } : {})} class="btn-primary text-[15px] md:text-base" data-track="whatsapp-hero">
             {heroContent.primaryCta.label}
           </a>
-          <a href={heroContent.secondaryCta.href} class="btn-secondary text-base">
+          <a href={heroContent.secondaryCta.href} class="btn-secondary text-[15px] md:text-base">
             {heroContent.secondaryCta.label}
           </a>
         </div>
-        <ul class="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-[13px] font-medium text-muted-light" aria-label="Service principles">
+        <ul class="mt-7 grid max-w-[500px] grid-cols-1 gap-x-5 gap-y-2 text-[13px] font-medium text-muted-light sm:grid-cols-2 md:mt-8" aria-label="Service principles">
           {heroContent.trustPoints.map((t) => (
-            <li class="flex items-center gap-1.5">
+            <li class="flex items-center gap-2">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C9A66B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-              {t}
+              <span>{t}</span>
             </li>
           ))}
         </ul>
       </div>
     </div>
-    <div class="h-px bg-gradient-to-r from-transparent via-champagne/40 to-transparent" aria-hidden="true"></div>
+    <div class="relative z-10 h-px bg-gradient-to-r from-transparent via-champagne/40 to-transparent" aria-hidden="true"></div>
   </section>
 
   <!-- TRUST STRIP -->
@@ -150,12 +175,12 @@ const orgSchema = {
         <p class="eyebrow">Business journeys</p>
         <h2 class="mt-3 font-display text-3xl font-bold leading-tight text-midnight">Start here, depending on your goal</h2>
         <div class="mt-8 space-y-4">
-          {journeys.map((j) => (
+          {journeys.map((j: (typeof journeys)[number]) => (
             <article class="rounded-2xl border border-light-border bg-ivory p-6">
               <h3 class="font-display text-lg font-bold text-ink">{j.title}</h3>
               <p class="mt-1.5 text-sm text-muted-dark">{j.copy}</p>
               <ul class="mt-3 flex flex-wrap gap-2">
-                {j.links.map((l) => (
+                {j.links.map((l: (typeof j.links)[number]) => (
                   <li><a href={l.href} class="inline-flex min-h-[36px] items-center rounded-lg border border-light-border bg-white px-3 py-1.5 text-[13px] font-semibold text-ink transition-colors hover:border-champagne hover:text-dark-gold-text">{l.label}</a></li>
                 ))}
               </ul>

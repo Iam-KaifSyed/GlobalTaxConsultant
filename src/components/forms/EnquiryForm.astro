@@ -2,16 +2,17 @@
 import { services } from '../../lib/services';
 import { businessConfig, whatsappReady, isPlaceholder } from '../../lib/config/business';
 
-interface Props { preselectedService?: string }
-const { preselectedService } = Astro.props;
+interface Props { preselectedService?: string; instanceId?: string }
+const { preselectedService, instanceId = 'enquiry' } = Astro.props;
+const uid = instanceId;
 
 const formEnabled = businessConfig.enquiry.formEnabled;
 const waReady = whatsappReady();
 const hasPhone = !isPlaceholder(businessConfig.contact.phoneDisplay);
 ---
 
-<section id="enquiry" class="rounded-2xl border border-light-border bg-white p-6 shadow-subtle md:p-8" aria-labelledby="enquiry-heading">
-  <h2 id="enquiry-heading" class="font-display text-xl font-bold text-midnight md:text-2xl">
+<section id="enquiry" class="rounded-2xl border border-light-border bg-white p-6 shadow-subtle md:p-8" aria-labelledby={`${uid}-heading`} data-enquiry-form>
+  <h2 id={`${uid}-heading`} class="font-display text-xl font-bold text-midnight md:text-2xl">
     {formEnabled ? 'Request a consultation' : 'Start your enquiry on WhatsApp'}
   </h2>
   <p class="mt-2 text-sm leading-relaxed text-muted-dark">
@@ -19,32 +20,32 @@ const hasPhone = !isPlaceholder(businessConfig.contact.phoneDisplay);
     <strong class="font-semibold text-ink">Please do not share PAN, Aadhaar, bank details, passwords or tax documents here.</strong>
   </p>
 
-  <form id="enquiry-form" class="mt-6 space-y-4" novalidate>
+  <form id={`${uid}-form`} class="mt-6 space-y-4" novalidate>
     <div class="grid gap-4 sm:grid-cols-2">
       <div>
-        <label for="field-name" class="mb-1.5 block text-sm font-semibold text-ink">Your name <span aria-hidden="true">*</span></label>
+        <label for={`${uid}-field-name`} class="mb-1.5 block text-sm font-semibold text-ink">Your name <span aria-hidden="true">*</span></label>
         <input
-          id="field-name" name="name" type="text" required autocomplete="name"
+          id={`${uid}-field-name`} name="name" type="text" required autocomplete="name"
           placeholder="Full name"
           class="min-h-[48px] w-full rounded-lg border border-light-border bg-white px-4 py-3 text-[15px] text-ink placeholder:text-muted-dark/60 focus:border-champagne focus:outline-none focus:ring-2 focus:ring-champagne/40"
-          aria-describedby="err-missing"
+          aria-describedby={`${uid}-err-missing`}
         />
       </div>
       <div>
-        <label for="field-phone" class="mb-1.5 block text-sm font-semibold text-ink">Phone number <span aria-hidden="true">*</span></label>
+        <label for={`${uid}-field-phone`} class="mb-1.5 block text-sm font-semibold text-ink">Phone number <span aria-hidden="true">*</span></label>
         <input
-          id="field-phone" name="phone" type="tel" required autocomplete="tel" inputmode="tel"
+          id={`${uid}-field-phone`} name="phone" type="tel" required autocomplete="tel" inputmode="tel"
           placeholder="98765 43210"
           class="min-h-[48px] w-full rounded-lg border border-light-border bg-white px-4 py-3 text-[15px] text-ink placeholder:text-muted-dark/60 focus:border-champagne focus:outline-none focus:ring-2 focus:ring-champagne/40"
-          aria-describedby="err-missing"
+          aria-describedby={`${uid}-err-missing`}
         />
       </div>
     </div>
 
     <div>
-      <label for="field-service" class="mb-1.5 block text-sm font-semibold text-ink">Service you need <span aria-hidden="true">*</span></label>
+      <label for={`${uid}-field-service`} class="mb-1.5 block text-sm font-semibold text-ink">Service you need <span aria-hidden="true">*</span></label>
       <select
-        id="field-service" name="service" required
+        id={`${uid}-field-service`} name="service" required
         class="min-h-[48px] w-full appearance-none rounded-lg border border-light-border bg-white px-4 py-3 text-[15px] text-ink focus:border-champagne focus:outline-none focus:ring-2 focus:ring-champagne/40"
       >
         <option value="">Select a service…</option>
@@ -56,24 +57,24 @@ const hasPhone = !isPlaceholder(businessConfig.contact.phoneDisplay);
     </div>
 
     <div>
-      <label for="field-message" class="mb-1.5 block text-sm font-semibold text-ink">Message <span class="font-normal text-muted-dark">(optional)</span></label>
+      <label for={`${uid}-field-message`} class="mb-1.5 block text-sm font-semibold text-ink">Message <span class="font-normal text-muted-dark">(optional)</span></label>
       <textarea
-        id="field-message" name="message" rows={3} maxlength={600}
+        id={`${uid}-field-message`} name="message" rows={3} maxlength={600}
         placeholder="Briefly describe what you need help with…"
         class="w-full resize-y rounded-lg border border-light-border bg-white px-4 py-3 text-[15px] text-ink placeholder:text-muted-dark/60 focus:border-champagne focus:outline-none focus:ring-2 focus:ring-champagne/40"
       ></textarea>
     </div>
 
     <label class="flex cursor-pointer items-start gap-3 text-sm text-muted-dark">
-      <input id="field-consent" type="checkbox" required class="mt-0.5 h-5 w-5 shrink-0 accent-[#79551F]" />
+      <input id={`${uid}-field-consent`} name="consent" type="checkbox" required class="mt-0.5 h-5 w-5 shrink-0 accent-[#79551F]" />
       <span>I agree to be contacted about my enquiry. I understand I should not share PAN, Aadhaar, bank details or documents in this form.</span>
     </label>
 
-    <p id="err-missing" class="hidden rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert"></p>
-    <p id="form-note" class="hidden rounded-lg border border-champagne/50 bg-ivory px-4 py-3 text-sm text-ink" role="status"></p>
+    <p id={`${uid}-err-missing`} class="hidden rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert"></p>
+    <p id={`${uid}-form-note`} class="hidden rounded-lg border border-champagne/50 bg-ivory px-4 py-3 text-sm text-ink" role="status"></p>
 
     <div class="flex flex-col gap-3 pt-1 sm:flex-row">
-      <button type="submit" id="submit-btn" class="btn-primary flex-1" disabled={false}>
+      <button type="submit" id={`${uid}-submit-btn`} class="btn-primary flex-1" disabled={false}>
         {formEnabled ? 'Send enquiry' : waReady ? 'Continue on WhatsApp →' : 'Continue →'}
       </button>
       {hasPhone && (
@@ -93,21 +94,30 @@ const hasPhone = !isPlaceholder(businessConfig.contact.phoneDisplay);
   </form>
 </section>
 
-<script define:vars={{ waReady, waNumber: businessConfig.contact.whatsappNumber }}>
+<script define:vars={{ waReady, waNumber: businessConfig.contact.whatsappNumber, uid }}>
+  // Scoped to this form instance: fields are found via the form element itself
+  // (name attributes), never duplicated global IDs, so multiple forms per page work.
   (function () {
-    var form = document.getElementById('enquiry-form');
+    var form = document.getElementById(uid + '-form');
     if (!form) return;
-    var err = document.getElementById('err-missing');
-    var note = document.getElementById('form-note');
-    var btn = document.getElementById('submit-btn');
+    var err = form.querySelector('[id$="-err-missing"]');
+    var note = form.querySelector('[id$="-form-note"]');
+    var btn = form.querySelector('[id$="-submit-btn"]');
+    var nameEl = form.querySelector('[name="name"]');
+    var phoneEl = form.querySelector('[name="phone"]');
+    var serviceEl = form.querySelector('[name="service"]');
+    var messageEl = form.querySelector('[name="message"]');
+    var consentEl = form.querySelector('[name="consent"]');
     var SUBMIT_KEY = 'gtc-enquiry-last';
 
     function showErr(msg) {
+      if (!err || !note) return;
       err.textContent = msg;
       err.classList.remove('hidden');
       note.classList.add('hidden');
     }
     function showNote(msg) {
+      if (!err || !note) return;
       note.textContent = msg;
       note.classList.remove('hidden');
       err.classList.add('hidden');
@@ -115,22 +125,19 @@ const hasPhone = !isPlaceholder(businessConfig.contact.phoneDisplay);
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      err.classList.add('hidden');
+      err?.classList.add('hidden');
 
-      var name = (document.getElementById('field-name') || {}).value || '';
-      var phone = (document.getElementById('field-phone') || {}).value || '';
-      var service = (document.getElementById('field-service') || {}).value || '';
-      var message = (document.getElementById('field-message') || {}).value || '';
-      var consent = (document.getElementById('field-consent') || {}).checked;
-
-      name = name.trim();
-      phone = phone.trim();
+      var name = (nameEl?.value || '').trim();
+      var phone = (phoneEl?.value || '').trim();
+      var service = serviceEl?.value || '';
+      var message = messageEl?.value || '';
+      var consent = !!consentEl?.checked;
       var digits = phone.replace(/\D/g, '');
 
-      if (name.length < 2) { showErr('Please enter your full name.'); (document.getElementById('field-name') || {}).focus(); return; }
-      if (digits.length < 10) { showErr('Please enter a valid phone number (at least 10 digits).'); (document.getElementById('field-phone') || {}).focus(); return; }
-      if (!service) { showErr('Please select a service.'); (document.getElementById('field-service') || {}).focus(); return; }
-      if (!consent) { showErr('Please confirm you agree to be contacted about your enquiry.'); return; }
+      if (name.length < 2) { showErr('Please enter your full name.'); nameEl?.focus(); return; }
+      if (digits.length < 10) { showErr('Please enter a valid phone number (at least 10 digits).'); phoneEl?.focus(); return; }
+      if (!service) { showErr('Please select a service.'); serviceEl?.focus(); return; }
+      if (!consent) { showErr('Please confirm you agree to be contacted about your enquiry.'); consentEl?.focus(); return; }
 
       // Duplicate prevention (client-side guard; server must also enforce when enabled)
       try {

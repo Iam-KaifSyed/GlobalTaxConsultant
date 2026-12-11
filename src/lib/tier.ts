@@ -7,33 +7,116 @@ export interface TierConfig {
   tier: Tier;
   dpr: number;
   sphereSegments: [number, number];
+  textureRes: 'hd' | 'sd';
   pointsCount: number;
   arcs: number;
   enableFloat: boolean;
   enableSparkles: boolean;
+  enableArtifacts: boolean;
+  enableEnv: boolean;
   frameloop: 'always' | 'demand';
   posterOnly: boolean;
+  reducedMotion?: boolean;
 }
 
 const configs: Record<Tier, TierConfig> = {
-  ULTRA: { tier: 'ULTRA', dpr: 1.5, sphereSegments: [64, 64], pointsCount: 900, arcs: 7, enableFloat: true, enableSparkles: true, frameloop: 'always', posterOnly: false },
-  HIGH: { tier: 'HIGH', dpr: 1.25, sphereSegments: [48, 48], pointsCount: 550, arcs: 5, enableFloat: true, enableSparkles: false, frameloop: 'always', posterOnly: false },
-  MEDIUM: { tier: 'MEDIUM', dpr: 1, sphereSegments: [32, 32], pointsCount: 280, arcs: 3, enableFloat: false, enableSparkles: false, frameloop: 'demand', posterOnly: false },
-  LOW: { tier: 'LOW', dpr: 1, sphereSegments: [24, 24], pointsCount: 0, arcs: 2, enableFloat: false, enableSparkles: false, frameloop: 'demand', posterOnly: false },
-  FALLBACK: { tier: 'FALLBACK', dpr: 1, sphereSegments: [16, 16], pointsCount: 0, arcs: 0, enableFloat: false, enableSparkles: false, frameloop: 'demand', posterOnly: true },
+  ULTRA: {
+    tier: 'ULTRA',
+    dpr: 1.75,
+    sphereSegments: [72, 72],
+    textureRes: 'hd',
+    pointsCount: 220,
+    arcs: 7,
+    enableFloat: true,
+    enableSparkles: true,
+    enableArtifacts: true,
+    enableEnv: true,
+    frameloop: 'always',
+    posterOnly: false,
+  },
+  HIGH: {
+    tier: 'HIGH',
+    dpr: 1.5,
+    sphereSegments: [56, 56],
+    textureRes: 'hd',
+    pointsCount: 160,
+    arcs: 6,
+    enableFloat: true,
+    enableSparkles: true,
+    enableArtifacts: true,
+    enableEnv: true,
+    frameloop: 'always',
+    posterOnly: false,
+  },
+  MEDIUM: {
+    tier: 'MEDIUM',
+    dpr: 1.25,
+    sphereSegments: [40, 40],
+    textureRes: 'sd',
+    pointsCount: 90,
+    arcs: 4,
+    enableFloat: true,
+    enableSparkles: false,
+    enableArtifacts: true,
+    enableEnv: true,
+    frameloop: 'always',
+    posterOnly: false,
+  },
+  LOW: {
+    tier: 'LOW',
+    dpr: 1,
+    sphereSegments: [32, 32],
+    textureRes: 'sd',
+    pointsCount: 0,
+    arcs: 3,
+    enableFloat: false,
+    enableSparkles: false,
+    enableArtifacts: false,
+    enableEnv: false,
+    frameloop: 'demand',
+    posterOnly: false,
+  },
+  FALLBACK: {
+    tier: 'FALLBACK',
+    dpr: 1,
+    sphereSegments: [16, 16],
+    textureRes: 'sd',
+    pointsCount: 0,
+    arcs: 0,
+    enableFloat: false,
+    enableSparkles: false,
+    enableArtifacts: false,
+    enableEnv: false,
+    frameloop: 'demand',
+    posterOnly: true,
+  },
 };
 
-export function tierConfig(tier: Tier): TierConfig {
-  return configs[tier];
+export function tierConfig(tier: Tier, reducedMotion = false): TierConfig {
+  const base = configs[tier];
+  if (!reducedMotion || tier === 'FALLBACK') return base;
+  // Respect prefers-reduced-motion: render a crisp static 3D frame with zero continuous motion.
+  return {
+    ...base,
+    enableFloat: false,
+    enableSparkles: false,
+    frameloop: 'demand',
+    reducedMotion: true,
+  };
+}
+
+export function isReducedMotionPreferred(): boolean {
+  if (typeof window === 'undefined') return false;
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
 export function detectTier(): Tier {
   if (typeof window === 'undefined') return 'FALLBACK';
 
-  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (prefersReduced) return 'FALLBACK';
-
-  const nav = navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string }; deviceMemory?: number };
+  const nav = navigator as Navigator & {
+    connection?: { saveData?: boolean; effectiveType?: string };
+    deviceMemory?: number;
+  };
   if (nav.connection?.saveData) return 'FALLBACK';
   if (nav.connection?.effectiveType === '2g' || nav.connection?.effectiveType === 'slow-2g') return 'FALLBACK';
 

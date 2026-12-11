@@ -3,7 +3,7 @@ export const siteSeo = {
   titleTemplate: '%s | Global Tax Consultant',
   description:
     'Professional assistance with income tax returns, GST registration, company & firm registration, FSSAI food licence, trade licence, trademark, IEC and more. Book a consultation.',
-  ogImage: '/og-cover.svg',
+  ogImage: '/og-cover.jpg',
   locale: 'en_IN',
 } as const;
 
