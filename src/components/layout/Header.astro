@@ -1,25 +1,34 @@
 ---
 import { services, categories } from '../../lib/services';
 import { buildWhatsAppUrl, whatsappReady } from '../../lib/config/business';
+import { THEME_LIST, THEME_STORAGE_KEY, THEME_EVENT, DEFAULT_THEME_ID } from '../../lib/config/themes';
+import ThemeSwitcher from './ThemeSwitcher.astro';
 
 const waReady = whatsappReady();
 const currentPath = Astro.url.pathname;
+const themeMeta = THEME_LIST.map((t) => ({
+  id: t.id,
+  name: t.name,
+  isLight: t.isLight,
+  themeColor: t.themeColor,
+  swatches: t.swatches,
+}));
 ---
 
 <header id="site-header" class="fixed inset-x-0 top-0 z-50 transition-all duration-300">
   <div class="container-site">
     <div class="flex h-16 items-center justify-between gap-4 md:h-[76px]">
-      <a href="/" class="group flex items-center gap-3 text-ivory" aria-label="Global Tax Consultant — home">
-        <span class="grid h-10 w-10 place-items-center rounded-xl border border-champagne/40 bg-midnight/90 text-champagne shadow-[0_0_20px_rgba(201,166,107,0.18)] transition-transform duration-300 group-hover:scale-105" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+      <a href="/" class="group flex min-w-0 items-center gap-2.5 text-ivory sm:gap-3 lg:shrink-0" aria-label="Global Tax Consultant — home">
+        <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-champagne/40 bg-midnight/90 text-champagne shadow-[0_0_20px_color-mix(in_srgb,var(--color-champagne)_18%,transparent)] transition-transform duration-300 group-hover:scale-105 sm:h-10 sm:w-10" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
             <rect x="3" y="10" width="4" height="10" rx="0.8" stroke="currentColor" stroke-width="1.8"/>
             <rect x="10" y="4" width="4" height="16" rx="0.8" fill="currentColor"/>
             <rect x="17" y="7" width="4" height="13" rx="0.8" stroke="currentColor" stroke-width="1.8"/>
-            <path d="M2 20.5H22" stroke="#F7F5EF" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M2 20.5H22" stroke="var(--color-ivory)" stroke-width="1.8" stroke-linecap="round"/>
           </svg>
         </span>
-        <span class="leading-tight">
-          <span class="block font-display text-sm font-extrabold tracking-tight text-ivory md:text-base">
+        <span class="min-w-0 leading-tight">
+          <span class="block truncate font-display text-[13px] font-extrabold tracking-tight text-ivory sm:text-sm md:text-base lg:whitespace-nowrap">
             GLOBAL TAX <span class="text-champagne">CONSULTANT</span>
           </span>
           <span class="hidden font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-muted-light sm:block">
@@ -32,7 +41,7 @@ const currentPath = Astro.url.pathname;
         <div class="group relative">
           <button
             type="button"
-            class="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-semibold text-ivory/90 transition-colors hover:bg-white/5 hover:text-champagne"
+            class="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-semibold text-ivory/90 transition-colors hover:bg-ivory/5 hover:text-champagne"
             aria-haspopup="true"
             aria-expanded="false"
             data-menu-button
@@ -78,35 +87,42 @@ const currentPath = Astro.url.pathname;
             </div>
           </div>
         </div>
-        <a href="/#journey" class="inline-flex min-h-[44px] items-center rounded-lg px-3.5 py-2 text-sm font-semibold text-ivory/90 transition-colors hover:bg-white/5 hover:text-champagne">Journey</a>
-        <a href="/#readiness" class="inline-flex min-h-[44px] items-center rounded-lg px-3.5 py-2 text-sm font-semibold text-ivory/90 transition-colors hover:bg-white/5 hover:text-champagne">Stage Planner</a>
-        <a href="/about" class:list={['inline-flex min-h-[44px] items-center rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors hover:bg-white/5 hover:text-champagne', currentPath === '/about' ? 'text-champagne' : 'text-ivory/90']}>About</a>
-        <a href="/contact" class:list={['inline-flex min-h-[44px] items-center rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors hover:bg-white/5 hover:text-champagne', currentPath === '/contact' ? 'text-champagne' : 'text-ivory/90']}>Contact</a>
+        <a href="/#journey" class="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-ivory/90 transition-colors hover:bg-ivory/5 hover:text-champagne">Journey</a>
+        <a href="/#readiness" class="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-ivory/90 transition-colors hover:bg-ivory/5 hover:text-champagne">Stage Planner</a>
+        <a href="/about" class:list={['inline-flex min-h-[44px] items-center whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold transition-colors hover:bg-ivory/5 hover:text-champagne', currentPath === '/about' ? 'text-champagne' : 'text-ivory/90']}>About</a>
+        <a href="/contact" class:list={['inline-flex min-h-[44px] items-center whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold transition-colors hover:bg-ivory/5 hover:text-champagne', currentPath === '/contact' ? 'text-champagne' : 'text-ivory/90']}>Contact</a>
+        <div class="ml-1 shrink-0">
+          <ThemeSwitcher variant="desktop" />
+        </div>
         <a
           href={waReady ? buildWhatsAppUrl() : '/contact'}
           {...(waReady ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-          class="btn-primary btn-shimmer ml-2 !min-h-[42px] !rounded-xl !px-5 !py-2 text-sm"
+          class="btn-primary btn-shimmer ml-2 shrink-0 whitespace-nowrap !min-h-[42px] !rounded-xl !px-5 !py-2 text-sm"
           data-track="whatsapp-header"
         >
           Book Consultation
         </a>
       </nav>
 
-      <button
-        type="button"
-        class="grid h-11 w-11 place-items-center rounded-lg border border-white/10 bg-midnight/40 text-ivory backdrop-blur-md hover:border-champagne/50 hover:text-champagne lg:hidden"
-        aria-label="Open menu"
-        aria-expanded="false"
-        aria-controls="mobile-nav"
-        data-mobile-toggle
-      >
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-      </button>
+      <div class="flex shrink-0 items-center gap-2 lg:hidden">
+        <ThemeSwitcher variant="mobile-icon" />
+        <button
+          type="button"
+          class="grid h-11 w-11 place-items-center rounded-xl border border-ivory/15 bg-midnight/45 text-ivory backdrop-blur-md hover:border-champagne/50 hover:text-champagne"
+          aria-label="Open menu"
+          aria-expanded="false"
+          aria-controls="mobile-nav"
+          data-mobile-toggle
+        >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
     </div>
   </div>
 
   <div id="mobile-nav" class="hidden border-t border-dark-border bg-midnight/98 backdrop-blur-2xl lg:hidden" data-mobile-panel>
     <nav class="container-site max-h-[calc(100dvh-64px)] overflow-y-auto py-5" aria-label="Mobile">
+      <ThemeSwitcher variant="mobile-grid" />
       <div class="mb-4 grid grid-cols-2 gap-2">
         <a href="/#journey" class="rounded-xl border border-dark-border bg-royal-navy/50 px-3.5 py-2.5 text-sm font-semibold text-ivory">7-Stage Journey</a>
         <a href="/#readiness" class="rounded-xl border border-dark-border bg-royal-navy/50 px-3.5 py-2.5 text-sm font-semibold text-ivory">Stage Planner</a>
@@ -116,15 +132,15 @@ const currentPath = Astro.url.pathname;
           <p class="mb-1.5 px-1 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-champagne">{cat}</p>
           <ul class="space-y-0.5">
             {services.filter((s) => s.category === cat).map((s) => (
-              <li><a href={`/services/${s.slug}`} class="block min-h-[44px] rounded-lg px-3 py-2.5 text-[15px] font-medium text-ivory hover:bg-white/10">{s.title}</a></li>
+              <li><a href={`/services/${s.slug}`} class="block min-h-[44px] rounded-lg px-3 py-2.5 text-[15px] font-medium text-ivory hover:bg-ivory/10">{s.title}</a></li>
             ))}
           </ul>
         </div>
       ))}
       <div class="mt-4 space-y-0.5 border-t border-dark-border pt-4">
-        <a href="/about" class="block min-h-[44px] rounded-lg px-3 py-2.5 font-semibold text-ivory hover:bg-white/10">About</a>
-        <a href="/faqs" class="block min-h-[44px] rounded-lg px-3 py-2.5 font-semibold text-ivory hover:bg-white/10">FAQs</a>
-        <a href="/contact" class="block min-h-[44px] rounded-lg px-3 py-2.5 font-semibold text-ivory hover:bg-white/10">Contact</a>
+        <a href="/about" class="block min-h-[44px] rounded-lg px-3 py-2.5 font-semibold text-ivory hover:bg-ivory/10">About</a>
+        <a href="/faqs" class="block min-h-[44px] rounded-lg px-3 py-2.5 font-semibold text-ivory hover:bg-ivory/10">FAQs</a>
+        <a href="/contact" class="block min-h-[44px] rounded-lg px-3 py-2.5 font-semibold text-ivory hover:bg-ivory/10">Contact</a>
         <a href={waReady ? buildWhatsAppUrl() : '/contact'} {...(waReady ? { target: '_blank', rel: 'noopener noreferrer' } : {})} class="btn-primary mt-3 w-full" data-track="whatsapp-mobile">
           Book a consultation
         </a>
@@ -177,5 +193,182 @@ const currentPath = Astro.url.pathname;
         }
       });
     });
+  })();
+</script>
+
+<script is:inline define:vars={{ themeMeta, THEME_STORAGE_KEY, THEME_EVENT, DEFAULT_THEME_ID }}>
+  (function () {
+    var BY_ID = {};
+    for (var i = 0; i < themeMeta.length; i++) {
+      BY_ID[themeMeta[i].id] = themeMeta[i];
+    }
+
+    var transitionTimer = null;
+
+    function getCurrentId() {
+      var attr = document.documentElement.getAttribute('data-theme');
+      if (attr && BY_ID[attr]) return attr;
+      try {
+        var saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+        if (saved && BY_ID[saved]) return saved;
+      } catch (_) {}
+      return DEFAULT_THEME_ID;
+    }
+
+    function syncUI(id) {
+      var t = BY_ID[id] || BY_ID[DEFAULT_THEME_ID];
+      if (!t) return;
+
+      document.querySelectorAll('[data-theme-active-label]').forEach(function (el) {
+        el.textContent = t.name;
+      });
+      document.querySelectorAll('[data-theme-active-dot]').forEach(function (el) {
+        el.style.backgroundColor = t.swatches[1];
+      });
+      document.querySelectorAll('[data-theme-option]').forEach(function (btn) {
+        var isCurrent = btn.getAttribute('data-theme-option') === t.id;
+        btn.setAttribute('aria-checked', isCurrent ? 'true' : 'false');
+        var check = btn.querySelector('[data-theme-check]');
+        if (check) {
+          check.classList.toggle('opacity-100', isCurrent);
+          check.classList.toggle('opacity-0', !isCurrent);
+        }
+        if (btn.getAttribute('role') === 'radio') {
+          btn.classList.toggle('border-champagne', isCurrent);
+          btn.classList.toggle('bg-champagne/15', isCurrent);
+          btn.classList.toggle('border-dark-border', !isCurrent);
+        } else {
+          btn.classList.toggle('bg-champagne/15', isCurrent);
+        }
+      });
+    }
+
+    function setTheme(id, animate) {
+      var t = BY_ID[id];
+      if (!t) return;
+      var root = document.documentElement;
+      var rm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (animate && !rm) {
+        root.classList.add('theme-transitioning');
+        if (transitionTimer) clearTimeout(transitionTimer);
+        transitionTimer = setTimeout(function () {
+          root.classList.remove('theme-transitioning');
+          transitionTimer = null;
+        }, 380);
+      }
+      root.setAttribute('data-theme', t.id);
+      root.style.colorScheme = t.isLight ? 'light' : 'dark';
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', t.themeColor);
+      try {
+        window.localStorage.setItem(THEME_STORAGE_KEY, t.id);
+      } catch (_) {}
+      syncUI(t.id);
+      window.dispatchEvent(new CustomEvent(THEME_EVENT, { detail: { themeId: t.id } }));
+    }
+
+    function closeAllMenus(exceptContainer) {
+      document.querySelectorAll('[data-theme-switcher]').forEach(function (wrap) {
+        if (exceptContainer && wrap === exceptContainer) return;
+        var btn = wrap.querySelector('[data-theme-trigger]');
+        var menu = wrap.querySelector('[data-theme-menu]');
+        if (btn) btn.setAttribute('aria-expanded', 'false');
+        if (menu) {
+          menu.classList.add('invisible', 'pointer-events-none', 'opacity-0', 'scale-95');
+          menu.classList.remove('visible', 'pointer-events-auto', 'opacity-100', 'scale-100');
+        }
+      });
+    }
+
+    function toggleMenu(wrap, forceOpen) {
+      var btn = wrap.querySelector('[data-theme-trigger]');
+      var menu = wrap.querySelector('[data-theme-menu]');
+      if (!btn || !menu) return;
+      var isOpen = btn.getAttribute('aria-expanded') === 'true';
+      var nextOpen = typeof forceOpen === 'boolean' ? forceOpen : !isOpen;
+      closeAllMenus(nextOpen ? wrap : null);
+      btn.setAttribute('aria-expanded', String(nextOpen));
+      if (nextOpen) {
+        menu.classList.remove('invisible', 'pointer-events-none', 'opacity-0', 'scale-95');
+        menu.classList.add('visible', 'pointer-events-auto', 'opacity-100', 'scale-100');
+      } else {
+        menu.classList.add('invisible', 'pointer-events-none', 'opacity-0', 'scale-95');
+        menu.classList.remove('visible', 'pointer-events-auto', 'opacity-100', 'scale-100');
+      }
+    }
+
+    document.querySelectorAll('[data-theme-switcher]').forEach(function (wrap) {
+      var btn = wrap.querySelector('[data-theme-trigger]');
+      var menu = wrap.querySelector('[data-theme-menu]');
+      if (!btn || !menu) return;
+
+      btn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        toggleMenu(wrap);
+      });
+
+      btn.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') {
+          if (btn.getAttribute('aria-expanded') !== 'true') {
+            e.preventDefault();
+            toggleMenu(wrap, true);
+            var first = menu.querySelector('[data-theme-option]');
+            if (first) first.focus();
+          }
+        } else if (e.key === 'Escape') {
+          toggleMenu(wrap, false);
+        }
+      });
+
+      menu.addEventListener('keydown', function (e) {
+        var items = Array.prototype.slice.call(menu.querySelectorAll('[data-theme-option]'));
+        var idx = items.indexOf(document.activeElement);
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          toggleMenu(wrap, false);
+          btn.focus();
+        } else if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          var next = items[(idx + 1) % items.length];
+          if (next) next.focus();
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          var prev = items[(idx - 1 + items.length) % items.length];
+          if (prev) prev.focus();
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          if (items[0]) items[0].focus();
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          if (items[items.length - 1]) items[items.length - 1].focus();
+        }
+      });
+    });
+
+    document.querySelectorAll('[data-theme-option]').forEach(function (opt) {
+      opt.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var id = opt.getAttribute('data-theme-option');
+        if (id) setTheme(id, true);
+        closeAllMenus();
+      });
+    });
+
+    document.addEventListener('click', function (e) {
+      var target = e.target;
+      if (!target || !target.closest || !target.closest('[data-theme-switcher]')) {
+        closeAllMenus();
+      }
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeAllMenus();
+    });
+
+    window.addEventListener(THEME_EVENT, function (e) {
+      if (e && e.detail && e.detail.themeId) syncUI(e.detail.themeId);
+    });
+
+    syncUI(getCurrentId());
   })();
 </script>

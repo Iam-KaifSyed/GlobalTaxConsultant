@@ -74,7 +74,6 @@ export function createGlobeTextures(resolution: 'hd' | 'sd' = 'hd'): GlobeTextur
     cCtx.fillStyle = landGrad;
     cCtx.fill();
 
-    // Subtle crisp champagne coastline
     cCtx.strokeStyle = 'rgba(201, 166, 107, 0.78)';
     cCtx.lineWidth = Math.max(1.2, 2.2 * scale);
     cCtx.lineJoin = 'round';
@@ -86,7 +85,6 @@ export function createGlobeTextures(resolution: 'hd' | 'sd' = 'hd'): GlobeTextur
   for (const poly of CONTINENT_POLYGONS) {
     tracePolygon(cCtx, poly, w, h);
   }
-  // Clip each continent individually would overwrite; draw subtle gold micro-dots globally over land via composite
   cCtx.globalCompositeOperation = 'source-atop';
   cCtx.fillStyle = 'rgba(201, 166, 107, 0.07)';
   const step = Math.max(6, Math.round(10 * scale));
@@ -97,7 +95,7 @@ export function createGlobeTextures(resolution: 'hd' | 'sd' = 'hd'): GlobeTextur
   }
   cCtx.restore();
 
-  // Subtle warm brushed-gold inlay spotlight over India
+  // Warm brushed-gold inlay spotlight over India
   tracePolygon(cCtx, INDIA_POLYGON, w, h);
   cCtx.fillStyle = 'rgba(196, 154, 86, 0.34)';
   cCtx.fill();
@@ -105,7 +103,7 @@ export function createGlobeTextures(resolution: 'hd' | 'sd' = 'hd'): GlobeTextur
   cCtx.lineWidth = Math.max(1.4, 2.6 * scale);
   cCtx.stroke();
 
-  // 2. Bump Map (raised continental plateau + feathered coastal shelf)
+  // 2. Bump Map
   const bumpCanvas = document.createElement('canvas');
   bumpCanvas.width = w;
   bumpCanvas.height = h;
@@ -123,31 +121,27 @@ export function createGlobeTextures(resolution: 'hd' | 'sd' = 'hd'): GlobeTextur
   }
   bCtx.restore();
 
-  // Extra slight elevation for India hub region
   tracePolygon(bCtx, INDIA_POLYGON, w, h);
   bCtx.fillStyle = '#F5F5F5';
   bCtx.fill();
 
-  // 3. Roughness Map (ocean smoother & reflective; land brushed satin)
+  // 3. Roughness Map
   const roughCanvas = document.createElement('canvas');
   roughCanvas.width = w;
   roughCanvas.height = h;
   const rCtx = roughCanvas.getContext('2d')!;
-  // Ocean: roughness ~0.32 (grey 82)
   rCtx.fillStyle = '#525252';
   rCtx.fillRect(0, 0, w, h);
   for (const poly of CONTINENT_POLYGONS) {
     tracePolygon(rCtx, poly, w, h);
-    // Land: brushed satin ~0.48 (grey 122)
     rCtx.fillStyle = '#7A7A7A';
     rCtx.fill();
-    // Coastline rim: bright specular edge (roughness ~0.2)
     rCtx.strokeStyle = '#303030';
     rCtx.lineWidth = Math.max(1.5, 3 * scale);
     rCtx.stroke();
   }
 
-  // 4. Emissive Map (luminous gold coastlines + city glow nodes)
+  // 4. Emissive Map
   const emissiveCanvas = document.createElement('canvas');
   emissiveCanvas.width = w;
   emissiveCanvas.height = h;

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { DEFAULT_THEME_ID, THEMES, type SceneAccentTokens } from '../../lib/config/themes';
 
 export interface EmpireTextures {
   facadeMap: THREE.CanvasTexture;
@@ -12,6 +13,7 @@ export interface EmpireTextures {
   laptopScreenMap: THREE.CanvasTexture;
   phoneScreenMap: THREE.CanvasTexture;
   plinthMap: THREE.CanvasTexture;
+  updatePlinth: (accent: SceneAccentTokens) => void;
   dispose: () => void;
 }
 
@@ -46,27 +48,75 @@ function drawRoundRect(
   ctx.roundRect(x, y, w, h, r);
 }
 
-export function createEmpireTextures(res: 'hd' | 'sd' = 'hd'): EmpireTextures {
+function hexToRgba(hex: string, alpha: number): string {
+  const c = new THREE.Color(hex);
+  return `rgba(${Math.round(c.r * 255)}, ${Math.round(c.g * 255)}, ${Math.round(c.b * 255)}, ${alpha})`;
+}
+
+function drawPlinthCompass(
+  pCtx: CanvasRenderingContext2D,
+  size: number,
+  s: number,
+  accent: SceneAccentTokens,
+) {
+  pCtx.fillStyle = '#091527';
+  pCtx.fillRect(0, 0, size, size);
+  const cxp = size / 2;
+  const cyp = size / 2;
+
+  // Platform highlight concentric rings (selective theme accent)
+  pCtx.strokeStyle = hexToRgba(accent.ringPrimary, 0.38);
+  pCtx.lineWidth = Math.max(1.5, 2.2 * s);
+  [0.2, 0.31, 0.43, 0.47].forEach((rFrac) => {
+    pCtx.beginPath();
+    pCtx.arc(cxp, cyp, size * rFrac, 0, Math.PI * 2);
+    pCtx.stroke();
+  });
+
+  // Subtle neutral radial paving seams
+  pCtx.strokeStyle = 'rgba(130, 175, 226, 0.14)';
+  pCtx.lineWidth = Math.max(1, 1.4 * s);
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    pCtx.beginPath();
+    pCtx.moveTo(cxp + Math.cos(a) * size * 0.2, cyp + Math.sin(a) * size * 0.2);
+    pCtx.lineTo(cxp + Math.cos(a) * size * 0.47, cyp + Math.sin(a) * size * 0.47);
+    pCtx.stroke();
+  }
+
+  // Precision degree tick marks (selective theme accent)
+  pCtx.strokeStyle = hexToRgba(accent.accentBright, 0.5);
+  for (let i = 0; i < 72; i++) {
+    const a = (i / 72) * Math.PI * 2;
+    const inner = i % 6 === 0 ? 0.39 : 0.415;
+    pCtx.beginPath();
+    pCtx.moveTo(cxp + Math.cos(a) * size * inner, cyp + Math.sin(a) * size * inner);
+    pCtx.lineTo(cxp + Math.cos(a) * size * 0.43, cyp + Math.sin(a) * size * 0.43);
+    pCtx.stroke();
+  }
+}
+
+export function createEmpireTextures(
+  res: 'hd' | 'sd' = 'hd',
+  accent: SceneAccentTokens = THEMES[DEFAULT_THEME_ID].scene,
+): EmpireTextures {
   const size = res === 'hd' ? 1024 : 512;
   const s = size / 1024;
 
   // ---------------------------------------------------------------------------
-  // 1. Architectural Curtain-Wall Glass Facade (Color, Emissive, Bump, Roughness)
+  // 1. Architectural Curtain-Wall Glass Facade (Realistic Royal Gold Baseline)
   // ---------------------------------------------------------------------------
   const [fCan, fCtx] = makeCanvas(size, size);
   const [eCan, eCtx] = makeCanvas(size, size);
   const [bCan, bCtx] = makeCanvas(size, size);
   const [rCan, rCtx] = makeCanvas(size, size);
 
-  // Dark anodized spandrel & structural frame base
   fCtx.fillStyle = '#091526';
   fCtx.fillRect(0, 0, size, size);
   eCtx.fillStyle = '#000000';
   eCtx.fillRect(0, 0, size, size);
-  // Mullions raised slightly above recessed glass
   bCtx.fillStyle = '#D8D8D8';
   bCtx.fillRect(0, 0, size, size);
-  // Frame satin roughness ~0.36
   rCtx.fillStyle = '#5C5C5C';
   rCtx.fillRect(0, 0, size, size);
 
@@ -78,11 +128,9 @@ export function createEmpireTextures(res: 'hd' | 'sd' = 'hd'): EmpireTextures {
   const mulY = cellH * 0.12;
 
   for (let r = 0; r < rows; r++) {
-    // Structural spandrel beam per floor
     const floorY = r * cellH;
     fCtx.fillStyle = '#0D1E36';
     fCtx.fillRect(0, floorY, size, cellH * 0.24);
-    // Subtle champagne architectural trim strip every 4th floor
     if (r % 4 === 0) {
       fCtx.fillStyle = '#8F7143';
       fCtx.fillRect(0, floorY + cellH * 0.06, size, Math.max(1, cellH * 0.05));
@@ -94,13 +142,11 @@ export function createEmpireTextures(res: 'hd' | 'sd' = 'hd'): EmpireTextures {
       const gw = cellW - mulX * 2;
       const gh = cellH * 0.76 - mulY * 0.9;
 
-      // Recessed glass pane in bump & glossy mirror-like glass in roughness
       bCtx.fillStyle = '#404040';
       bCtx.fillRect(gx, gy, gw, gh);
-      rCtx.fillStyle = '#181818'; // ~0.09 roughness for crisp curtain-wall reflection
+      rCtx.fillStyle = '#181818';
       rCtx.fillRect(gx, gy, gw, gh);
 
-      // Subtle architectural sky reflection gradient on each pane
       const glassGrad = fCtx.createLinearGradient(gx, gy, gx, gy + gh);
       glassGrad.addColorStop(0, '#1B3D68');
       glassGrad.addColorStop(0.45, '#122947');
@@ -108,7 +154,6 @@ export function createEmpireTextures(res: 'hd' | 'sd' = 'hd'): EmpireTextures {
       fCtx.fillStyle = glassGrad;
       fCtx.fillRect(gx, gy, gw, gh);
 
-      // Subtle interior partition / warm & cool executive suite lighting
       const hash = ((r * 37 + c * 19 + (r % 3) * 11) % 23) / 23;
       if (hash > 0.46) {
         const isWarm = hash > 0.72;
@@ -127,7 +172,6 @@ export function createEmpireTextures(res: 'hd' | 'sd' = 'hd'): EmpireTextures {
         eCtx.fillStyle = roomGrad;
         eCtx.fillRect(gx + 1, gy + 1, gw - 2, gh - 2);
 
-        // Subtle interior ceiling fixture bar
         eCtx.fillStyle = isWarm
           ? `rgba(255, 244, 214, ${Math.min(1, alpha * 1.15)})`
           : `rgba(224, 240, 255, ${Math.min(0.85, alpha * 0.9)})`;
@@ -137,7 +181,6 @@ export function createEmpireTextures(res: 'hd' | 'sd' = 'hd'): EmpireTextures {
         fCtx.fillRect(gx + 1, gy + 1, gw - 2, gh - 2);
       }
 
-      // Fine vertical interior mullion hairline
       fCtx.fillStyle = 'rgba(10, 22, 38, 0.6)';
       fCtx.fillRect(gx + gw * 0.5, gy, Math.max(1, 1.5 * s), gh);
     }
@@ -163,14 +206,13 @@ export function createEmpireTextures(res: 'hd' | 'sd' = 'hd'): EmpireTextures {
   facadeRoughness.wrapT = THREE.RepeatWrapping;
 
   // ---------------------------------------------------------------------------
-  // 2. Illustrative Cotton-Paper Corporate Charter Certificate (Color + Bump)
+  // 2. Illustrative Cotton-Paper Corporate Charter Certificate (Realistic Paper)
   // ---------------------------------------------------------------------------
   const certW = size;
   const certH = Math.round(size * 1.25);
   const [cCan, cCtx] = makeCanvas(certW, certH);
   const [cbCan, cbCtx] = makeCanvas(certW, certH);
 
-  // Warm cotton archival paper base
   const paperGrad = cCtx.createLinearGradient(0, 0, certW, certH);
   paperGrad.addColorStop(0, '#F9F5EA');
   paperGrad.addColorStop(0.5, '#F5EFE0');
@@ -183,7 +225,6 @@ export function createEmpireTextures(res: 'hd' | 'sd' = 'hd'): EmpireTextures {
   cbCtx.fillRect(0, 0, certW, certH);
   drawPaperGrain(cbCtx, certW, certH, 0.14);
 
-  // Faint archival watermark medallion in center
   cCtx.save();
   cCtx.translate(certW * 0.5, certH * 0.52);
   cCtx.strokeStyle = 'rgba(182, 148, 90, 0.11)';
@@ -199,7 +240,6 @@ export function createEmpireTextures(res: 'hd' | 'sd' = 'hd'): EmpireTextures {
   cCtx.fillText('ILLUSTRATIVE EXHIBIT', 0, 10 * s);
   cCtx.restore();
 
-  // Double engraved gold & navy filigree border
   const m1 = 44 * s;
   const m2 = 60 * s;
   cCtx.strokeStyle = '#B8924E';
@@ -210,12 +250,10 @@ export function createEmpireTextures(res: 'hd' | 'sd' = 'hd'): EmpireTextures {
   cCtx.lineWidth = 1.6 * s;
   cCtx.strokeRect(m2, m2, certW - m2 * 2, certH - m2 * 2);
 
-  // Emboss border lines on bump map
   cbCtx.strokeStyle = '#D0D0D0';
   cbCtx.lineWidth = 4 * s;
   cbCtx.strokeRect(m1, m1, certW - m1 * 2, certH - m1 * 2);
 
-  // Corner architectural rosettes
   const corners = [
     [m1, m1],
     [certW - m1, m1],
@@ -236,13 +274,11 @@ export function createEmpireTextures(res: 'hd' | 'sd' = 'hd'): EmpireTextures {
     cCtx.fill();
   }
 
-  // Header Crest & Typography
   cCtx.textAlign = 'center';
   cCtx.fillStyle = '#10243E';
   cCtx.font = `700 ${Math.round(22 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
   cCtx.fillText('GLOBAL TAX CONSULTANT  •  ADVISORY DESK', certW * 0.5, 138 * s);
 
-  // Illustrative non-government badge pill
   drawRoundRect(cCtx, certW * 0.24, 162 * s, certW * 0.52, 34 * s, 17 * s);
   cCtx.fillStyle = '#10243E';
   cCtx.fill();
@@ -250,12 +286,10 @@ export function createEmpireTextures(res: 'hd' | 'sd' = 'hd'): EmpireTextures {
   cCtx.font = `700 ${Math.round(14 * s)}px monospace`;
   cCtx.fillText('ILLUSTRATIVE SAMPLE  •  NON-GOVT', certW * 0.5, 184 * s);
 
-  // Formal Serif Title
   cCtx.fillStyle = '#0D1E36';
   cCtx.font = `700 ${Math.round(46 * s)}px Georgia, "Times New Roman", serif`;
   cCtx.fillText('Certificate of Charter', certW * 0.5, 266 * s);
 
-  // Gold divider with diamond
   cCtx.strokeStyle = '#C9A66B';
   cCtx.lineWidth = 2 * s;
   cCtx.beginPath();
@@ -263,7 +297,6 @@ export function createEmpireTextures(res: 'hd' | 'sd' = 'hd'): EmpireTextures {
   cCtx.lineTo(certW * 0.82, 294 * s);
   cCtx.stroke();
 
-  // Body formal typography
   cCtx.fillStyle = '#334863';
   cCtx.font = `italic ${Math.round(22 * s)}px Georgia, serif`;
   cCtx.fillText('Illustrative Corporate Incorporation & Compliance Record', certW * 0.5, 342 * s);
@@ -276,7 +309,6 @@ export function createEmpireTextures(res: 'hd' | 'sd' = 'hd'): EmpireTextures {
   cCtx.font = `400 ${Math.round(19 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
   cCtx.fillText('Structured for Corporate Governance, Statutory Filings & Tax Readiness', certW * 0.5, 446 * s);
 
-  // Structured specification ledger grid
   const tableX = 112 * s;
   const tableY = 492 * s;
   const tableW = certW - 224 * s;
@@ -315,7 +347,6 @@ export function createEmpireTextures(res: 'hd' | 'sd' = 'hd'): EmpireTextures {
     cCtx.fillText(v, tableX + tableW - 22 * s, ry + 34 * s);
   });
 
-  // Fine legal-style clauses text block
   cCtx.textAlign = 'left';
   cCtx.fillStyle = '#4B5E75';
   cCtx.font = `400 ${Math.round(16 * s)}px Georgia, serif`;
@@ -327,7 +358,6 @@ export function createEmpireTextures(res: 'hd' | 'sd' = 'hd'): EmpireTextures {
     cCtx.fillText(line, 112 * s, (770 + idx * 28) * s);
   });
 
-  // Signature block (bottom-left, leaving bottom-right clear for embossed 3D seal)
   cCtx.strokeStyle = '#132B4C';
   cCtx.lineWidth = 2 * s;
   cCtx.beginPath();
@@ -335,7 +365,6 @@ export function createEmpireTextures(res: 'hd' | 'sd' = 'hd'): EmpireTextures {
   cCtx.lineTo(420 * s, 1050 * s);
   cCtx.stroke();
 
-  // Calligraphic signature flourish
   cCtx.strokeStyle = '#1B3E6B';
   cCtx.lineWidth = 2.6 * s;
   cCtx.beginPath();
@@ -366,7 +395,6 @@ export function createEmpireTextures(res: 'hd' | 'sd' = 'hd'): EmpireTextures {
   lCtx.fillRect(0, 0, certW, certH);
   drawPaperGrain(lCtx, certW, certH, 0.04);
 
-  // Top navy ledger banner
   lCtx.fillStyle = '#0F233D';
   lCtx.fillRect(54 * s, 56 * s, certW - 108 * s, 118 * s);
   lCtx.fillStyle = '#E8CA8C';
@@ -409,7 +437,6 @@ export function createEmpireTextures(res: 'hd' | 'sd' = 'hd'): EmpireTextures {
     lCtx.fillText(amt, certW - 84 * s, y + 4 * s);
   });
 
-  // Mini bar chart inside ledger bottom
   const barVals = [0.42, 0.58, 0.74, 0.92, 1.0];
   barVals.forEach((v, idx) => {
     const bx = 92 * s + idx * 82 * s;
@@ -440,7 +467,6 @@ export function createEmpireTextures(res: 'hd' | 'sd' = 'hd'): EmpireTextures {
   csCtx.fillStyle = lcdGrad;
   csCtx.fillRect(0, 0, calcW, calcH);
 
-  // Subtle LCD pixel grid lines
   csCtx.strokeStyle = 'rgba(136, 186, 232, 0.06)';
   csCtx.lineWidth = 1;
   for (let y = 0; y < calcH; y += Math.max(3, Math.round(6 * s))) {
@@ -478,13 +504,11 @@ export function createEmpireTextures(res: 'hd' | 'sd' = 'hd'): EmpireTextures {
   lpCtx.fillStyle = '#071323';
   lpCtx.fillRect(0, 0, lapW, lapH);
 
-  // Sidebar + Top Bar
   lpCtx.fillStyle = '#0B1D34';
   lpCtx.fillRect(0, 0, lapW * 0.2, lapH);
   lpCtx.fillStyle = '#0E2440';
   lpCtx.fillRect(0, 0, lapW, lapH * 0.12);
 
-  // Brand dot & title in top bar
   lpCtx.fillStyle = '#C9A66B';
   lpCtx.beginPath();
   lpCtx.arc(lapW * 0.04, lapH * 0.06, 10 * s, 0, Math.PI * 2);
@@ -494,14 +518,12 @@ export function createEmpireTextures(res: 'hd' | 'sd' = 'hd'): EmpireTextures {
   lpCtx.textAlign = 'left';
   lpCtx.fillText('GTC COMMERCE & COMPLIANCE', lapW * 0.07, lapH * 0.072);
 
-  // Sidebar menu bars
   for (let i = 0; i < 5; i++) {
     lpCtx.fillStyle = i === 0 ? 'rgba(201, 166, 107, 0.24)' : 'rgba(169, 184, 201, 0.12)';
     drawRoundRect(lpCtx, lapW * 0.025, lapH * (0.18 + i * 0.11), lapW * 0.15, lapH * 0.07, 8 * s);
     lpCtx.fill();
   }
 
-  // 3 KPI Cards
   const kpis = [
     ['MONTHLY REVENUE', '₹ 14.8L', '+24%'],
     ['GST FILING STATUS', 'READY', '100%'],
@@ -532,7 +554,6 @@ export function createEmpireTextures(res: 'hd' | 'sd' = 'hd'): EmpireTextures {
     lpCtx.fillText(tag, kx + 16 * s, ky + 110 * s);
   });
 
-  // Main Analytics Chart Card
   const cx = lapW * 0.235;
   const cy = lapH * 0.44;
   const cw = lapW * 0.73;
@@ -543,7 +564,6 @@ export function createEmpireTextures(res: 'hd' | 'sd' = 'hd'): EmpireTextures {
   lpCtx.strokeStyle = 'rgba(123, 167, 212, 0.2)';
   lpCtx.stroke();
 
-  // Horizontal grid lines
   lpCtx.strokeStyle = 'rgba(123, 167, 212, 0.1)';
   for (let g = 1; g <= 3; g++) {
     const gy = cy + (ch / 4) * g;
@@ -553,7 +573,6 @@ export function createEmpireTextures(res: 'hd' | 'sd' = 'hd'): EmpireTextures {
     lpCtx.stroke();
   }
 
-  // Smooth filled bezier area
   const chartGrad = lpCtx.createLinearGradient(0, cy + 30 * s, 0, cy + ch - 20 * s);
   chartGrad.addColorStop(0, 'rgba(201, 166, 107, 0.36)');
   chartGrad.addColorStop(1, 'rgba(201, 166, 107, 0.0)');
@@ -573,7 +592,6 @@ export function createEmpireTextures(res: 'hd' | 'sd' = 'hd'): EmpireTextures {
   lpCtx.fillStyle = chartGrad;
   lpCtx.fill();
 
-  // Crisp gold line
   lpCtx.strokeStyle = '#E8CA8C';
   lpCtx.lineWidth = 5 * s;
   lpCtx.beginPath();
@@ -602,7 +620,6 @@ export function createEmpireTextures(res: 'hd' | 'sd' = 'hd'): EmpireTextures {
   phCtx.fillStyle = '#071324';
   phCtx.fillRect(0, 0, phW, phH);
 
-  // Dynamic Island notch
   phCtx.fillStyle = '#02060D';
   drawRoundRect(phCtx, phW * 0.33, 24 * s, phW * 0.34, 28 * s, 14 * s);
   phCtx.fill();
@@ -621,7 +638,6 @@ export function createEmpireTextures(res: 'hd' | 'sd' = 'hd'): EmpireTextures {
   phCtx.font = `600 ${Math.round(22 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
   phCtx.fillText('Onboarding & FSSAI Ready', 64 * s, 326 * s);
 
-  // Mobile chart
   phCtx.strokeStyle = '#E8CA8C';
   phCtx.lineWidth = 6 * s;
   phCtx.beginPath();
@@ -629,7 +645,6 @@ export function createEmpireTextures(res: 'hd' | 'sd' = 'hd'): EmpireTextures {
   phCtx.bezierCurveTo(phW * 0.35, 650 * s, phW * 0.65, 520 * s, phW - 46 * s, 490 * s);
   phCtx.stroke();
 
-  // CTA pill on phone UI
   phCtx.fillStyle = '#C9A66B';
   drawRoundRect(phCtx, 42 * s, 820 * s, phW - 84 * s, 88 * s, 22 * s);
   phCtx.fill();
@@ -643,44 +658,10 @@ export function createEmpireTextures(res: 'hd' | 'sd' = 'hd'): EmpireTextures {
   phoneScreenMap.anisotropy = 4;
 
   // ---------------------------------------------------------------------------
-  // 7. Architectural Obsidian Plinth Compass Paving
+  // 7. Architectural Obsidian Plinth Compass Paving (Selective Accent Rings)
   // ---------------------------------------------------------------------------
   const [pCan, pCtx] = makeCanvas(size, size);
-  pCtx.fillStyle = '#091527';
-  pCtx.fillRect(0, 0, size, size);
-  const cxp = size / 2;
-  const cyp = size / 2;
-
-  // Subtle brushed concentric rings
-  pCtx.strokeStyle = 'rgba(201, 166, 107, 0.36)';
-  pCtx.lineWidth = Math.max(1.5, 2.2 * s);
-  [0.2, 0.31, 0.43, 0.47].forEach((rFrac) => {
-    pCtx.beginPath();
-    pCtx.arc(cxp, cyp, size * rFrac, 0, Math.PI * 2);
-    pCtx.stroke();
-  });
-
-  // Radial paving seams
-  pCtx.strokeStyle = 'rgba(130, 175, 226, 0.14)';
-  pCtx.lineWidth = Math.max(1, 1.4 * s);
-  for (let i = 0; i < 12; i++) {
-    const a = (i / 12) * Math.PI * 2;
-    pCtx.beginPath();
-    pCtx.moveTo(cxp + Math.cos(a) * size * 0.2, cyp + Math.sin(a) * size * 0.2);
-    pCtx.lineTo(cxp + Math.cos(a) * size * 0.47, cyp + Math.sin(a) * size * 0.47);
-    pCtx.stroke();
-  }
-
-  // Precision degree tick marks
-  pCtx.strokeStyle = 'rgba(232, 202, 140, 0.48)';
-  for (let i = 0; i < 72; i++) {
-    const a = (i / 72) * Math.PI * 2;
-    const inner = i % 6 === 0 ? 0.39 : 0.415;
-    pCtx.beginPath();
-    pCtx.moveTo(cxp + Math.cos(a) * size * inner, cyp + Math.sin(a) * size * inner);
-    pCtx.lineTo(cxp + Math.cos(a) * size * 0.43, cyp + Math.sin(a) * size * 0.43);
-    pCtx.stroke();
-  }
+  drawPlinthCompass(pCtx, size, s, accent);
 
   const plinthMap = new THREE.CanvasTexture(pCan);
   plinthMap.colorSpace = THREE.SRGBColorSpace;
@@ -698,6 +679,10 @@ export function createEmpireTextures(res: 'hd' | 'sd' = 'hd'): EmpireTextures {
     laptopScreenMap,
     phoneScreenMap,
     plinthMap,
+    updatePlinth: (nextAccent: SceneAccentTokens) => {
+      drawPlinthCompass(pCtx, size, s, nextAccent);
+      plinthMap.needsUpdate = true;
+    },
     dispose: () => {
       facadeMap.dispose();
       facadeEmissive.dispose();

@@ -56,11 +56,11 @@ export default function Narrative() {
           ))}
           <article className="flex flex-col justify-between rounded-2xl bg-champagne p-6 md:p-7">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-midnight/70">Next step</p>
-              <h3 className="mt-3 font-display text-xl font-bold leading-snug text-midnight">Not sure where you fit?</h3>
-              <p className="mt-2.5 text-[15px] leading-relaxed text-midnight/80">Tell us your goal in one line — we’ll point you to the right service.</p>
+              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-btn-primary-fg/70">Next step</p>
+              <h3 className="mt-3 font-display text-xl font-bold leading-snug text-btn-primary-fg">Not sure where you fit?</h3>
+              <p className="mt-2.5 text-[15px] leading-relaxed text-btn-primary-fg/80">Tell us your goal in one line — we’ll point you to the right service.</p>
             </div>
-            <a href="#enquiry" className="mt-6 inline-flex min-h-[44px] items-center justify-center rounded-lg bg-midnight px-5 py-3 text-sm font-bold text-ivory transition-transform duration-150 hover:scale-[0.98]">
+            <a href="#enquiry" className="mt-6 inline-flex min-h-[44px] items-center justify-center rounded-lg bg-btn-primary-fg px-5 py-3 text-sm font-bold text-ivory transition-transform duration-150 hover:scale-[0.98]">
               Start an enquiry
             </a>
           </article>

@@ -85,15 +85,13 @@ export default function BusinessJourney() {
     >
       {/* Legibility scrim: gentle vertical backdrop on mobile, left-column gradient on desktop so 3D Empire blends seamlessly right */}
       <div
-        className="pointer-events-none absolute inset-0 bg-midnight/55 lg:hidden"
+        className="pointer-events-none absolute inset-0 lg:hidden"
+        style={{ background: 'var(--theme-journey-scrim-mobile)' }}
         aria-hidden="true"
       />
       <div
         className="pointer-events-none absolute inset-0 hidden lg:block"
-        style={{
-          background:
-            'linear-gradient(90deg, rgba(7,17,31,0.86) 0%, rgba(7,17,31,0.68) 42%, rgba(7,17,31,0.12) 68%, rgba(7,17,31,0.0) 100%)',
-        }}
+        style={{ background: 'var(--theme-journey-scrim-desktop)' }}
         aria-hidden="true"
       />
 
@@ -120,7 +118,7 @@ export default function BusinessJourney() {
           {/* Left 6 Cols: 7 Clean Editorial Chapters */}
           <div className="relative lg:col-span-6">
             {/* Vertical Spine */}
-            <div className="absolute bottom-8 left-4 top-5 w-[2px] bg-white/10 md:left-5" aria-hidden="true">
+            <div className="absolute bottom-8 left-4 top-5 w-[2px] bg-ivory/15 md:left-5" aria-hidden="true">
               <div
                 ref={progressLineRef}
                 className="h-full w-full bg-gradient-to-b from-champagne via-gold-bright to-champagne"
@@ -140,7 +138,7 @@ export default function BusinessJourney() {
                     <div
                       className={`absolute left-0 top-1 grid h-8 w-8 place-items-center rounded-full border font-mono text-[11px] font-bold transition-all duration-300 md:h-10 md:w-10 md:text-xs ${
                         isActive
-                          ? 'scale-110 border-champagne bg-champagne text-midnight shadow-[0_0_20px_rgba(201,166,107,0.55)]'
+                          ? 'scale-110 border-champagne bg-champagne text-btn-primary-fg shadow-[0_0_20px_color-mix(in_srgb,var(--color-champagne)_55%,transparent)]'
                           : 'border-champagne/30 bg-midnight/90 text-champagne/80'
                       }`}
                       aria-hidden="true"
@@ -151,7 +149,7 @@ export default function BusinessJourney() {
                     {/* Clean Editorial Block */}
                     <div
                       className={`border-t pt-5 transition-colors duration-300 ${
-                        isActive ? 'border-champagne/55' : 'border-white/10'
+                        isActive ? 'border-champagne/55' : 'border-ivory/15'
                       }`}
                     >
                       <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-champagne">
@@ -174,7 +172,7 @@ export default function BusinessJourney() {
                           <a
                             key={l.href + l.label}
                             href={l.href}
-                            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-champagne/30 bg-midnight/60 px-3.5 py-1.5 text-xs font-semibold text-ivory transition-all hover:border-champagne hover:bg-champagne hover:text-midnight"
+                            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-champagne/30 bg-midnight/60 px-3.5 py-1.5 text-xs font-semibold text-ivory transition-all hover:border-champagne hover:bg-champagne hover:text-btn-primary-fg"
                           >
                             <span>{l.label}</span>
                             <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />

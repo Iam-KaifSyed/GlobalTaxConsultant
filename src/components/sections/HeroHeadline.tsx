@@ -149,9 +149,10 @@ export default function HeroHeadline({ ctaHref, ctaExternal }: Props) {
               ref={(el) => {
                 lineRefs.current[idx] = el;
               }}
-              className={`inline-block text-[clamp(2.2rem,10.2vw,3.5rem)] sm:text-[clamp(3.6rem,10.4vw,6.2rem)] lg:text-[clamp(5.2rem,9.8vw,8.4rem)] drop-shadow-[0_12px_36px_rgba(0,0,0,0.65)] ${
+              className={`inline-block text-[clamp(2.2rem,10.2vw,3.5rem)] sm:text-[clamp(3.6rem,10.4vw,6.2rem)] lg:text-[clamp(5.2rem,9.8vw,8.4rem)] ${
                 idx === 1 ? 'text-gold-gradient' : idx === 2 ? 'text-ivory/95' : 'text-ivory'
               }`}
+              style={{ textShadow: 'var(--theme-hero-text-shadow)' }}
             >
               {word}
             </span>

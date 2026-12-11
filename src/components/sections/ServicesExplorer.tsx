@@ -48,7 +48,7 @@ export default function ServicesExplorer() {
   return (
     <section
       id="services-explorer"
-      className="section-pad relative z-20 bg-ivory"
+      className="section-pad relative z-20 bg-surface-alt"
       aria-label="Explore 12 confirmed services"
     >
       <div className="container-site">
@@ -57,7 +57,7 @@ export default function ServicesExplorer() {
             <p className="eyebrow">12 Confirmed Services</p>
             <h2
               data-reveal-heading
-              className="mt-3 font-display text-3xl font-extrabold leading-[1.08] tracking-tight text-midnight sm:text-4xl md:text-5xl"
+              className="mt-3 font-display text-3xl font-extrabold leading-[1.08] tracking-tight text-heading sm:text-4xl md:text-5xl"
             >
               Every statutory pillar,{' '}
               <span className="font-serif text-[1.15em] italic font-bold text-dark-gold-text">
@@ -79,7 +79,7 @@ export default function ServicesExplorer() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search ITR, GST, FSSAI, IEC…"
-              className="min-h-[48px] w-full rounded-xl border border-light-border bg-white pl-11 pr-4 py-3 text-[15px] text-ink shadow-subtle placeholder:text-muted-dark/60 focus:border-champagne focus:outline-none focus:ring-2 focus:ring-champagne/40"
+              className="min-h-[48px] w-full rounded-xl border border-light-border bg-surface pl-11 pr-4 py-3 text-[15px] text-ink shadow-subtle placeholder:text-muted-dark/60 focus:border-champagne focus:outline-none focus:ring-2 focus:ring-champagne/40"
             />
           </label>
         </div>
@@ -98,14 +98,14 @@ export default function ServicesExplorer() {
                 onClick={() => setActive(cat)}
                 className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all duration-200 ${
                   active === cat
-                    ? 'bg-midnight text-ivory shadow-medium'
-                    : 'border border-light-border bg-white text-ink hover:border-champagne hover:text-dark-gold-text'
+                    ? 'bg-heading text-surface shadow-medium'
+                    : 'border border-light-border bg-surface text-ink hover:border-champagne hover:text-dark-gold-text'
                 }`}
               >
                 <span>{cat}</span>
                 <span
                   className={`rounded-md px-1.5 py-0.5 font-mono text-[10px] ${
-                    active === cat ? 'bg-champagne/20 text-gold-bright' : 'bg-ivory text-muted-dark'
+                    active === cat ? 'bg-surface/15 text-surface' : 'bg-surface-alt text-muted-dark'
                   }`}
                 >
                   {count}
@@ -116,7 +116,7 @@ export default function ServicesExplorer() {
         </div>
 
         {visible.length === 0 ? (
-          <p className="mt-10 rounded-2xl border border-light-border bg-white p-8 text-center text-muted-dark" role="status">
+          <p className="mt-10 rounded-2xl border border-light-border bg-surface p-8 text-center text-muted-dark" role="status">
             No service matches “{query}”. Try “GST”, “food” or “company” — or{' '}
             <a href="#enquiry" className="font-semibold text-dark-gold-text underline">
               ask us on the enquiry form
@@ -148,7 +148,7 @@ export default function ServicesExplorer() {
                   >
                     {/* FRONT FACE */}
                     <div
-                      className={`group absolute inset-0 flex flex-col justify-between overflow-hidden rounded-2xl border border-light-border bg-white p-6 shadow-subtle transition-all duration-300 hover:border-champagne hover:shadow-large ${
+                      className={`group absolute inset-0 flex flex-col justify-between overflow-hidden rounded-2xl border border-light-border bg-surface p-6 shadow-subtle transition-all duration-300 hover:border-champagne hover:shadow-large ${
                         isFlipped ? 'pointer-events-none' : 'pointer-events-auto'
                       }`}
                       style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}
@@ -175,12 +175,12 @@ export default function ServicesExplorer() {
                               <path d={iconPaths[s.icon] ?? iconPaths.FileText} />
                             </svg>
                           </span>
-                          <span className="rounded-full border border-light-border bg-ivory px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-dark-gold-text">
+                          <span className="rounded-full border border-light-border bg-surface-alt px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-dark-gold-text">
                             {s.category}
                           </span>
                         </div>
 
-                        <h3 className="mt-5 font-display text-xl font-bold leading-snug text-midnight transition-colors group-hover:text-dark-gold-text">
+                        <h3 className="mt-5 font-display text-xl font-bold leading-snug text-heading transition-colors group-hover:text-dark-gold-text">
                           {s.title}
                         </h3>
                         <p className="mt-1 text-sm font-semibold text-ink/80">{s.tagline}</p>
@@ -190,14 +190,14 @@ export default function ServicesExplorer() {
                       </div>
 
                       <div className="relative z-10 mt-5 flex items-center justify-between border-t border-light-border/70 pt-4">
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-ivory px-3 py-1.5 text-xs font-semibold text-dark-gold-text transition-colors group-hover:bg-champagne/20">
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-alt px-3 py-1.5 text-xs font-semibold text-dark-gold-text transition-colors group-hover:bg-champagne/20">
                           <RotateCcw className="h-3.5 w-3.5 transition-transform duration-500 group-hover:rotate-180" aria-hidden="true" />
                           <span>Flip for docs</span>
                         </span>
                         <a
                           href={`/services/${s.slug}`}
                           onClick={(e) => e.stopPropagation()}
-                          className="inline-flex items-center gap-1 text-sm font-bold text-midnight hover:text-dark-gold-text hover:underline"
+                          className="inline-flex items-center gap-1 text-sm font-bold text-heading hover:text-dark-gold-text hover:underline"
                         >
                           <span>Full guide</span>
                           <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -237,7 +237,7 @@ export default function ServicesExplorer() {
                               e.stopPropagation();
                               toggleFlip(s.slug);
                             }}
-                            className="inline-flex items-center gap-1 rounded-lg border border-champagne/30 bg-royal-navy px-2.5 py-1.5 text-xs font-semibold text-gold-bright transition-colors hover:bg-champagne hover:text-midnight"
+                            className="inline-flex items-center gap-1 rounded-lg border border-champagne/30 bg-royal-navy px-2.5 py-1.5 text-xs font-semibold text-gold-bright transition-colors hover:bg-champagne hover:text-btn-primary-fg"
                             aria-label="Flip back to summary"
                           >
                             <CornerUpLeft className="h-3.5 w-3.5" aria-hidden="true" />
@@ -273,7 +273,7 @@ export default function ServicesExplorer() {
                             e.stopPropagation();
                             prefillEnquiry(s.title, `I would like guidance on ${s.title}.`);
                           }}
-                          className="inline-flex min-h-[40px] items-center justify-center rounded-xl bg-champagne px-3 py-2 text-xs font-bold text-midnight transition-colors hover:bg-gold-bright"
+                          className="inline-flex min-h-[40px] items-center justify-center rounded-xl bg-champagne px-3 py-2 text-xs font-bold text-btn-primary-fg transition-colors hover:bg-gold-bright"
                         >
                           Enquire Now
                         </button>

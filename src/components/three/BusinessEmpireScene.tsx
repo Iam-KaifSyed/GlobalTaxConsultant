@@ -2,6 +2,11 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { TierConfig } from '../../lib/tier';
+import {
+  PHYSICAL_BASELINE,
+  useTheme,
+  type SceneAccentTokens,
+} from '../../lib/config/themes';
 import { createStudioEnvironment } from './studioEnv';
 import { createEmpireTextures } from './empireTextures';
 import { createGlobeTextures } from './globeTextures';
@@ -11,13 +16,27 @@ import {
   GlassCorporateSkyline,
   InternationalTradeArmillary,
   MetallicComplianceShield,
-  PALETTE,
   PaperCharterCertificate,
   createRoundedBoxGeo,
 } from './EmpireAssets';
 
-/** Ambient multi-depth golden & azure bokeh motes for foreground/background parallax */
-function DepthParticles({ count, enabled }: { count: number; enabled: boolean }) {
+/** Ambient multi-depth bokeh motes for foreground/background parallax */
+function DepthParticles({
+  count,
+  enabled,
+  color,
+  lightMode,
+}: {
+  count: number;
+  enabled: boolean;
+  color: string;
+  lightMode: boolean;
+}) {
+  const targetColorRef = useRef(new THREE.Color(color));
+  useEffect(() => {
+    targetColorRef.current.set(color);
+  }, [color]);
+
   const { geometry, material } = useMemo(() => {
     const positions = new Float32Array(count * 3);
     const sizes = new Float32Array(count);
@@ -43,11 +62,12 @@ function DepthParticles({ count, enabled }: { count: number; enabled: boolean })
       uniforms: {
         uTime: { value: 0 },
         uPixelRatio: { value: 1 },
-        uColor: { value: new THREE.Color(PALETTE.goldBright) },
+        uColor: { value: new THREE.Color(color) },
+        uOpacityScale: { value: lightMode ? 0.36 : 0.62 },
       },
       transparent: true,
       depthWrite: false,
-      blending: THREE.AdditiveBlending,
+      blending: lightMode ? THREE.NormalBlending : THREE.AdditiveBlending,
       vertexShader: /* glsl */ `
         uniform float uTime;
         uniform float uPixelRatio;
@@ -66,11 +86,12 @@ function DepthParticles({ count, enabled }: { count: number; enabled: boolean })
       `,
       fragmentShader: /* glsl */ `
         uniform vec3 uColor;
+        uniform float uOpacityScale;
         varying float vAlpha;
         void main() {
           float d = length(gl_PointCoord - vec2(0.5));
           float mask = smoothstep(0.5, 0.05, d);
-          gl_FragColor = vec4(uColor, mask * mask * vAlpha * 0.62);
+          gl_FragColor = vec4(uColor, mask * mask * vAlpha * uOpacityScale);
         }
       `,
     });
@@ -78,12 +99,19 @@ function DepthParticles({ count, enabled }: { count: number; enabled: boolean })
     return { geometry: geo, material: mat };
   }, [count]);
 
+  useEffect(() => {
+    material.blending = lightMode ? THREE.NormalBlending : THREE.AdditiveBlending;
+    material.uniforms.uOpacityScale.value = lightMode ? 0.36 : 0.62;
+    material.needsUpdate = true;
+  }, [lightMode, material]);
+
   useEffect(() => () => {
     geometry.dispose();
     material.dispose();
   }, [geometry, material]);
 
-  useFrame((state) => {
+  useFrame((state, delta) => {
+    material.uniforms.uColor.value.lerp(targetColorRef.current, Math.min(1, delta * 8));
     if (!enabled) return;
     material.uniforms.uTime.value = state.clock.elapsedTime;
     material.uniforms.uPixelRatio.value = state.viewport.dpr;
@@ -92,8 +120,8 @@ function DepthParticles({ count, enabled }: { count: number; enabled: boolean })
   return <points geometry={geometry} material={material} />;
 }
 
-/** Graceful Background Growth Trajectory Ribbon + Beveled KPI Columns (routed behind skyline to avoid clipping foreground objects) */
-function GrowthTrajectory({ animated }: { animated: boolean }) {
+/** Graceful Background Growth Trajectory Ribbon + Beveled KPI Columns */
+function GrowthTrajectory({ animated, accent }: { animated: boolean; accent: SceneAccentTokens }) {
   const pulse1Ref = useRef<THREE.Mesh>(null!);
   const pulse2Ref = useRef<THREE.Mesh>(null!);
 
@@ -126,8 +154,8 @@ function GrowthTrajectory({ animated }: { animated: boolean }) {
     <group>
       <mesh geometry={tubeGeo}>
         <meshPhysicalMaterial
-          color={PALETTE.goldBright}
-          emissive={PALETTE.champagne}
+          color={accent.accentBright}
+          emissive={accent.ringPrimary}
           emissiveIntensity={0.38}
           metalness={0.94}
           roughness={0.16}
@@ -137,23 +165,23 @@ function GrowthTrajectory({ animated }: { animated: boolean }) {
       </mesh>
       <mesh ref={pulse1Ref}>
         <sphereGeometry args={[0.032, 14, 14]} />
-        <meshBasicMaterial color="#FFF6DE" />
+        <meshBasicMaterial color={accent.pulseColor} />
       </mesh>
       <mesh ref={pulse2Ref}>
         <sphereGeometry args={[0.026, 12, 12]} />
-        <meshBasicMaterial color={PALETTE.goldBright} />
+        <meshBasicMaterial color={accent.accentBright} />
       </mesh>
-      {/* Ascending Beveled Glass & Champagne Financial Columns */}
+      {/* Ascending Beveled Glass & Accent-Capped Financial Columns */}
       <group position={[0.96, -0.78, 0.24]} rotation={[0, -0.45, 0]}>
         {[0.18, 0.29, 0.42, 0.56].map((h, idx) => (
           <group key={idx} position={[(idx - 1.5) * 0.115, h / 2, 0]}>
             <mesh geometry={barGeo} scale={[1, h, 1]}>
               <meshPhysicalMaterial
-                color={idx === 3 ? PALETTE.champagne : '#1D4476'}
+                color={idx === 3 ? accent.ringPrimary : '#1D4476'}
                 metalness={idx === 3 ? 0.94 : 0.45}
                 roughness={0.16}
                 clearcoat={0.9}
-                emissive={idx === 3 ? PALETTE.champagne : '#13325A'}
+                emissive={idx === 3 ? accent.ringPrimary : '#13325A'}
                 emissiveIntensity={idx === 3 ? 0.28 : 0.15}
                 envMapIntensity={1.5}
               />
@@ -165,15 +193,21 @@ function GrowthTrajectory({ animated }: { animated: boolean }) {
   );
 }
 
-/** Subtle deep-background architectural light facets (replaces floating cartoon cubes) */
-function BackgroundArchitecturalAccents({ animated }: { animated: boolean }) {
+/** Subtle deep-background architectural light facets */
+function BackgroundArchitecturalAccents({
+  animated,
+  accent,
+}: {
+  animated: boolean;
+  accent: SceneAccentTokens;
+}) {
   const groupRef = useRef<THREE.Group>(null!);
   const items = useMemo(
     () => [
-      { pos: [-3.2, 1.5, -2.6] as [number, number, number], s: [0.06, 0.24, 0.06] as [number, number, number], gold: true },
-      { pos: [3.4, -1.2, -2.8] as [number, number, number], s: [0.06, 0.22, 0.06] as [number, number, number], gold: false },
-      { pos: [-3.4, -1.3, -3.1] as [number, number, number], s: [0.07, 0.26, 0.07] as [number, number, number], gold: false },
-      { pos: [3.2, 1.55, -2.9] as [number, number, number], s: [0.065, 0.24, 0.065] as [number, number, number], gold: true },
+      { pos: [-3.2, 1.5, -2.6] as [number, number, number], s: [0.06, 0.24, 0.06] as [number, number, number], accent: true },
+      { pos: [3.4, -1.2, -2.8] as [number, number, number], s: [0.06, 0.22, 0.06] as [number, number, number], accent: false },
+      { pos: [-3.4, -1.3, -3.1] as [number, number, number], s: [0.07, 0.26, 0.07] as [number, number, number], accent: false },
+      { pos: [3.2, 1.55, -2.9] as [number, number, number], s: [0.065, 0.24, 0.065] as [number, number, number], accent: true },
     ],
     [],
   );
@@ -193,7 +227,7 @@ function BackgroundArchitecturalAccents({ animated }: { animated: boolean }) {
         <mesh key={i} position={item.pos} scale={item.s} rotation={[0.3, 0.5, 0.2]}>
           <octahedronGeometry args={[1, 0]} />
           <meshStandardMaterial
-            color={item.gold ? PALETTE.champagne : '#2A558E'}
+            color={item.accent ? accent.ringPrimary : accent.ringSecondary}
             metalness={0.85}
             roughness={0.22}
             transparent
@@ -222,7 +256,12 @@ interface Props {
 }
 
 export default function BusinessEmpireScene({ config, stateRef, onReady }: Props) {
-  const { gl, scene, camera, size } = useThree();
+  const { gl, scene, camera, size, invalidate } = useThree();
+  const theme = useTheme();
+  const accent = theme.scene;
+  const initialAccentRef = useRef(accent);
+  const appliedThemeIdRef = useRef(theme.id);
+
   const worldRef = useRef<THREE.Group>(null!);
   const skylineWrapRef = useRef<THREE.Group>(null!);
   const charterRef = useRef<THREE.Group>(null!);
@@ -243,7 +282,11 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
   const isTablet = size.width >= 768 && size.width < 1024;
   const aspect = size.width / Math.max(1, size.height);
 
-  const textures = useMemo(() => createEmpireTextures(config.textureRes), [config.textureRes]);
+  // Baseline physical textures created once; only plinth compass rings update on theme switch
+  const textures = useMemo(
+    () => createEmpireTextures(config.textureRes, initialAccentRef.current),
+    [config.textureRes],
+  );
   const globeTextures = useMemo(() => createGlobeTextures('sd'), []);
 
   useEffect(() => () => {
@@ -252,17 +295,25 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
   }, [textures, globeTextures]);
 
   useEffect(() => {
+    if (appliedThemeIdRef.current === theme.id) return;
+    appliedThemeIdRef.current = theme.id;
+    textures.updatePlinth(accent);
+    invalidate();
+  }, [theme.id, accent, textures, invalidate]);
+
+  useEffect(() => {
     if (!config.enableEnv) {
       scene.environment = null;
       return;
     }
-    const rt = createStudioEnvironment(gl);
+    const rt = createStudioEnvironment(gl, accent);
     scene.environment = rt.texture;
+    invalidate();
     return () => {
       scene.environment = null;
       rt.dispose();
     };
-  }, [gl, scene, config.enableEnv]);
+  }, [gl, scene, config.enableEnv, accent, invalidate]);
 
   useEffect(() => {
     return () => {
@@ -307,7 +358,6 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
     const step = (curr: number, target: number, lambda: number) =>
       snap ? target : THREE.MathUtils.damp(curr, target, lambda, dt);
 
-    // Target camera & world composition per stage (-1=Hero, 0..6=Chapters 1..7, 7=Final CTA)
     let targetWorldX = 0;
     let targetWorldY = isDesktop ? -0.3 : -0.18;
     let targetWorldRotY = isAnimated ? Math.sin(t * 0.2) * 0.14 : 0.1;
@@ -316,20 +366,11 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
     let targetCamZ = isDesktop ? 6.55 : isTablet ? 7.45 : 8.2;
 
     if (stage >= 0 && stage <= 6) {
-      // Right-column showcase on desktop: centered in the open right half without bleeding into left text
       targetWorldX = isDesktop ? Math.min(1.66, Math.max(1.22, aspect * 1.02)) : 0;
       targetWorldY = isDesktop ? -0.26 : -0.06;
       targetCamZ = isDesktop ? 6.45 : isTablet ? 7.4 : 8.2;
 
-      const stageAngles = [
-        0.1,    // 01 Business Creation — Skyline frontal
-        0.08,   // 02 Company & Firm Registration — Paper Charter Certificate
-        -0.1,   // 03 Taxation & Financial Compliance — Calculator & Tax Ledger
-        -0.08,  // 04 Licences & Permits — Metallic Compliance Shield
-        0.12,   // 05 International Expansion — Trade Armillary
-        -0.06,  // 06 Digital Commerce — Laptop & Smartphone
-        0.02,   // 07 Expert Consultation — Full Balanced Empire
-      ];
+      const stageAngles = [0.1, 0.08, -0.1, -0.08, 0.12, -0.06, 0.02];
       const stageCamY = [0.28, 0.2, 0.18, 0.22, 0.26, 0.18, 0.24];
       targetWorldRotY = stageAngles[stage] + (isAnimated ? Math.sin(t * 0.3) * 0.04 : 0);
       targetCamY = stageCamY[stage];
@@ -367,10 +408,8 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
       worldRef.current.rotation.x = step(worldRef.current.rotation.x, -pY * 0.08, 3.5);
     }
 
-    // Whether a foreground chapter artifact (1..5) is currently spotlighted
     const hasForegroundHero = stage >= 1 && stage <= 5;
 
-    // Keep the glass skyline commanding while stepping back gently during foreground chapter spotlights
     if (skylineWrapRef.current) {
       const skyTargetZ = hasForegroundHero ? -0.45 : 0;
       const skyTargetScale = hasForegroundHero ? 0.92 : 1.04;
@@ -378,7 +417,6 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
       skylineWrapRef.current.scale.setScalar(step(skylineWrapRef.current.scale.x, skyTargetScale, 4.2));
     }
 
-    // Stage 02: Paper Charter Certificate
     if (charterRef.current) {
       const active = stage === 1;
       const targetX = active ? 0.0 : hasForegroundHero ? -1.36 : -1.34;
@@ -397,7 +435,6 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
       charterRef.current.scale.setScalar(step(charterRef.current.scale.x, targetS, 4.6));
     }
 
-    // Stage 03: Financial Calculator & Tax Computation Ledger
     if (calcRef.current) {
       const active = stage === 2;
       const targetX = active ? 0.02 : hasForegroundHero ? -1.28 : -1.22;
@@ -416,7 +453,6 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
       calcRef.current.scale.setScalar(step(calcRef.current.scale.x, targetS, 4.6));
     }
 
-    // Stage 04: Metallic Compliance Shield
     if (shieldRef.current) {
       const active = stage === 3;
       const targetX = active ? 0.0 : hasForegroundHero ? 1.38 : 1.34;
@@ -435,7 +471,6 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
       shieldRef.current.scale.setScalar(step(shieldRef.current.scale.x, targetS, 4.6));
     }
 
-    // Stage 05: International Trade Armillary
     if (meridianRef.current) {
       const active = stage === 4;
       const targetX = active ? 0.0 : hasForegroundHero ? 1.24 : 1.18;
@@ -448,7 +483,6 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
       meridianRef.current.scale.setScalar(step(meridianRef.current.scale.x, targetS, 4.6));
     }
 
-    // Stage 06: Executive Laptop & Smartphone
     if (digitalRef.current) {
       const active = stage === 5;
       const targetX = active ? 0.0 : hasForegroundHero ? 1.3 : 1.24;
@@ -467,7 +501,6 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
       digitalRef.current.scale.setScalar(step(digitalRef.current.scale.x, targetS, 4.6));
     }
 
-    // Orbiting studio highlight & foreground key light following spotlight area
     if (sweepLightRef.current && isAnimated) {
       sweepLightRef.current.position.set(
         Math.cos(t * 0.58) * 4.2,
@@ -484,58 +517,66 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
 
   return (
     <>
-      <ambientLight intensity={0.44} color="#B8D2F0" />
-      <directionalLight position={[5.5, 6.2, 5.2]} intensity={1.95} color="#FFF2D6" />
-      <directionalLight position={[-6, 2.2, -4]} intensity={1.15} color="#5492E8" />
-      <directionalLight position={[0, -4, 3.5]} intensity={0.62} color={PALETTE.champagne} />
-      <pointLight ref={keySpotRef} position={[1.2, 1.4, 4.2]} intensity={1.15} color="#FFF6E2" distance={12} />
-      <pointLight ref={sweepLightRef} position={[3.5, 2.2, 3.5]} intensity={1.4} color="#FFE4AC" distance={14} />
+      {/* Neutral white/studio key lighting (baseline) + selective subtle rim/bounce lighting */}
+      <ambientLight intensity={PHYSICAL_BASELINE.ambientIntensity} color={PHYSICAL_BASELINE.ambientLight} />
+      <directionalLight position={[5.5, 6.2, 5.2]} intensity={PHYSICAL_BASELINE.keyIntensity} color={PHYSICAL_BASELINE.keyLight} />
+      <directionalLight position={[-6, 2.2, -4]} intensity={accent.rimIntensity} color={accent.rimLight} />
+      <directionalLight position={[0, -4, 3.5]} intensity={accent.bounceIntensity} color={accent.bounceLight} />
+      <pointLight ref={keySpotRef} position={[1.2, 1.4, 4.2]} intensity={PHYSICAL_BASELINE.spotIntensity} color={PHYSICAL_BASELINE.spotLight} distance={12} />
+      <pointLight ref={sweepLightRef} position={[3.5, 2.2, 3.5]} intensity={accent.sweepIntensity} color={accent.sweepLight} distance={14} />
 
       <group ref={worldRef} scale={worldScale}>
-        {/* Architectural Backdrop Meridian Halo (sized cleanly to avoid top/bottom viewport clipping) */}
+        {/* Architectural Backdrop Meridian Halo (Selective Orbital Rings) */}
         <mesh position={[0, 0.22, -0.52]} rotation={[0.16, 0, 0]}>
           <torusGeometry args={[1.76, 0.007, 12, 120]} />
-          <meshStandardMaterial color={PALETTE.champagne} metalness={0.92} roughness={0.2} transparent opacity={0.38} />
+          <meshStandardMaterial color={accent.ringPrimary} metalness={0.92} roughness={0.2} transparent opacity={0.42} />
         </mesh>
         <mesh position={[0, 0.22, -0.52]} rotation={[1.42, 0.28, 0]}>
           <torusGeometry args={[1.98, 0.0045, 10, 120]} />
-          <meshStandardMaterial color="#73A8E8" metalness={0.82} roughness={0.24} transparent opacity={0.24} />
+          <meshStandardMaterial color={accent.ringSecondary} metalness={0.82} roughness={0.24} transparent opacity={0.28} />
         </mesh>
 
-        {/* Centerpiece: Detailed Glass Corporate Skyline + Growth Trajectory */}
+        {/* Centerpiece: Realistic Glass Corporate Skyline + Selective Growth Trajectory */}
         <group ref={skylineWrapRef}>
-          <GlassCorporateSkyline textures={textures} animated={isAnimated} />
-          <GrowthTrajectory animated={isAnimated} />
+          <GlassCorporateSkyline textures={textures} animated={isAnimated} accent={accent} />
+          <GrowthTrajectory animated={isAnimated} accent={accent} />
         </group>
 
-        {/* Stage 02 Satellite: Multi-Sheet Cotton-Paper Charter Certificate + Embossed Foil Seal */}
+        {/* Stage 02 Satellite: Realistic Cotton-Paper Charter Certificate + Gold Seal */}
         <group ref={charterRef} position={[-1.36, 0.44, 0.36]}>
           <PaperCharterCertificate textures={textures} />
         </group>
 
-        {/* Stage 03 Satellite: Precision Financial Calculator + Tax Computation Ledger */}
+        {/* Stage 03 Satellite: Realistic Financial Calculator + Tax Ledger */}
         <group ref={calcRef} position={[-1.24, -0.42, 0.52]}>
-          <FinancialCalculatorAndLedger textures={textures} />
+          <FinancialCalculatorAndLedger textures={textures} accent={accent} />
         </group>
 
-        {/* Stage 04 Satellite: CNC-Milled Metallic Compliance Shield */}
+        {/* Stage 04 Satellite: CNC-Milled Metallic Compliance Shield (Selective Shield Details) */}
         <group ref={shieldRef} position={[1.36, 0.34, 0.42]}>
-          <MetallicComplianceShield />
+          <MetallicComplianceShield accent={accent} />
         </group>
 
-        {/* Stage 05 Satellite: Brass & Etched-Globe Trade Armillary */}
+        {/* Stage 05 Satellite: Trade Armillary (Selective Orbital Rings + Realistic Earth) */}
         <group ref={meridianRef} position={[1.18, 0.94, -0.42]}>
-          <InternationalTradeArmillary globeTextures={globeTextures} animated={isAnimated} />
+          <InternationalTradeArmillary globeTextures={globeTextures} animated={isAnimated} accent={accent} />
         </group>
 
-        {/* Stage 06 Satellite: Unibody Executive Laptop & Titanium Smartphone */}
+        {/* Stage 06 Satellite: Realistic Unibody Executive Laptop & Titanium Smartphone */}
         <group ref={digitalRef} position={[1.26, -0.44, -0.28]}>
-          <ExecutiveDigitalDevices textures={textures} />
+          <ExecutiveDigitalDevices textures={textures} accent={accent} />
         </group>
       </group>
 
-      {config.enableArtifacts && <BackgroundArchitecturalAccents animated={isAnimated} />}
-      {config.enableSparkles && <DepthParticles count={config.pointsCount} enabled={isAnimated} />}
+      {config.enableArtifacts && <BackgroundArchitecturalAccents animated={isAnimated} accent={accent} />}
+      {config.enableSparkles && (
+        <DepthParticles
+          count={config.pointsCount}
+          enabled={isAnimated}
+          color={accent.particleColor}
+          lightMode={accent.particleLightMode}
+        />
+      )}
     </>
   );
 }

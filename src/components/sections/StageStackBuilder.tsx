@@ -139,7 +139,7 @@ export default function StageStackBuilder({ waReady, waBaseUrl }: Props) {
                   onClick={() => choosePreset(p)}
                   className={`min-h-[44px] rounded-xl px-4 py-2.5 text-sm font-semibold transition-all ${
                     isSelected
-                      ? 'bg-champagne text-midnight shadow-[0_0_24px_rgba(201,166,107,0.35)]'
+                      ? 'bg-champagne text-btn-primary-fg shadow-[0_0_24px_color-mix(in_srgb,var(--color-champagne)_35%,transparent)]'
                       : 'border border-dark-border bg-midnight/70 text-ivory/85 hover:border-champagne/50 hover:text-gold-bright'
                   }`}
                 >
@@ -176,7 +176,7 @@ export default function StageStackBuilder({ waReady, waBaseUrl }: Props) {
                       <span
                         className={`grid h-5 w-5 shrink-0 place-items-center rounded-md border ${
                           checked
-                            ? 'border-champagne bg-champagne text-midnight'
+                            ? 'border-champagne bg-champagne text-btn-primary-fg'
                             : 'border-dark-border bg-transparent'
                         }`}
                         aria-hidden="true"

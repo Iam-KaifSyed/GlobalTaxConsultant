@@ -1,0 +1,159 @@
+---
+import { THEME_LIST, DEFAULT_THEME_ID } from '../../lib/config/themes';
+
+interface Props {
+  variant?: 'desktop' | 'mobile-icon' | 'mobile-grid';
+}
+
+const { variant = 'desktop' } = Astro.props;
+const switcherId = `theme-switcher-${variant}`;
+---
+
+{variant === 'mobile-grid' ? (
+  <div class="mb-4 rounded-xl border border-dark-border bg-royal-navy/50 p-3" data-theme-switcher-grid>
+    <div class="mb-2.5 flex items-center justify-between px-0.5">
+      <span class="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-champagne">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" />
+          <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" />
+          <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />
+          <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" />
+          <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z" />
+        </svg>
+        Theme Palette
+      </span>
+      <span class="font-mono text-[10px] text-muted-light" data-theme-active-label>Royal Gold</span>
+    </div>
+    <div class="grid grid-cols-2 gap-1.5" role="radiogroup" aria-label="Select colour theme">
+      {THEME_LIST.map((t) => (
+        <button
+          type="button"
+          role="radio"
+          aria-checked={t.id === DEFAULT_THEME_ID ? 'true' : 'false'}
+          data-theme-option={t.id}
+          class="flex min-h-[40px] items-center gap-2 rounded-lg border border-dark-border bg-midnight/65 px-2.5 py-1.5 text-left text-xs font-semibold text-ivory transition-colors hover:border-champagne/60"
+        >
+          <span
+            class="relative grid h-5 w-5 shrink-0 place-items-center rounded-full border border-ivory/25 shadow-inner"
+            style={`background: linear-gradient(135deg, ${t.swatches[0]} 50%, ${t.swatches[1]} 50%);`}
+            aria-hidden="true"
+          >
+            <span class="h-2 w-2 rounded-full" style={`background:${t.swatches[2]};`} />
+          </span>
+          <span class="truncate">{t.name}</span>
+        </button>
+      ))}
+    </div>
+  </div>
+) : (
+  <div class="relative" data-theme-switcher={variant}>
+    <button
+      id={`${switcherId}-btn`}
+      type="button"
+      class:list={[
+        'group relative inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-xl border transition-all duration-200 focus-visible:outline-2',
+        variant === 'desktop'
+          ? 'h-10 gap-2 border-champagne/30 bg-midnight/60 px-3 text-ivory/90 backdrop-blur-md hover:border-champagne hover:bg-champagne/10 hover:text-gold-bright'
+          : 'h-11 w-11 border-ivory/15 bg-midnight/45 text-ivory backdrop-blur-md hover:border-champagne/60 hover:text-champagne',
+      ]}
+      aria-label="Switch colour theme"
+      aria-haspopup="menu"
+      aria-expanded="false"
+      aria-controls={`${switcherId}-menu`}
+      data-theme-trigger
+    >
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.9"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class="text-champagne transition-transform duration-300 group-hover:rotate-12"
+        aria-hidden="true"
+      >
+        <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" />
+        <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" />
+        <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />
+        <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" />
+        <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z" />
+      </svg>
+      {variant === 'desktop' ? (
+        <>
+          <span class="hidden whitespace-nowrap text-xs font-semibold 2xl:inline" data-theme-active-label>Royal Gold</span>
+          <span
+            class="h-2.5 w-2.5 shrink-0 rounded-full border border-ivory/30 bg-champagne shadow-[0_0_8px_var(--color-champagne)]"
+            data-theme-active-dot
+            aria-hidden="true"
+          />
+        </>
+      ) : (
+        <span
+          class="absolute right-1.5 top-1.5 h-2 w-2 rounded-full border border-midnight bg-champagne"
+          data-theme-active-dot
+          aria-hidden="true"
+        />
+      )}
+    </button>
+
+    <div
+      id={`${switcherId}-menu`}
+      role="menu"
+      aria-labelledby={`${switcherId}-btn`}
+      class="invisible pointer-events-none absolute right-0 top-full z-[60] mt-2 w-[272px] max-w-[calc(100vw-2rem)] origin-top-right scale-95 rounded-2xl border border-champagne/30 bg-midnight/95 p-2 opacity-0 shadow-large backdrop-blur-2xl transition-all duration-150"
+      data-theme-menu
+    >
+      <div class="flex items-center justify-between border-b border-dark-border px-2.5 pb-2 pt-1">
+        <span class="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-champagne">
+          Theme Palette
+        </span>
+        <span class="font-mono text-[10px] text-muted-light">6 Presets</span>
+      </div>
+      <div class="mt-1.5 space-y-1">
+        {THEME_LIST.map((t) => (
+          <button
+            type="button"
+            role="menuitemradio"
+            aria-checked={t.id === DEFAULT_THEME_ID ? 'true' : 'false'}
+            data-theme-option={t.id}
+            class="flex w-full items-center justify-between gap-3 rounded-xl px-2.5 py-2 text-left transition-colors hover:bg-champagne/12 focus-visible:bg-champagne/15 focus-visible:outline-none"
+          >
+            <span class="flex min-w-0 items-center gap-2.5">
+              <span
+                class="relative grid h-7 w-7 shrink-0 place-items-center rounded-full border border-ivory/25 shadow-sm"
+                style={`background: linear-gradient(135deg, ${t.swatches[0]} 48%, ${t.swatches[1]} 48%);`}
+                aria-hidden="true"
+              >
+                <span
+                  class="h-2.5 w-2.5 rounded-full border border-black/15"
+                  style={`background:${t.swatches[2]};`}
+                />
+              </span>
+              <span class="min-w-0">
+                <span class="block truncate text-sm font-semibold text-ivory">{t.name}</span>
+                <span class="block truncate font-mono text-[10px] text-muted-light">{t.subtitle}</span>
+              </span>
+            </span>
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="shrink-0 text-champagne opacity-0 transition-opacity"
+              data-theme-check
+              aria-hidden="true"
+            >
+              <path d="M20 6 9 17l-5-5" />
+            </svg>
+          </button>
+        ))}
+      </div>
+    </div>
+  </div>
+)}

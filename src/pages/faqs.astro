@@ -48,16 +48,16 @@ const schema = {
     </div>
   </section>
 
-  <section class="bg-white py-12 md:py-16">
+  <section class="bg-surface py-12 md:py-16">
     <div class="container-site max-w-3xl" style="margin-inline:auto">
-      <h2 class="font-display text-2xl font-bold text-midnight">General questions</h2>
+      <h2 class="font-display text-2xl font-bold text-heading">General questions</h2>
       <div class="mt-5">
         <FaqAccordion faqs={generalFaqs} idPrefix="general" />
       </div>
 
       {services.map((s) => (
         <div class="mt-10">
-          <h2 class="font-display text-xl font-bold text-midnight">
+          <h2 class="font-display text-xl font-bold text-heading">
             <a href={`/services/${s.slug}`} class="hover:text-dark-gold-text hover:underline">{s.title}</a>
           </h2>
           <p class="mt-1 text-sm text-muted-dark">{s.tagline} <a href={`/services/${s.slug}`} class="font-semibold text-dark-gold-text underline">Full guide →</a></p>

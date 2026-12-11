@@ -1,5 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { detectTier, isReducedMotionPreferred, tierConfig, type Tier } from '../../lib/tier';
+import { GlobePosterFallback } from './PosterFallback';
 
 // Heavy WebGL scene (three + @react-three/fiber + AtlasGlobe) is lazy-loaded
 // only after capability detection approves the device. FALLBACK devices never
@@ -170,16 +171,7 @@ export default function HeroCanvas({ scrollTargetId }: Props) {
   if (tier === 'FALLBACK') {
     return (
       <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
-        <img
-          src="/poster-globe.svg"
-          alt=""
-          className="h-full w-full object-cover opacity-95"
-          width={1600}
-          height={1200}
-          loading="eager"
-          // @ts-expect-error fetchPriority is valid in React 19 but older @types may lag
-          fetchPriority="high"
-        />
+        <GlobePosterFallback className="h-full w-full opacity-95" />
       </div>
     );
   }
@@ -187,17 +179,10 @@ export default function HeroCanvas({ scrollTargetId }: Props) {
   return (
     <div ref={canvasWrapRef} className="absolute inset-0 overflow-hidden" aria-hidden="true">
       {/* Static poster paints immediately, then fades out cleanly once WebGL renders its first frame */}
-      <img
-        src="/poster-globe.svg"
-        alt=""
-        className={`pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${
+      <GlobePosterFallback
+        className={`pointer-events-none absolute inset-0 h-full w-full transition-opacity duration-500 ${
           canvasReady ? 'opacity-0' : 'opacity-95'
         }`}
-        width={1600}
-        height={1200}
-        loading="eager"
-        // @ts-expect-error fetchPriority is valid in React 19 but older @types may lag
-        fetchPriority="high"
       />
       {shouldLoad && (
         <div

@@ -1,6 +1,7 @@
 import { Component, Suspense, lazy, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { detectTier, isReducedMotionPreferred, tierConfig, type Tier } from '../../lib/tier';
 import type { EmpireSceneState } from './BusinessEmpireScene';
+import { EmpirePosterFallback } from './PosterFallback';
 
 class SceneErrorBoundary extends Component<
   { onError: () => void; children: ReactNode },
@@ -250,24 +251,14 @@ export default function EmpireCanvas() {
       {/* Atmospheric architectural depth lighting */}
       <div
         className="absolute inset-0"
-        style={{
-          background:
-            'radial-gradient(ellipse 75% 65% at 50% 42%, rgba(22, 54, 98, 0.42), transparent 72%), radial-gradient(ellipse 46% 42% at 62% 38%, rgba(201, 166, 107, 0.14), transparent 68%)',
-        }}
+        style={{ background: 'var(--theme-empire-aura)' }}
       />
 
-      {/* Immediate high-craft architectural poster before WebGL settles or on FALLBACK */}
-      <img
-        src="/poster-empire.svg"
-        alt=""
-        className={`pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
+      {/* Immediate high-craft themed architectural poster before WebGL settles or on FALLBACK */}
+      <EmpirePosterFallback
+        className={`pointer-events-none absolute inset-0 h-full w-full transition-opacity duration-700 ${
           canvasReady && tier !== 'FALLBACK' ? 'opacity-0' : 'opacity-90'
         }`}
-        width={1600}
-        height={1000}
-        loading="eager"
-        // @ts-expect-error fetchPriority supported in modern browsers
-        fetchPriority="high"
       />
 
       {shouldLoad && tier !== 'FALLBACK' && (

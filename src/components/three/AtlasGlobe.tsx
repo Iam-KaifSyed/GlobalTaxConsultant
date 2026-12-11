@@ -2,6 +2,11 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { TierConfig } from '../../lib/tier';
+import {
+  PHYSICAL_BASELINE,
+  useTheme,
+  type SceneAccentTokens,
+} from '../../lib/config/themes';
 import { ARC_CONNECTIONS, GLOBAL_HUBS } from './worldData';
 import { createGlobeTextures } from './globeTextures';
 import { createEmpireTextures } from './empireTextures';
@@ -12,9 +17,6 @@ import {
   MetallicComplianceShield,
   PaperCharterCertificate,
 } from './EmpireAssets';
-
-const CHAMPAGNE = '#C9A66B';
-const GOLD_BRIGHT = '#E6C687';
 
 function latLonToVec3(lat: number, lon: number, r: number): THREE.Vector3 {
   const phi = ((90 - lat) * Math.PI) / 180;
@@ -65,7 +67,12 @@ function Float({
   );
 }
 
-function DepthParticles({ count, enabled }: { count: number; enabled: boolean }) {
+function DepthParticles({ count, enabled, color }: { count: number; enabled: boolean; color: string }) {
+  const targetColorRef = useRef(new THREE.Color(color));
+  useEffect(() => {
+    targetColorRef.current.set(color);
+  }, [color]);
+
   const { geometry, material } = useMemo(() => {
     const positions = new Float32Array(count * 3);
     const sizes = new Float32Array(count);
@@ -92,7 +99,7 @@ function DepthParticles({ count, enabled }: { count: number; enabled: boolean })
       uniforms: {
         uTime: { value: 0 },
         uPixelRatio: { value: 1 },
-        uColor: { value: new THREE.Color(GOLD_BRIGHT) },
+        uColor: { value: new THREE.Color(color) },
       },
       transparent: true,
       depthWrite: false,
@@ -134,7 +141,8 @@ function DepthParticles({ count, enabled }: { count: number; enabled: boolean })
     };
   }, [geometry, material]);
 
-  useFrame((state) => {
+  useFrame((state, delta) => {
+    material.uniforms.uColor.value.lerp(targetColorRef.current, Math.min(1, delta * 8));
     if (!enabled) return;
     material.uniforms.uTime.value = state.clock.elapsedTime;
     material.uniforms.uPixelRatio.value = state.viewport.dpr;
@@ -143,13 +151,20 @@ function DepthParticles({ count, enabled }: { count: number; enabled: boolean })
   return <points geometry={geometry} material={material} />;
 }
 
-function AtmosphereHalo({ radius }: { radius: number }) {
+function AtmosphereHalo({ radius, accent }: { radius: number; accent: SceneAccentTokens }) {
+  const targetAzure = useRef(new THREE.Color(accent.haloPrimary));
+  const targetGold = useRef(new THREE.Color(accent.haloSecondary));
+  useEffect(() => {
+    targetAzure.current.set(accent.haloPrimary);
+    targetGold.current.set(accent.haloSecondary);
+  }, [accent.haloPrimary, accent.haloSecondary]);
+
   const material = useMemo(
     () =>
       new THREE.ShaderMaterial({
         uniforms: {
-          uAzure: { value: new THREE.Color('#4B88DC') },
-          uGold: { value: new THREE.Color(CHAMPAGNE) },
+          uAzure: { value: new THREE.Color(accent.haloPrimary) },
+          uGold: { value: new THREE.Color(accent.haloSecondary) },
         },
         side: THREE.BackSide,
         transparent: true,
@@ -182,6 +197,11 @@ function AtmosphereHalo({ radius }: { radius: number }) {
     [],
   );
 
+  useFrame((_, delta) => {
+    material.uniforms.uAzure.value.lerp(targetAzure.current, Math.min(1, delta * 8));
+    material.uniforms.uGold.value.lerp(targetGold.current, Math.min(1, delta * 8));
+  });
+
   useEffect(() => () => material.dispose(), [material]);
 
   return (
@@ -191,7 +211,7 @@ function AtmosphereHalo({ radius }: { radius: number }) {
   );
 }
 
-function GraticuleCage({ radius }: { radius: number }) {
+function GraticuleCage({ radius, color }: { radius: number; color: string }) {
   const geometry = useMemo(() => {
     const positions: number[] = [];
     for (let lat = -60; lat <= 60; lat += 20) {
@@ -217,12 +237,12 @@ function GraticuleCage({ radius }: { radius: number }) {
 
   return (
     <lineSegments geometry={geometry}>
-      <lineBasicMaterial color="#7BA7D4" transparent opacity={0.14} />
+      <lineBasicMaterial color={color} transparent opacity={0.14} />
     </lineSegments>
   );
 }
 
-function HubBeacons({ radius }: { radius: number }) {
+function HubBeacons({ radius, accent }: { radius: number; accent: SceneAccentTokens }) {
   const up = useMemo(() => new THREE.Vector3(0, 1, 0), []);
   const items = useMemo(() => {
     return GLOBAL_HUBS.map((hub) => {
@@ -242,14 +262,14 @@ function HubBeacons({ radius }: { radius: number }) {
             {/* Surface halo ring */}
             <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.002, 0]}>
               <ringGeometry args={[hub.primary ? 0.018 : 0.012, hub.primary ? 0.032 : 0.02, 24]} />
-              <meshBasicMaterial color={GOLD_BRIGHT} transparent opacity={hub.primary ? 0.78 : 0.45} side={THREE.DoubleSide} />
+              <meshBasicMaterial color={accent.accentBright} transparent opacity={hub.primary ? 0.78 : 0.45} side={THREE.DoubleSide} />
             </mesh>
             {/* Elevated beacon spire */}
             <mesh position={[0, h * 0.5, 0]}>
               <cylinderGeometry args={[0.003, 0.007, h, 8]} />
               <meshStandardMaterial
-                color={GOLD_BRIGHT}
-                emissive={CHAMPAGNE}
+                color={accent.accentBright}
+                emissive={accent.ringPrimary}
                 emissiveIntensity={hub.primary ? 1.1 : 0.5}
                 metalness={0.85}
                 roughness={0.2}
@@ -259,8 +279,8 @@ function HubBeacons({ radius }: { radius: number }) {
             <mesh position={[0, h, 0]}>
               <sphereGeometry args={[hub.primary ? 0.014 : 0.009, 12, 12]} />
               <meshStandardMaterial
-                color="#FFF2D1"
-                emissive={GOLD_BRIGHT}
+                color={accent.pulseColor}
+                emissive={accent.accentBright}
                 emissiveIntensity={hub.primary ? 1.6 : 0.9}
                 metalness={0.4}
                 roughness={0.15}
@@ -277,10 +297,12 @@ function ConnectionArc({
   pairIndex,
   radius,
   animate,
+  accent,
 }: {
   pairIndex: number;
   radius: number;
   animate: boolean;
+  accent: SceneAccentTokens;
 }) {
   const pulseRef = useRef<THREE.Mesh>(null!);
   const [aIdx, bIdx] = ARC_CONNECTIONS[pairIndex % ARC_CONNECTIONS.length];
@@ -310,8 +332,8 @@ function ConnectionArc({
     <group>
       <mesh geometry={geometry}>
         <meshStandardMaterial
-          color={CHAMPAGNE}
-          emissive={CHAMPAGNE}
+          color={accent.ringPrimary}
+          emissive={accent.ringPrimary}
           emissiveIntensity={0.45}
           metalness={0.75}
           roughness={0.25}
@@ -321,13 +343,21 @@ function ConnectionArc({
       </mesh>
       <mesh ref={pulseRef} position={curve.getPointAt((pairIndex * 0.17) % 1)}>
         <sphereGeometry args={[0.018, 10, 10]} />
-        <meshBasicMaterial color="#FFF4D8" />
+        <meshBasicMaterial color={accent.pulseColor} />
       </mesh>
     </group>
   );
 }
 
-function ChronographTickRing({ radius, count = 72 }: { radius: number; count?: number }) {
+function ChronographTickRing({
+  radius,
+  count = 72,
+  accent,
+}: {
+  radius: number;
+  count?: number;
+  accent: SceneAccentTokens;
+}) {
   const meshRef = useRef<THREE.InstancedMesh>(null!);
 
   useEffect(() => {
@@ -350,8 +380,8 @@ function ChronographTickRing({ radius, count = 72 }: { radius: number; count?: n
     <instancedMesh ref={meshRef} args={[undefined, undefined, count]}>
       <boxGeometry args={[0.022, 0.008, 0.006]} />
       <meshStandardMaterial
-        color={GOLD_BRIGHT}
-        emissive={CHAMPAGNE}
+        color={accent.accentBright}
+        emissive={accent.ringPrimary}
         emissiveIntensity={0.35}
         metalness={0.9}
         roughness={0.2}
@@ -367,7 +397,12 @@ interface GlobeProps {
 }
 
 export default function AtlasGlobe({ config, progress, onReady }: GlobeProps) {
-  const { gl, scene, size, pointer } = useThree();
+  const { gl, scene, size, pointer, invalidate } = useThree();
+  const theme = useTheme();
+  const accent = theme.scene;
+  const initialAccentRef = useRef(accent);
+  const appliedThemeIdRef = useRef(theme.id);
+
   const clusterRef = useRef<THREE.Group>(null!);
   const earthSpinRef = useRef<THREE.Group>(null!);
   const gyroRingRef = useRef<THREE.Mesh>(null!);
@@ -381,7 +416,10 @@ export default function AtlasGlobe({ config, progress, onReady }: GlobeProps) {
   const aspect = size.width / Math.max(1, size.height);
 
   const textures = useMemo(() => createGlobeTextures(config.textureRes), [config.textureRes]);
-  const empireTextures = useMemo(() => createEmpireTextures(config.textureRes), [config.textureRes]);
+  const empireTextures = useMemo(
+    () => createEmpireTextures(config.textureRes, initialAccentRef.current),
+    [config.textureRes],
+  );
 
   useEffect(() => {
     return () => {
@@ -390,19 +428,27 @@ export default function AtlasGlobe({ config, progress, onReady }: GlobeProps) {
     };
   }, [textures, empireTextures]);
 
+  useEffect(() => {
+    if (appliedThemeIdRef.current === theme.id) return;
+    appliedThemeIdRef.current = theme.id;
+    empireTextures.updatePlinth(accent);
+    invalidate();
+  }, [theme.id, accent, empireTextures, invalidate]);
+
   // Procedural studio environment for crisp metallic reflections
   useEffect(() => {
     if (!config.enableEnv) {
       scene.environment = null;
       return;
     }
-    const rt = createStudioEnvironment(gl);
+    const rt = createStudioEnvironment(gl, accent);
     scene.environment = rt.texture;
+    invalidate();
     return () => {
       scene.environment = null;
       rt.dispose();
     };
-  }, [gl, scene, config.enableEnv]);
+  }, [gl, scene, config.enableEnv, accent, invalidate]);
 
   // Fire onReady once scene mounts and paints
   useFrame(() => {
@@ -465,12 +511,12 @@ export default function AtlasGlobe({ config, progress, onReady }: GlobeProps) {
 
   return (
     <>
-      {/* Studio key + rim + fill lighting */}
-      <ambientLight intensity={0.46} color="#B8D0EE" />
-      <directionalLight position={[4.5, 3.5, 4.5]} intensity={1.65} color="#FFF1D4" />
-      <directionalLight position={[-5, -1.5, -3]} intensity={0.95} color="#5895EA" />
-      <directionalLight position={[4, 1.8, -3.5]} intensity={1.15} color="#82B4F5" />
-      <pointLight position={[1.1, 0.1, 3.8]} intensity={0.7} color="#E6C78A" distance={10} />
+      {/* Studio key (neutral baseline) + selective rim lighting */}
+      <ambientLight intensity={PHYSICAL_BASELINE.ambientIntensity} color={PHYSICAL_BASELINE.ambientLight} />
+      <directionalLight position={[4.5, 3.5, 4.5]} intensity={1.65} color={PHYSICAL_BASELINE.keyLight} />
+      <directionalLight position={[-5, -1.5, -3]} intensity={accent.rimIntensity * 0.9} color={accent.rimLight} />
+      <directionalLight position={[4, 1.8, -3.5]} intensity={1.15} color={accent.ringSecondary} />
+      <pointLight position={[1.1, 0.1, 3.8]} intensity={0.7} color={accent.sweepLight} distance={10} />
 
       <group ref={clusterRef} position={[baseX, baseY, 0]} scale={clusterScale}>
         {/* Primary Earth Globe Assembly (initial rotation frames India + Eurasia + Middle East forward) */}
@@ -491,46 +537,46 @@ export default function AtlasGlobe({ config, progress, onReady }: GlobeProps) {
             />
           </mesh>
 
-          <AtmosphereHalo radius={GLOBE_R * 1.13} />
-          <GraticuleCage radius={GLOBE_R + 0.005} />
-          <HubBeacons radius={GLOBE_R} />
+          <AtmosphereHalo radius={GLOBE_R * 1.13} accent={accent} />
+          <GraticuleCage radius={GLOBE_R + 0.005} color="#7BA7D4" />
+          <HubBeacons radius={GLOBE_R} accent={accent} />
 
           {Array.from({ length: config.arcs }).map((_, i) => (
-            <ConnectionArc key={i} pairIndex={i} radius={GLOBE_R} animate={isAnimated} />
+            <ConnectionArc key={i} pairIndex={i} radius={GLOBE_R} animate={isAnimated} accent={accent} />
           ))}
         </group>
 
-        {/* Precision Primary Champagne Gyro Ring + Tick Ring + Satellite */}
+        {/* Precision Primary Gyro Ring + Tick Ring + Satellite */}
         <group rotation={[1.18, 0.26, -0.22]}>
           <mesh ref={gyroRingRef} rotation={[Math.PI / 2, 0, 0]}>
             <torusGeometry args={[1.52, 0.011, 16, 160]} />
             <meshStandardMaterial
-              color={CHAMPAGNE}
+              color={accent.ringPrimary}
               metalness={0.92}
               roughness={0.2}
-              emissive={CHAMPAGNE}
+              emissive={accent.ringPrimary}
               emissiveIntensity={0.35}
               envMapIntensity={1.5}
             />
           </mesh>
           <group ref={tickRingRef}>
-            <ChronographTickRing radius={1.45} />
+            <ChronographTickRing radius={1.45} accent={accent} />
           </group>
           <mesh ref={sat1Ref} position={[1.52, 0, 0]}>
             <sphereGeometry args={[0.032, 16, 16]} />
-            <meshStandardMaterial color="#FFF3D4" emissive={GOLD_BRIGHT} emissiveIntensity={1.1} metalness={0.8} roughness={0.15} />
+            <meshStandardMaterial color={accent.pulseColor} emissive={accent.accentBright} emissiveIntensity={1.1} metalness={0.8} roughness={0.15} />
           </mesh>
         </group>
 
-        {/* Secondary Outer Steel-Azure Orbital Ring */}
+        {/* Secondary Outer Orbital Ring */}
         <group rotation={[1.82, -0.35, 0.32]}>
           <mesh rotation={[Math.PI / 2, 0, 0]}>
             <torusGeometry args={[1.76, 0.0055, 12, 160]} />
-            <meshStandardMaterial color="#7FAAD6" metalness={0.82} roughness={0.25} transparent opacity={0.58} />
+            <meshStandardMaterial color={accent.ringSecondary} metalness={0.82} roughness={0.25} transparent opacity={0.58} />
           </mesh>
           <mesh ref={sat2Ref} position={[-1.76, 0, 0]}>
             <sphereGeometry args={[0.022, 12, 12]} />
-            <meshStandardMaterial color="#BFD9F5" emissive="#6BA3E6" emissiveIntensity={0.9} metalness={0.7} roughness={0.2} />
+            <meshStandardMaterial color={PHYSICAL_BASELINE.ivory} emissive={accent.ringSecondary} emissiveIntensity={0.9} metalness={0.7} roughness={0.2} />
           </mesh>
         </group>
 
@@ -545,26 +591,26 @@ export default function AtlasGlobe({ config, progress, onReady }: GlobeProps) {
 
             <group position={[1.02, -0.78, 0.78]} scale={0.86}>
               <Float speed={1.45} rotationIntensity={0.24} floatIntensity={0.6} enabled={isAnimated}>
-                <MetallicComplianceShield />
+                <MetallicComplianceShield accent={accent} />
               </Float>
             </group>
 
             <group position={[-1.22, -0.82, -0.2]} scale={0.78} rotation={[0.08, 0.42, -0.04]}>
               <Float speed={1.1} rotationIntensity={0.18} floatIntensity={0.5} enabled={isAnimated}>
-                <FinancialCalculatorAndLedger textures={empireTextures} />
+                <FinancialCalculatorAndLedger textures={empireTextures} accent={accent} />
               </Float>
             </group>
 
             <group position={[1.18, 0.84, -0.16]} scale={0.9}>
               <Float speed={1.35} rotationIntensity={0.22} floatIntensity={0.5} enabled={isAnimated}>
-                <EmbossedCharterMedallion />
+                <EmbossedCharterMedallion accent={accent} />
               </Float>
             </group>
           </>
         )}
       </group>
 
-      {config.enableSparkles && <DepthParticles count={config.pointsCount} enabled={isAnimated} />}
+      {config.enableSparkles && <DepthParticles count={config.pointsCount} enabled={isAnimated} color={accent.particleColor} />}
     </>
   );
 }

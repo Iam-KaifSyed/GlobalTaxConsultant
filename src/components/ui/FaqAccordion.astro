@@ -3,11 +3,11 @@ interface Props { faqs: { q: string; a: string }[]; idPrefix?: string }
 const { faqs, idPrefix = 'faq' } = Astro.props;
 ---
 
-<div class="divide-y divide-light-border rounded-2xl border border-light-border bg-white">
+<div class="divide-y divide-light-border rounded-2xl border border-light-border bg-surface">
   {faqs.map((f) => (
     <details class="group" name={idPrefix}>
       <summary
-        class="flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-semibold text-ink transition-colors hover:text-royal-navy md:px-6 [&::-webkit-details-marker]:hidden"
+        class="flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-semibold text-ink transition-colors hover:text-heading md:px-6 [&::-webkit-details-marker]:hidden"
         aria-label={f.q}
       >
         <span>{f.q}</span>

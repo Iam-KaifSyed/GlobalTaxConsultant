@@ -11,8 +11,8 @@ const waReady = whatsappReady();
 const hasPhone = !isPlaceholder(businessConfig.contact.phoneDisplay);
 ---
 
-<section id="enquiry" class="rounded-2xl border border-light-border bg-white p-6 shadow-subtle md:p-8" aria-labelledby={`${uid}-heading`} data-enquiry-form>
-  <h2 id={`${uid}-heading`} class="font-display text-xl font-bold text-midnight md:text-2xl">
+<section id="enquiry" class="rounded-2xl border border-light-border bg-surface p-6 shadow-subtle md:p-8" aria-labelledby={`${uid}-heading`} data-enquiry-form>
+  <h2 id={`${uid}-heading`} class="font-display text-xl font-bold text-heading md:text-2xl">
     {formEnabled ? 'Request a consultation' : 'Start your enquiry on WhatsApp'}
   </h2>
   <p class="mt-2 text-sm leading-relaxed text-muted-dark">
@@ -27,7 +27,7 @@ const hasPhone = !isPlaceholder(businessConfig.contact.phoneDisplay);
         <input
           id={`${uid}-field-name`} name="name" type="text" required autocomplete="name"
           placeholder="Full name"
-          class="min-h-[48px] w-full rounded-lg border border-light-border bg-white px-4 py-3 text-[15px] text-ink placeholder:text-muted-dark/60 focus:border-champagne focus:outline-none focus:ring-2 focus:ring-champagne/40"
+          class="min-h-[48px] w-full rounded-lg border border-light-border bg-surface px-4 py-3 text-[15px] text-ink placeholder:text-muted-dark/60 focus:border-champagne focus:outline-none focus:ring-2 focus:ring-champagne/40"
           aria-describedby={`${uid}-err-missing`}
         />
       </div>
@@ -36,7 +36,7 @@ const hasPhone = !isPlaceholder(businessConfig.contact.phoneDisplay);
         <input
           id={`${uid}-field-phone`} name="phone" type="tel" required autocomplete="tel" inputmode="tel"
           placeholder="98765 43210"
-          class="min-h-[48px] w-full rounded-lg border border-light-border bg-white px-4 py-3 text-[15px] text-ink placeholder:text-muted-dark/60 focus:border-champagne focus:outline-none focus:ring-2 focus:ring-champagne/40"
+          class="min-h-[48px] w-full rounded-lg border border-light-border bg-surface px-4 py-3 text-[15px] text-ink placeholder:text-muted-dark/60 focus:border-champagne focus:outline-none focus:ring-2 focus:ring-champagne/40"
           aria-describedby={`${uid}-err-missing`}
         />
       </div>
@@ -46,7 +46,7 @@ const hasPhone = !isPlaceholder(businessConfig.contact.phoneDisplay);
       <label for={`${uid}-field-service`} class="mb-1.5 block text-sm font-semibold text-ink">Service you need <span aria-hidden="true">*</span></label>
       <select
         id={`${uid}-field-service`} name="service" required
-        class="min-h-[48px] w-full appearance-none rounded-lg border border-light-border bg-white px-4 py-3 text-[15px] text-ink focus:border-champagne focus:outline-none focus:ring-2 focus:ring-champagne/40"
+        class="min-h-[48px] w-full appearance-none rounded-lg border border-light-border bg-surface px-4 py-3 text-[15px] text-ink focus:border-champagne focus:outline-none focus:ring-2 focus:ring-champagne/40"
       >
         <option value="">Select a service…</option>
         {services.map((s) => (
@@ -61,17 +61,17 @@ const hasPhone = !isPlaceholder(businessConfig.contact.phoneDisplay);
       <textarea
         id={`${uid}-field-message`} name="message" rows={3} maxlength={600}
         placeholder="Briefly describe what you need help with…"
-        class="w-full resize-y rounded-lg border border-light-border bg-white px-4 py-3 text-[15px] text-ink placeholder:text-muted-dark/60 focus:border-champagne focus:outline-none focus:ring-2 focus:ring-champagne/40"
+        class="w-full resize-y rounded-lg border border-light-border bg-surface px-4 py-3 text-[15px] text-ink placeholder:text-muted-dark/60 focus:border-champagne focus:outline-none focus:ring-2 focus:ring-champagne/40"
       ></textarea>
     </div>
 
     <label class="flex cursor-pointer items-start gap-3 text-sm text-muted-dark">
-      <input id={`${uid}-field-consent`} name="consent" type="checkbox" required class="mt-0.5 h-5 w-5 shrink-0 accent-[#79551F]" />
+      <input id={`${uid}-field-consent`} name="consent" type="checkbox" required class="mt-0.5 h-5 w-5 shrink-0 accent-dark-gold-text" />
       <span>I agree to be contacted about my enquiry. I understand I should not share PAN, Aadhaar, bank details or documents in this form.</span>
     </label>
 
     <p id={`${uid}-err-missing`} class="hidden rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert"></p>
-    <p id={`${uid}-form-note`} class="hidden rounded-lg border border-champagne/50 bg-ivory px-4 py-3 text-sm text-ink" role="status"></p>
+    <p id={`${uid}-form-note`} class="hidden rounded-lg border border-champagne/50 bg-surface-alt px-4 py-3 text-sm text-ink" role="status"></p>
 
     <div class="flex flex-col gap-3 pt-1 sm:flex-row">
       <button type="submit" id={`${uid}-submit-btn`} class="btn-primary flex-1" disabled={false}>

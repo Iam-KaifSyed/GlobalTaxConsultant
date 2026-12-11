@@ -5,6 +5,7 @@ import Footer from '../components/layout/Footer.astro';
 import MobileContactBar from '../components/layout/MobileContactBar.astro';
 import { businessConfig } from '../lib/config/business';
 import { siteSeo } from '../lib/config/content';
+import { DEFAULT_THEME_ID, THEME_LIST, THEME_STORAGE_KEY } from '../lib/config/themes';
 
 interface Props {
   title?: string;
@@ -31,14 +32,32 @@ const siteUrl = businessConfig.siteUrl;
 const canonicalUrl = canonical ?? new URL(Astro.url.pathname, siteUrl).href;
 const gaId = businessConfig.analytics.gaId;
 const adsId = businessConfig.analytics.adsId;
+const themeBootMap = Object.fromEntries(
+  THEME_LIST.map((t) => [t.id, { themeColor: t.themeColor, isLight: t.isLight }]),
+);
 ---
 
 <!doctype html>
-<html lang="en-IN">
+<html lang="en-IN" data-theme={DEFAULT_THEME_ID}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#07111F" />
+    <script is:inline define:vars={{ themeBootMap, THEME_STORAGE_KEY, DEFAULT_THEME_ID }}>
+      (function () {
+        try {
+          var saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+          var id = saved && themeBootMap[saved] ? saved : DEFAULT_THEME_ID;
+          var info = themeBootMap[id];
+          document.documentElement.setAttribute('data-theme', id);
+          document.documentElement.style.colorScheme = info.isLight ? 'light' : 'dark';
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', info.themeColor);
+        } catch (_) {
+          document.documentElement.setAttribute('data-theme', DEFAULT_THEME_ID);
+        }
+      })();
+    </script>
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
@@ -80,7 +99,7 @@ const adsId = businessConfig.analytics.adsId;
       <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${adsId}`}></script>
     )}
   </head>
-  <body class:list={[darkBody ? 'bg-midnight text-ivory' : 'bg-white text-ink', 'font-body antialiased']}>
+  <body class:list={[darkBody ? 'bg-midnight text-ivory' : 'bg-surface text-ink', 'font-body antialiased']}>
     <a href="#main-content" class="skip-link">Skip to main content</a>
     <Header />
     <main id="main-content" class="pb-16 lg:pb-0">

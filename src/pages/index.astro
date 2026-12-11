@@ -55,7 +55,7 @@ const orgSchema = {
     <!-- Soft radial legibility halo behind center typography (preserves full 3D skyline depth) -->
     <div
       class="pointer-events-none absolute inset-0"
-      style="background: radial-gradient(ellipse 74% 62% at 50% 48%, rgba(7,17,31,0.72) 0%, rgba(7,17,31,0.32) 64%, rgba(7,17,31,0.0) 100%);"
+      style="background: var(--theme-hero-scrim);"
       aria-hidden="true"
     ></div>
 
@@ -89,11 +89,11 @@ const orgSchema = {
   <StageStackBuilder client:visible waReady={waReady} waBaseUrl={waBaseUrl} />
 
   <!-- 6. AUDIENCES & PROCESS -->
-  <section class="section-pad relative z-20 bg-white text-ink" aria-labelledby="audiences-heading">
+  <section class="section-pad relative z-20 bg-surface text-ink" aria-labelledby="audiences-heading">
     <div class="container-site">
       <div class="max-w-2xl">
         <p class="eyebrow">Who we advise</p>
-        <h2 id="audiences-heading" data-reveal-heading class="mt-3 font-display text-3xl font-extrabold leading-tight text-midnight sm:text-4xl md:text-5xl">
+        <h2 id="audiences-heading" data-reveal-heading class="mt-3 font-display text-3xl font-extrabold leading-tight text-heading sm:text-4xl md:text-5xl">
           Engineered for the way{' '}
           <span class="font-serif text-[1.15em] italic font-bold text-dark-gold-text">India</span> actually works.
         </h2>
@@ -103,11 +103,11 @@ const orgSchema = {
         {audiences.map((a) => (
           <article
             data-reveal-item
-            class="group flex h-full flex-col justify-between rounded-2xl border border-light-border bg-ivory p-6 transition-all duration-200 hover:-translate-y-1 hover:border-champagne hover:shadow-large"
+            class="group flex h-full flex-col justify-between rounded-2xl border border-light-border bg-surface-alt p-6 transition-all duration-200 hover:-translate-y-1 hover:border-champagne hover:shadow-large"
           >
             <div>
               <span class="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-dark-gold-text">{a.tag}</span>
-              <h3 class="mt-2 font-display text-xl font-bold text-midnight">{a.title}</h3>
+              <h3 class="mt-2 font-display text-xl font-bold text-heading">{a.title}</h3>
               <p class="mt-2.5 text-sm leading-relaxed text-muted-dark">{a.copy}</p>
             </div>
             <a href={a.href} class="mt-5 inline-flex min-h-[44px] items-center text-sm font-bold text-dark-gold-text group-hover:underline">
@@ -120,24 +120,24 @@ const orgSchema = {
   </section>
 
   <!-- 7. FOUR-STEP PROCESS & WHY CHOOSE US -->
-  <section id="how-it-works" class="section-pad relative z-20 bg-ivory text-ink" aria-labelledby="process-heading">
+  <section id="how-it-works" class="section-pad relative z-20 bg-surface-alt text-ink" aria-labelledby="process-heading">
     <div class="container-site">
       <div class="grid gap-14 lg:grid-cols-12">
         <div class="lg:col-span-7">
           <p class="eyebrow">How it works</p>
-          <h2 id="process-heading" data-reveal-heading class="mt-3 font-display text-3xl font-extrabold leading-tight text-midnight md:text-[44px]">
+          <h2 id="process-heading" data-reveal-heading class="mt-3 font-display text-3xl font-extrabold leading-tight text-heading md:text-[44px]">
             Four steps. Zero chaos.
           </h2>
           <ol data-reveal-group class="mt-8 grid gap-4 sm:grid-cols-2">
             {processSteps.map((step) => (
               <li
                 data-reveal-item
-                class="group rounded-2xl border border-light-border bg-white p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-champagne hover:shadow-medium"
+                class="group rounded-2xl border border-light-border bg-surface p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-champagne hover:shadow-medium"
               >
                 <span class="font-mono text-3xl font-bold text-champagne/60 transition-colors group-hover:text-dark-gold-text" aria-hidden="true">
                   {step.num}
                 </span>
-                <h3 class="mt-3 font-display text-lg font-bold text-midnight">{step.title}</h3>
+                <h3 class="mt-3 font-display text-lg font-bold text-heading">{step.title}</h3>
                 <p class="mt-2 text-sm leading-relaxed text-muted-dark">{step.copy}</p>
               </li>
             ))}
@@ -146,20 +146,20 @@ const orgSchema = {
 
         <div class="lg:col-span-5">
           <p class="eyebrow">Why Global Tax Consultant</p>
-          <h2 data-reveal-heading class="mt-3 font-display text-3xl font-extrabold leading-tight text-midnight">
+          <h2 data-reveal-heading class="mt-3 font-display text-3xl font-extrabold leading-tight text-heading">
             Straightforward help, honestly priced.
           </h2>
           <ul data-reveal-group class="mt-8 space-y-4">
             {whyChooseUs.map((w) => (
               <li
                 data-reveal-item
-                class="flex gap-4 rounded-2xl border border-light-border bg-white p-5 transition-all hover:border-champagne"
+                class="flex gap-4 rounded-2xl border border-light-border bg-surface p-5 transition-all hover:border-champagne"
               >
                 <span class="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-midnight text-champagne" aria-hidden="true">
                   <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
                 </span>
                 <div>
-                  <h3 class="font-display text-base font-bold text-midnight">{w.title}</h3>
+                  <h3 class="font-display text-base font-bold text-heading">{w.title}</h3>
                   <p class="mt-1 text-sm leading-relaxed text-muted-dark">{w.copy}</p>
                 </div>
               </li>
@@ -171,11 +171,11 @@ const orgSchema = {
   </section>
 
   <!-- 8. FAQ + WHATSAPP-FIRST ENQUIRY -->
-  <section class="section-pad relative z-20 bg-white text-ink" aria-labelledby="faq-heading">
+  <section class="section-pad relative z-20 bg-surface text-ink" aria-labelledby="faq-heading">
     <div class="container-site grid gap-10 lg:grid-cols-2 lg:gap-14">
       <div>
         <p class="eyebrow">Common questions</p>
-        <h2 id="faq-heading" data-reveal-heading class="mt-3 font-display text-3xl font-extrabold leading-tight text-midnight">
+        <h2 id="faq-heading" data-reveal-heading class="mt-3 font-display text-3xl font-extrabold leading-tight text-heading">
           Before you ask
         </h2>
         <div class="mt-8">
@@ -198,7 +198,7 @@ const orgSchema = {
   >
     <div
       class="pointer-events-none absolute inset-0"
-      style="background: radial-gradient(ellipse 70% 60% at 50% 50%, rgba(7,17,31,0.68) 0%, rgba(7,17,31,0.35) 65%, rgba(7,17,31,0.75) 100%);"
+      style="background: var(--theme-cta-scrim);"
       aria-hidden="true"
     ></div>
 
@@ -213,7 +213,8 @@ const orgSchema = {
       <h2
         id="cta-heading"
         data-reveal-heading
-        class="mx-auto max-w-6xl font-display text-[clamp(1.75rem,7vw,5rem)] font-extrabold leading-[0.98] tracking-[-0.03em] text-ivory drop-shadow-[0_12px_36px_rgba(0,0,0,0.6)]"
+        class="mx-auto max-w-6xl font-display text-[clamp(1.75rem,7vw,5rem)] font-extrabold leading-[0.98] tracking-[-0.03em] text-ivory"
+        style="text-shadow: var(--theme-hero-text-shadow);"
       >
         YOUR EMPIRE.
         <span class="block text-gold-gradient">STRUCTURED.</span>
