@@ -1,0 +1,99 @@
+---
+import '../styles/global.css';
+import Header from '../components/layout/Header.astro';
+import Footer from '../components/layout/Footer.astro';
+import MobileContactBar from '../components/layout/MobileContactBar.astro';
+import { businessConfig } from '../lib/config/business';
+import { siteSeo } from '../lib/config/content';
+
+interface Props {
+  title?: string;
+  description?: string;
+  canonical?: string;
+  noindex?: boolean;
+  ogType?: string;
+  structuredData?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+  title,
+  description = siteSeo.description,
+  canonical,
+  noindex = false,
+  ogType = 'website',
+  structuredData,
+} = Astro.props;
+
+const fullTitle = title ? siteSeo.titleTemplate.replace('%s', title) : siteSeo.defaultTitle;
+const siteUrl = businessConfig.siteUrl;
+const canonicalUrl = canonical ?? new URL(Astro.url.pathname, siteUrl).href;
+const gaId = businessConfig.analytics.gaId;
+const adsId = businessConfig.analytics.adsId;
+---
+
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#07111F" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content="Global Tax Consultant" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={new URL(siteSeo.ogImage, siteUrl).href} />
+    <meta property="og:locale" content={siteSeo.locale} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={new URL(siteSeo.ogImage, siteUrl).href} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    {structuredData && (
+      <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+    )}
+    {gaId && (
+      <>
+        <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}></script>
+        <script is:inline>
+          {`window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', '${gaId}');`}
+        </script>
+      </>
+    )}
+    {adsId && (
+      <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${adsId}`}></script>
+    )}
+  </head>
+  <body class="bg-white font-body text-ink antialiased">
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <Header />
+    <main id="main-content" class="pb-16 lg:pb-0">
+      <slot />
+    </main>
+    <Footer />
+    <MobileContactBar />
+    <script is:inline>
+      document.querySelectorAll('[data-track]').forEach(function (el) {
+        el.addEventListener('click', function () {
+          var label = el.getAttribute('data-track');
+          if (typeof gtag === 'function') {
+            gtag('event', 'contact_click', { event_label: label });
+          }
+          if (typeof dataLayer !== 'undefined') {
+            dataLayer.push({ event: 'contact_click', label: label });
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,189 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FaqAccordion from '../../components/ui/FaqAccordion.astro';
+import EnquiryForm from '../../components/forms/EnquiryForm.astro';
+import { services, getService } from '../../lib/services';
+import { businessConfig, buildWhatsAppUrl, whatsappReady, isPlaceholder } from '../../lib/config/business';
+
+export function getStaticPaths() {
+  return services.map((s) => ({ params: { slug: s.slug }, props: { service: s } }));
+}
+
+const { service } = Astro.props;
+const related = service.related.map((slug) => getService(slug)).filter(Boolean);
+const waReady = whatsappReady();
+const hasPhone = !isPlaceholder(businessConfig.contact.phoneDisplay);
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://globaltaxconsultant.in/' },
+    { '@type': 'ListItem', position: 2, name: 'Services', item: 'https://globaltaxconsultant.in/services' },
+    { '@type': 'ListItem', position: 3, name: service.title, item: `https://globaltaxconsultant.in/services/${service.slug}` },
+  ],
+};
+
+const serviceSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: service.title,
+  description: service.description,
+  provider: { '@type': 'ProfessionalService', name: businessConfig.displayName, url: businessConfig.siteUrl },
+  areaServed: 'IN',
+  url: `https://globaltaxconsultant.in/services/${service.slug}`,
+};
+---
+
+<BaseLayout
+  title={`${service.title} — Documents, Process & Fees`}
+  description={`${service.tagline} ${service.description}`}
+  structuredData={[breadcrumbSchema, serviceSchema]}
+  ogType="website"
+>
+  <!-- Page header -->
+  <section class="relative overflow-hidden bg-midnight">
+    <div class="absolute inset-0 hero-grain" aria-hidden="true"></div>
+    <div class="container-site relative pb-12 pt-28 md:pb-16 md:pt-36">
+      <nav aria-label="Breadcrumb" class="text-[13px] text-muted-light">
+        <ol class="flex flex-wrap items-center gap-1.5">
+          <li><a href="/" class="hover:text-champagne">Home</a></li>
+          <li aria-hidden="true">/</li>
+          <li><a href="/services" class="hover:text-champagne">Services</a></li>
+          <li aria-hidden="true">/</li>
+          <li aria-current="page" class="font-semibold text-ivory">{service.title}</li>
+        </ol>
+      </nav>
+      <p class="eyebrow eyebrow-light mt-6">{service.category}</p>
+      <h1 class="mt-3 max-w-3xl font-display text-4xl font-extrabold leading-[1.1] tracking-tight text-ivory md:text-[56px]">
+        {service.title}
+      </h1>
+      <p class="mt-3 font-display text-lg font-semibold text-champagne">{service.tagline}</p>
+      <p class="mt-3 max-w-2xl text-base leading-relaxed text-muted-light md:text-lg">{service.description}</p>
+      <div class="mt-7 flex flex-wrap gap-3">
+        <a
+          href={waReady ? buildWhatsAppUrl(service.title) : '#enquiry'}
+          {...(waReady ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+          class="btn-primary"
+          data-track={`whatsapp-${service.slug}`}
+        >
+          Enquire on WhatsApp
+        </a>
+        <a href="#enquiry" class="btn-secondary">Use the enquiry form</a>
+      </div>
+      <p class="mt-4 text-[13px] text-muted-light">
+        Fees & timelines below are indicative. Government charges are separate from professional charges.
+      </p>
+    </div>
+  </section>
+
+  <div class="bg-white">
+    <div class="container-site grid gap-10 py-12 md:py-16 lg:grid-cols-[1fr_380px] lg:gap-14">
+      <article class="min-w-0">
+        <h2 class="font-display text-2xl font-bold text-midnight md:text-3xl">What is {service.shortTitle.toLowerCase()}?</h2>
+        <p class="mt-3 text-base leading-relaxed text-muted-dark">{service.whatIsIt}</p>
+
+        <h2 class="mt-10 font-display text-2xl font-bold text-midnight md:text-3xl">Who needs it?</h2>
+        <ul class="mt-4 space-y-2.5">
+          {service.whoNeedsIt.map((item) => (
+            <li class="flex gap-3 text-[15px] leading-relaxed text-ink">
+              <svg class="mt-1 shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#79551F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+
+        <h2 class="mt-10 font-display text-2xl font-bold text-midnight md:text-3xl">Documents you’ll typically need</h2>
+        <p class="mt-2 text-sm text-muted-dark">Indicative checklist only — never upload documents through this website. We’ll confirm the exact list on your consultation.</p>
+        <ul class="mt-4 grid gap-2.5 sm:grid-cols-2">
+          {service.documents.map((doc) => (
+            <li class="flex items-start gap-2.5 rounded-xl border border-light-border bg-ivory px-4 py-3 text-sm leading-relaxed text-ink">
+              <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-champagne" aria-hidden="true"></span>
+              {doc}
+            </li>
+          ))}
+        </ul>
+
+        <h2 class="mt-10 font-display text-2xl font-bold text-midnight md:text-3xl">How it works</h2>
+        <ol class="mt-5 space-y-4">
+          {service.process.map((step, i) => (
+            <li class="flex gap-4 rounded-2xl border border-light-border p-5">
+              <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-midnight font-display text-sm font-bold text-champagne" aria-hidden="true">{i + 1}</span>
+              <div>
+                <h3 class="font-bold text-ink">{step.title}</h3>
+                <p class="mt-1 text-sm leading-relaxed text-muted-dark">{step.detail}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+
+        <div class="mt-10 grid gap-4 md:grid-cols-2">
+          <div class="rounded-2xl bg-ivory p-6">
+            <h3 class="font-display text-base font-bold text-midnight">Fees — how to read them</h3>
+            <p class="mt-2 text-sm leading-relaxed text-muted-dark">{service.feesNote}</p>
+          </div>
+          <div class="rounded-2xl bg-ivory p-6">
+            <h3 class="font-display text-base font-bold text-midnight">Timelines</h3>
+            <p class="mt-2 text-sm leading-relaxed text-muted-dark">{service.timelineNote}</p>
+          </div>
+        </div>
+
+        {service.officialLink && (
+          <p class="mt-8 text-sm text-muted-dark">
+            Official resource:{' '}
+            <a href={service.officialLink.href} target="_blank" rel="noopener noreferrer" class="font-semibold text-dark-gold-text underline">
+              {service.officialLink.label}
+            </a>{' '}
+            (external government site).
+          </p>
+        )}
+
+        <h2 class="mt-12 font-display text-2xl font-bold text-midnight md:text-3xl">{service.title} — FAQs</h2>
+        <div class="mt-5">
+          <FaqAccordion faqs={service.faqs} idPrefix={service.slug} />
+        </div>
+
+        {related.length > 0 && (
+          <>
+            <h2 class="mt-12 font-display text-2xl font-bold text-midnight">Related services</h2>
+            <ul class="mt-4 grid gap-3 sm:grid-cols-2">
+              {related.map((r) => r && (
+                <li>
+                  <a href={`/services/${r.slug}`} class="group block rounded-2xl border border-light-border p-5 transition-all duration-150 hover:border-champagne hover:shadow-subtle">
+                    <span class="text-[11px] font-bold uppercase tracking-[0.14em] text-dark-gold-text">{r.category}</span>
+                    <span class="mt-1 block font-display text-base font-bold text-ink group-hover:underline">{r.title}</span>
+                    <span class="mt-1 block text-sm text-muted-dark">{r.tagline}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </article>
+
+      <aside class="space-y-5 lg:sticky lg:top-24 lg:self-start">
+        <EnquiryForm preselectedService={service.title} />
+        <div class="rounded-2xl border border-light-border bg-ivory p-6">
+          <h3 class="font-display text-base font-bold text-midnight">Prefer to talk?</h3>
+          <div class="mt-3 space-y-2.5 text-sm">
+            {waReady ? (
+              <a href={buildWhatsAppUrl(service.title)} target="_blank" rel="noopener noreferrer" class="btn-primary w-full !text-sm" data-track={`whatsapp-aside-${service.slug}`}>
+                Chat on WhatsApp
+              </a>
+            ) : (
+              <a href="/contact" class="btn-outline w-full !text-sm">See contact options</a>
+            )}
+            {hasPhone && (
+              <a href={businessConfig.contact.phoneHref} class="btn-outline w-full !text-sm" data-track={`phone-${service.slug}`}>
+                Call {businessConfig.contact.phoneDisplay}
+              </a>
+            )}
+          </div>
+          <p class="mt-3 text-xs leading-relaxed text-muted-dark">
+            Please don’t send PAN, Aadhaar, bank details or documents via chat until we’ve agreed a secure channel.
+          </p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</BaseLayout>

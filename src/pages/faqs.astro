@@ -1,0 +1,82 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FaqAccordion from '../components/ui/FaqAccordion.astro';
+import { services } from '../lib/services';
+import { businessConfig, buildWhatsAppUrl, whatsappReady } from '../lib/config/business';
+
+const waReady = whatsappReady();
+
+const generalFaqs = [
+  { q: 'How much do your services cost?', a: 'It depends on the service and complexity. Government fees are always shown separately from our professional charges, and you approve the exact total before we begin. Contact us with your requirement for a precise quote.' },
+  { q: 'How long will my registration or licence take?', a: 'Timelines depend on the authority, document readiness and any queries raised. We share a realistic estimate at consultation and update you at each stage. Approvals rest solely with the government.' },
+  { q: 'Do you guarantee approval or refunds?', a: 'No consultant can guarantee a government approval or a tax refund. What we guarantee is accurate preparation, timely filing support and honest updates.' },
+  { q: 'Is this website a government portal?', a: 'No. Global Tax Consultant is a private consultancy. We are not affiliated with the Income Tax Department, GST, MCA, FSSAI or any municipal authority. Official links are provided on service pages for your reference.' },
+  { q: 'Will you collect my PAN, Aadhaar or bank details on this website?', a: 'Never. This website only takes basic enquiry details. Sensitive documents are shared only after consultation, through channels agreed with you.' },
+  { q: 'Which cities do you serve?', a: 'Our services are largely online and available across India. Certain licences (trade licence, Shops Act) are state/municipality-specific — we confirm feasibility for your location at consultation.' },
+  { q: 'Can I pay online?', a: 'Payment arrangements are confirmed during consultation based on the service. Government fees are typically paid to the authority at actuals.' },
+];
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: [
+    ...generalFaqs,
+    ...services.flatMap((s) => s.faqs),
+  ].map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+---
+
+<BaseLayout
+  title="FAQs"
+  description="Frequently asked questions about income tax filing, GST registration, company/firm registration, FSSAI food licence, trade licence, trademark, IEC and consultations."
+  structuredData={schema}
+>
+  <section class="relative overflow-hidden bg-midnight">
+    <div class="absolute inset-0 hero-grain" aria-hidden="true"></div>
+    <div class="container-site relative pb-12 pt-28 md:pb-16 md:pt-36">
+      <p class="eyebrow eyebrow-light">Help centre</p>
+      <h1 class="mt-4 font-display text-4xl font-extrabold leading-[1.1] tracking-tight text-ivory md:text-5xl">
+        Frequently asked questions
+      </h1>
+      <p class="mt-4 max-w-2xl text-base leading-relaxed text-muted-light md:text-lg">
+        Fees, timelines, privacy and how consultations work. Still unsure? Message us — a short answer beats a wrong filing.
+      </p>
+    </div>
+  </section>
+
+  <section class="bg-white py-12 md:py-16">
+    <div class="container-site max-w-3xl" style="margin-inline:auto">
+      <h2 class="font-display text-2xl font-bold text-midnight">General questions</h2>
+      <div class="mt-5">
+        <FaqAccordion faqs={generalFaqs} idPrefix="general" />
+      </div>
+
+      {services.map((s) => (
+        <div class="mt-10">
+          <h2 class="font-display text-xl font-bold text-midnight">
+            <a href={`/services/${s.slug}`} class="hover:text-dark-gold-text hover:underline">{s.title}</a>
+          </h2>
+          <p class="mt-1 text-sm text-muted-dark">{s.tagline} <a href={`/services/${s.slug}`} class="font-semibold text-dark-gold-text underline">Full guide →</a></p>
+          <div class="mt-4">
+            <FaqAccordion faqs={s.faqs} idPrefix={`faq-${s.slug}`} />
+          </div>
+        </div>
+      ))}
+
+      <div class="mt-12 rounded-2xl bg-midnight p-8 text-center">
+        <h2 class="font-display text-xl font-bold text-ivory">Still have a question?</h2>
+        <p class="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted-light">Send one line about your situation — we’ll reply with the right next step.</p>
+        <div class="mt-5 flex flex-wrap justify-center gap-3">
+          <a href={waReady ? buildWhatsAppUrl() : '/contact'} {...(waReady ? { target: '_blank', rel: 'noopener noreferrer' } : {})} class="btn-primary" data-track="whatsapp-faqs">
+            Ask on WhatsApp
+          </a>
+          <a href="/contact" class="btn-secondary">Use the form</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

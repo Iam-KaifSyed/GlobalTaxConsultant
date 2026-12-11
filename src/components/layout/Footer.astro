@@ -1,0 +1,82 @@
+---
+import { services, categories } from '../../lib/services';
+import { businessConfig, buildWhatsAppUrl, whatsappReady, isPlaceholder } from '../../lib/config/business';
+
+const waReady = whatsappReady();
+const year = new Date().getFullYear();
+const { contact } = businessConfig;
+---
+
+<footer class="bg-midnight text-ivory">
+  <div class="container-site py-14 md:py-20">
+    <div class="grid gap-10 md:grid-cols-2 lg:grid-cols-12">
+      <div class="lg:col-span-4">
+        <a href="/" class="flex items-center gap-2.5" aria-label="Global Tax Consultant — home">
+          <span class="grid h-9 w-9 place-items-center rounded-lg bg-champagne text-midnight" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+          </span>
+          <span class="font-display text-base font-bold">Global Tax Consultant</span>
+        </a>
+        <p class="mt-4 max-w-sm text-sm leading-relaxed text-muted-light">
+          Professional assistance with income tax, registrations, licences and compliance for individuals and businesses across India.
+        </p>
+        <div class="mt-5 space-y-1.5 text-sm">
+          {!isPlaceholder(contact.phoneDisplay) && (
+            <p><a href={contact.phoneHref} class="text-ivory hover:text-champagne" data-track="phone-footer">Call: {contact.phoneDisplay}</a></p>
+          )}
+          {!isPlaceholder(contact.email) && (
+            <p><a href={`mailto:${contact.email}`} class="text-ivory hover:text-champagne">{contact.email}</a></p>
+          )}
+          {!isPlaceholder(contact.address) && <p class="text-muted-light">{contact.address}</p>}
+          {!isPlaceholder(contact.hours) && <p class="text-muted-light">{contact.hours}</p>}
+          <p class="pt-1">
+            <a href={waReady ? buildWhatsAppUrl() : '/contact'} {...(waReady ? { target: '_blank', rel: 'noopener noreferrer' } : {})} class="font-semibold text-champagne hover:underline" data-track="whatsapp-footer">
+              Chat on WhatsApp →
+            </a>
+          </p>
+        </div>
+      </div>
+
+      <nav class="lg:col-span-5" aria-label="Services">
+        <p class="mb-4 text-[11px] font-bold uppercase tracking-[0.16em] text-champagne">Services</p>
+        <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+          {categories.map((cat) => (
+            <div>
+              <p class="mb-2 text-sm font-semibold text-ivory">{cat}</p>
+              <ul class="space-y-1.5">
+                {services.filter((s) => s.category === cat).map((s) => (
+                  <li><a href={`/services/${s.slug}`} class="text-sm text-muted-light transition-colors hover:text-champagne">{s.title}</a></li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </nav>
+
+      <nav class="lg:col-span-3" aria-label="Company">
+        <p class="mb-4 text-[11px] font-bold uppercase tracking-[0.16em] text-champagne">Company</p>
+        <ul class="space-y-2.5 text-sm">
+          <li><a href="/about" class="text-muted-light hover:text-champagne">About us</a></li>
+          <li><a href="/services" class="text-muted-light hover:text-champagne">All services</a></li>
+          <li><a href="/faqs" class="text-muted-light hover:text-champagne">FAQs</a></li>
+          <li><a href="/contact" class="text-muted-light hover:text-champagne">Contact & consultation</a></li>
+        </ul>
+        <p class="mb-3 mt-8 text-[11px] font-bold uppercase tracking-[0.16em] text-champagne">Legal</p>
+        <ul class="space-y-2.5 text-sm">
+          <li><a href="/privacy" class="text-muted-light hover:text-champagne">Privacy policy</a></li>
+          <li><a href="/terms" class="text-muted-light hover:text-champagne">Terms & disclaimer</a></li>
+        </ul>
+      </nav>
+    </div>
+
+    <div class="mt-12 border-t border-dark-border pt-6">
+      <p class="text-xs leading-relaxed text-muted-light">
+        Global Tax Consultant is a private consultancy and is not a government portal. Approval of any application, registration or licence rests solely with the respective government authority. Fee timelines shown are indicative only.
+      </p>
+      <div class="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-muted-light">
+        <p>© {year} Global Tax Consultant. All rights reserved.</p>
+        <p>globaltaxconsultant.in</p>
+      </div>
+    </div>
+  </div>
+</footer>

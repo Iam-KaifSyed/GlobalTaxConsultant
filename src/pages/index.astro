@@ -1,0 +1,205 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroCanvas from '../components/three/HeroCanvas.tsx';
+import Narrative from '../components/sections/Narrative.tsx';
+import ServicesExplorer from '../components/sections/ServicesExplorer.tsx';
+import FaqAccordion from '../components/ui/FaqAccordion.astro';
+import EnquiryForm from '../components/forms/EnquiryForm.astro';
+import { heroContent, audiences, processSteps, whyChooseUs, journeys } from '../lib/config/content';
+import { businessConfig, buildWhatsAppUrl, whatsappReady, isPlaceholder } from '../lib/config/business';
+
+const waReady = whatsappReady();
+const hasPhone = !isPlaceholder(businessConfig.contact.phoneDisplay);
+
+const homeFaqs = [
+  { q: 'How much do your services cost?', a: 'Charges depend on the service and complexity. Government fees are always shown separately from our professional charges, and you approve the exact total before we begin. Use the enquiry form for a specific quote.' },
+  { q: 'How long will my registration or licence take?', a: 'Timelines depend on the authority and document readiness. We give a realistic estimate during consultation and update you at each stage — approvals themselves rest with the government.' },
+  { q: 'Do you collect PAN, Aadhaar or bank details on this website?', a: 'Never. This site only collects basic enquiry details (name, phone, service, message). Sensitive documents are handled securely only after you become a client, through agreed channels.' },
+  { q: 'Can you help if I’m not sure which service I need?', a: 'Yes — choose “Other / Not sure” in the enquiry form or message us on WhatsApp with one line about your goal. We’ll guide you to the right option.' },
+  { q: 'Do you file income tax returns for freelancers and salaried staff?', a: 'Yes. We handle salary, interest, rental, capital-gains and business/professional income returns, including deduction planning and e-verification guidance.' },
+];
+
+const orgSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfessionalService',
+  name: businessConfig.displayName,
+  url: businessConfig.siteUrl,
+  description: 'Professional assistance with income tax returns, GST registration, business registrations, licences and compliance in India.',
+  areaServed: 'IN',
+  ...(waReady ? { contactPoint: { '@type': 'ContactPoint', contactType: 'customer service', url: buildWhatsAppUrl() } } : {}),
+};
+---
+
+<BaseLayout structuredData={orgSchema}>
+  <!-- HERO -->
+  <section id="hero" class="relative overflow-hidden bg-midnight">
+    <div class="absolute inset-0 hero-grain" aria-hidden="true"></div>
+    <div class="relative h-[280px] w-full md:absolute md:inset-y-0 md:right-0 md:h-auto md:w-[58%]" aria-hidden="true">
+      <HeroCanvas client:load scrollTargetId="story" />
+    </div>
+    <div class="container-site relative pb-16 pt-28 md:pb-24 md:pt-36 lg:pb-32 lg:pt-40">
+      <div class="max-w-[560px]">
+        <p class="eyebrow eyebrow-light">{heroContent.eyebrow}</p>
+        <h1 class="mt-4 font-display text-[38px] font-extrabold leading-[1.08] tracking-tight text-ivory sm:text-5xl lg:text-[64px]" style="text-wrap: balance">
+          {heroContent.headline}
+        </h1>
+        <p class="mt-5 text-base leading-relaxed text-muted-light md:text-lg">{heroContent.subcopy}</p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href={waReady ? buildWhatsAppUrl() : '#enquiry'} {...(waReady ? { target: '_blank', rel: 'noopener noreferrer' } : {})} class="btn-primary text-base" data-track="whatsapp-hero">
+            {heroContent.primaryCta.label}
+          </a>
+          <a href={heroContent.secondaryCta.href} class="btn-secondary text-base">
+            {heroContent.secondaryCta.label}
+          </a>
+        </div>
+        <ul class="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-[13px] font-medium text-muted-light" aria-label="Service principles">
+          {heroContent.trustPoints.map((t) => (
+            <li class="flex items-center gap-1.5">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C9A66B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+              {t}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+    <div class="h-px bg-gradient-to-r from-transparent via-champagne/40 to-transparent" aria-hidden="true"></div>
+  </section>
+
+  <!-- TRUST STRIP -->
+  <section class="border-b border-light-border bg-white" aria-label="Why businesses choose us">
+    <div class="container-site grid grid-cols-2 gap-x-4 gap-y-6 py-8 lg:grid-cols-4">
+      {[
+        { k: '12', v: 'Confirmed services, one desk' },
+        { k: 'PAN‑free', v: 'This site never asks for sensitive documents' },
+        { k: 'Clear fees', v: 'Govt. fees vs our charges, shown separately' },
+        { k: 'Step updates', v: 'You always know what happens next' },
+      ].map((s) => (
+        <div class="text-center lg:text-left">
+          <p class="font-display text-xl font-extrabold text-midnight md:text-2xl">{s.k}</p>
+          <p class="mt-1 text-[13px] leading-snug text-muted-dark">{s.v}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- SERVICES EXPLORER -->
+  <ServicesExplorer client:visible />
+
+  <!-- NARRATIVE (7 chapters, one canvas backdrop on desktop) -->
+  <div id="story-anchor">
+    <Narrative client:visible />
+  </div>
+
+  <!-- AUDIENCES -->
+  <section class="section-pad bg-white" aria-labelledby="audiences-heading">
+    <div class="container-site">
+      <p class="eyebrow">Who we help</p>
+      <h2 id="audiences-heading" class="mt-3 max-w-2xl font-display text-3xl font-bold leading-tight text-midnight md:text-[42px]">
+        Built for the way India actually works
+      </h2>
+      <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {audiences.map((a) => (
+          <article class="flex h-full flex-col rounded-2xl border border-light-border bg-ivory p-6 transition-all duration-150 hover:-translate-y-0.5 hover:shadow-medium">
+            <h3 class="font-display text-lg font-bold text-ink">{a.title}</h3>
+            <p class="mt-2 flex-1 text-sm leading-relaxed text-muted-dark">{a.copy}</p>
+            <a href={a.href} class="mt-4 inline-flex min-h-[44px] items-center text-sm font-bold text-dark-gold-text hover:underline">{a.cta} →</a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- PROCESS -->
+  <section id="how-it-works" class="section-pad bg-ivory" aria-labelledby="process-heading">
+    <div class="container-site">
+      <p class="eyebrow">How it works</p>
+      <h2 id="process-heading" class="mt-3 font-display text-3xl font-bold leading-tight text-midnight md:text-[42px]">Four steps. No chaos.</h2>
+      <ol class="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        {processSteps.map((step, i) => (
+          <li class="rounded-2xl border border-light-border bg-white p-6">
+            <span class="grid h-10 w-10 place-items-center rounded-full bg-midnight font-display text-sm font-bold text-champagne" aria-hidden="true">{i + 1}</span>
+            <h3 class="mt-4 font-display text-lg font-bold text-ink">{step.title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-muted-dark">{step.copy}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- WHY CHOOSE US + JOURNEYS -->
+  <section class="section-pad bg-white" aria-labelledby="why-heading">
+    <div class="container-site grid gap-12 lg:grid-cols-2">
+      <div>
+        <p class="eyebrow">Why choose us</p>
+        <h2 id="why-heading" class="mt-3 font-display text-3xl font-bold leading-tight text-midnight">Straightforward help, honestly priced</h2>
+        <ul class="mt-8 space-y-5">
+          {whyChooseUs.map((w) => (
+            <li class="flex gap-4">
+              <span class="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-ivory text-dark-gold-text" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+              </span>
+              <div>
+                <h3 class="font-bold text-ink">{w.title}</h3>
+                <p class="mt-1 text-sm leading-relaxed text-muted-dark">{w.copy}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div>
+        <p class="eyebrow">Business journeys</p>
+        <h2 class="mt-3 font-display text-3xl font-bold leading-tight text-midnight">Start here, depending on your goal</h2>
+        <div class="mt-8 space-y-4">
+          {journeys.map((j) => (
+            <article class="rounded-2xl border border-light-border bg-ivory p-6">
+              <h3 class="font-display text-lg font-bold text-ink">{j.title}</h3>
+              <p class="mt-1.5 text-sm text-muted-dark">{j.copy}</p>
+              <ul class="mt-3 flex flex-wrap gap-2">
+                {j.links.map((l) => (
+                  <li><a href={l.href} class="inline-flex min-h-[36px] items-center rounded-lg border border-light-border bg-white px-3 py-1.5 text-[13px] font-semibold text-ink transition-colors hover:border-champagne hover:text-dark-gold-text">{l.label}</a></li>
+                ))}
+              </ul>
+            </article>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ + ENQUIRY -->
+  <section class="section-pad bg-ivory" aria-labelledby="faq-heading">
+    <div class="container-site grid gap-10 lg:grid-cols-2 lg:gap-14">
+      <div>
+        <p class="eyebrow">Common questions</p>
+        <h2 id="faq-heading" class="mt-3 font-display text-3xl font-bold leading-tight text-midnight">Before you ask</h2>
+        <div class="mt-8">
+          <FaqAccordion faqs={homeFaqs} idPrefix="home-faq" />
+        </div>
+        <p class="mt-5 text-sm text-muted-dark">
+          More questions? <a href="/faqs" class="font-semibold text-dark-gold-text underline">Read all FAQs</a>
+          {hasPhone && <> or <a href={businessConfig.contact.phoneHref} class="font-semibold text-dark-gold-text underline" data-track="phone-faq">call {businessConfig.contact.phoneDisplay}</a></>}.
+        </p>
+      </div>
+      <EnquiryForm />
+    </div>
+  </section>
+
+  <!-- FINAL CTA -->
+  <section class="relative overflow-hidden bg-midnight py-16 md:py-24" aria-labelledby="cta-heading">
+    <div class="absolute inset-0 hero-grain" aria-hidden="true"></div>
+    <div class="container-site relative text-center">
+      <h2 id="cta-heading" class="mx-auto max-w-2xl font-display text-3xl font-bold leading-tight text-ivory md:text-5xl" style="text-wrap: balance">
+        Ready when you are. One message is all it takes.
+      </h2>
+      <p class="mx-auto mt-4 max-w-xl text-base leading-relaxed text-muted-light">
+        Tell us your goal — return filing, registration, licence or launch. We reply with eligibility, documents and exact charges.
+      </p>
+      <div class="mt-8 flex flex-wrap justify-center gap-3">
+        <a href={waReady ? buildWhatsAppUrl() : '#enquiry'} {...(waReady ? { target: '_blank', rel: 'noopener noreferrer' } : {})} class="btn-primary text-base" data-track="whatsapp-final">
+          Book a consultation
+        </a>
+        <a href="/services" class="btn-secondary text-base">Browse all services</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

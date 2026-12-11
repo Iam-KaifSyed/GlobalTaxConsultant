@@ -1,0 +1,21 @@
+---
+interface Props { faqs: { q: string; a: string }[]; idPrefix?: string }
+const { faqs, idPrefix = 'faq' } = Astro.props;
+---
+
+<div class="divide-y divide-light-border rounded-2xl border border-light-border bg-white">
+  {faqs.map((f, i) => (
+    <details class="group" name={idPrefix}>
+      <summary
+        class="flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-semibold text-ink transition-colors hover:text-royal-navy md:px-6 [&::-webkit-details-marker]:hidden"
+        aria-label={f.q}
+      >
+        <span>{f.q}</span>
+        <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-light-border text-dark-gold-text transition-transform duration-200 group-open:rotate-180" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+        </span>
+      </summary>
+      <div class="px-5 pb-5 text-[15px] leading-relaxed text-muted-dark md:px-6">{f.a}</div>
+    </details>
+  ))}
+</div>

@@ -1,0 +1,76 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { businessConfig, buildWhatsAppUrl, whatsappReady, isPlaceholder } from '../lib/config/business';
+
+const waReady = whatsappReady();
+const { contact } = businessConfig;
+---
+
+<BaseLayout
+  title="About Us"
+  description="About Global Tax Consultant — practical help with income tax, registrations, licences and compliance for individuals and businesses in India. Start. Comply. Grow."
+>
+  <section class="relative overflow-hidden bg-midnight">
+    <div class="absolute inset-0 hero-grain" aria-hidden="true"></div>
+    <div class="container-site relative pb-12 pt-28 md:pb-16 md:pt-36">
+      <p class="eyebrow eyebrow-light">About us</p>
+      <h1 class="mt-4 max-w-3xl font-display text-4xl font-extrabold leading-[1.1] tracking-tight text-ivory md:text-5xl">
+        Paperwork is our job. Business is yours.
+      </h1>
+      <p class="mt-4 max-w-2xl text-base leading-relaxed text-muted-light md:text-lg">
+        Global Tax Consultant helps salaried individuals, freelancers, startups and food businesses navigate income tax, registrations and licences — without jargon, hidden fees or false promises.
+      </p>
+    </div>
+  </section>
+
+  <section class="bg-white py-12 md:py-16">
+    <div class="container-site grid gap-10 lg:grid-cols-2 lg:gap-16">
+      <div>
+        <h2 class="font-display text-2xl font-bold text-midnight md:text-3xl">What we believe</h2>
+        <div class="mt-5 space-y-5 text-[15px] leading-relaxed text-muted-dark md:text-base">
+          <p>
+            Compliance in India touches almost every business — an income tax return, a GST registration, an FSSAI licence for a kitchen, a trade licence for a shop. The rules are public, but applying them correctly is where people get stuck: wrong form, missing document, missed deadline.
+          </p>
+          <p>
+            We exist to remove that friction. You tell us your goal; we confirm eligibility, list the exact documents, prepare accurate filings and keep you updated until the certificate or acknowledgment is in your hands.
+          </p>
+          <p>
+            We are a private consultancy, not a government portal. Approvals rest solely with the respective authorities — and we never guarantee outcomes or timelines we don’t control.
+          </p>
+        </div>
+      </div>
+      <div class="space-y-4">
+        {[
+          { t: 'Transparent pricing', d: 'Government fees and our professional charges are always shown separately, approved by you before we begin.' },
+          { t: 'Documents handled carefully', d: 'This website never collects PAN, Aadhaar, bank details or tax documents. Sensitive papers move only through agreed, secure channels after consultation.' },
+          { t: 'Plain language', d: 'Eligibility, obligations and renewals explained in everyday words — in English and simple Hinglish on call, if that helps.' },
+          { t: 'End‑to‑end updates', d: 'Acknowledgement numbers, application references and next steps shared at every stage, not just at the end.' },
+        ].map((v) => (
+          <article class="rounded-2xl border border-light-border bg-ivory p-6">
+            <h3 class="font-display text-lg font-bold text-ink">{v.t}</h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-muted-dark">{v.d}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-ivory py-12 md:py-16" aria-labelledby="about-cta">
+    <div class="container-site text-center">
+      <h2 id="about-cta" class="mx-auto max-w-xl font-display text-2xl font-bold text-midnight md:text-3xl">
+        Start with a short consultation
+      </h2>
+      <p class="mx-auto mt-3 max-w-lg text-[15px] leading-relaxed text-muted-dark">
+        One message with your goal is enough. We’ll reply with eligibility, documents and exact charges.
+      </p>
+      <div class="mt-6 flex flex-wrap justify-center gap-3">
+        <a href={waReady ? buildWhatsAppUrl() : '/contact'} {...(waReady ? { target: '_blank', rel: 'noopener noreferrer' } : {})} class="btn-primary" data-track="whatsapp-about">
+          Book a consultation
+        </a>
+        <a href="/services" class="btn-outline">Browse services</a>
+      </div>
+      {!isPlaceholder(contact.address) && <p class="mt-6 text-sm text-muted-dark">{contact.address}</p>}
+      {!isPlaceholder(contact.hours) && <p class="text-sm text-muted-dark">{contact.hours}</p>}
+    </div>
+  </section>
+</BaseLayout>
