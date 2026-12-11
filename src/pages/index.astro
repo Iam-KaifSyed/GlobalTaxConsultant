@@ -1,21 +1,30 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import HeroCanvas from '../components/three/HeroCanvas';
-import Narrative from '../components/sections/Narrative';
+import EmpireCanvas from '../components/three/EmpireCanvas';
+import HeroHeadline from '../components/sections/HeroHeadline';
+import TrustMarquee from '../components/sections/TrustMarquee.astro';
+import BusinessJourney from '../components/sections/BusinessJourney';
 import ServicesExplorer from '../components/sections/ServicesExplorer';
+import StageStackBuilder from '../components/sections/StageStackBuilder';
+import SmoothScroll from '../components/sections/SmoothScroll';
+import ScrollAnimations from '../components/sections/ScrollAnimations';
 import FaqAccordion from '../components/ui/FaqAccordion.astro';
 import EnquiryForm from '../components/forms/EnquiryForm.astro';
-import { heroContent, audiences, processSteps, whyChooseUs, journeys } from '../lib/config/content';
+import { audiences, processSteps, whyChooseUs } from '../lib/config/content';
 import { businessConfig, buildWhatsAppUrl, whatsappReady, isPlaceholder } from '../lib/config/business';
 
 const waReady = whatsappReady();
+const waBaseUrl = businessConfig.contact.whatsappNumber
+  ? `https://wa.me/${businessConfig.contact.whatsappNumber}`
+  : 'https://wa.me/';
 const hasPhone = !isPlaceholder(businessConfig.contact.phoneDisplay);
+const heroCtaHref = waReady ? buildWhatsAppUrl() : '#enquiry';
 
 const homeFaqs = [
   { q: 'How much do your services cost?', a: 'Charges depend on the service and complexity. Government fees are always shown separately from our professional charges, and you approve the exact total before we begin. Use the enquiry form for a specific quote.' },
   { q: 'How long will my registration or licence take?', a: 'Timelines depend on the authority and document readiness. We give a realistic estimate during consultation and update you at each stage — approvals themselves rest with the government.' },
   { q: 'Do you collect PAN, Aadhaar or bank details on this website?', a: 'Never. This site only collects basic enquiry details (name, phone, service, message). Sensitive documents are handled securely only after you become a client, through agreed channels.' },
-  { q: 'Can you help if I’m not sure which service I need?', a: 'Yes — choose “Other / Not sure” in the enquiry form or message us on WhatsApp with one line about your goal. We’ll guide you to the right option.' },
+  { q: 'Can you help if I’m not sure which service I need?', a: 'Yes — try our Stage Planner above, choose “Other / Not sure” in the enquiry form, or message us on WhatsApp with one line about your goal.' },
   { q: 'Do you file income tax returns for freelancers and salaried staff?', a: 'Yes. We handle salary, interest, rental, capital-gains and business/professional income returns, including deduction planning and e-verification guidance.' },
 ];
 
@@ -30,173 +39,145 @@ const orgSchema = {
 };
 ---
 
-<BaseLayout structuredData={orgSchema}>
-  <!-- HERO -->
-  <section id="hero" class="relative overflow-hidden bg-midnight pt-16 md:min-h-[680px] md:pt-0 lg:min-h-[760px]">
-    <!-- Atmospheric depth glows -->
+<BaseLayout darkBody={true} structuredData={orgSchema}>
+  <!-- Single Persistent WebGL Canvas ("THE BUSINESS EMPIRE") -->
+  <EmpireCanvas client:load />
+
+  <!-- Smooth Scroll & Scroll Choreography -->
+  <SmoothScroll client:only="react" />
+  <ScrollAnimations client:only="react" />
+
+  <!-- 1. HERO: Full-Width Integrated 3D + Monumental Editorial Composition -->
+  <section
+    id="hero"
+    class="relative z-10 flex min-h-[100svh] flex-col items-center justify-center overflow-hidden bg-transparent pb-10 pt-20 md:pb-12 md:pt-24"
+  >
+    <!-- Soft radial legibility halo behind center typography (preserves full 3D skyline depth) -->
     <div
       class="pointer-events-none absolute inset-0"
-      style="background: radial-gradient(ellipse 65% 60% at 72% 45%, rgba(28, 66, 118, 0.38), transparent 70%), radial-gradient(ellipse 45% 45% at 78% 38%, rgba(201, 166, 107, 0.14), transparent 65%), radial-gradient(ellipse 50% 50% at 15% 85%, rgba(16, 36, 62, 0.45), transparent 65%);"
+      style="background: radial-gradient(ellipse 74% 62% at 50% 48%, rgba(7,17,31,0.72) 0%, rgba(7,17,31,0.32) 64%, rgba(7,17,31,0.0) 100%);"
       aria-hidden="true"
     ></div>
 
-    <!-- Single WebGL Hero Canvas: compact stage below mobile header, full-bleed universe on desktop -->
-    <div class="relative h-[310px] w-full sm:h-[360px] md:absolute md:inset-0 md:h-full" aria-hidden="true">
-      <HeroCanvas client:load scrollTargetId="story" />
-      <!-- Mobile bottom blend into copy -->
-      <div class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-midnight via-midnight/70 to-transparent md:hidden"></div>
+    <div class="container-site relative z-10">
+      <HeroHeadline client:load ctaHref={heroCtaHref} ctaExternal={waReady} />
     </div>
 
-    <!-- Desktop left editorial legibility scrim (zero vertical seam) -->
-    <div
-      class="pointer-events-none absolute inset-0 hidden md:block"
-      style="background: linear-gradient(90deg, rgba(7,17,31,0.94) 0%, rgba(7,17,31,0.82) 34%, rgba(7,17,31,0.32) 56%, rgba(7,17,31,0.0) 76%);"
-      aria-hidden="true"
-    ></div>
-
-    <div class="container-site relative z-10 pb-12 pt-3 md:pb-24 md:pt-36 lg:pb-28 lg:pt-40">
-      <div class="max-w-[580px]">
-        <p class="inline-flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.2em] text-champagne md:text-xs">
-          <span class="inline-block h-px w-6 bg-champagne/80" aria-hidden="true"></span>
-          {heroContent.eyebrow}
-        </p>
-        <h1
-          class="mt-3.5 font-display text-[34px] font-extrabold leading-[1.07] tracking-tight text-ivory sm:text-5xl lg:text-[56px]"
-          style="text-wrap: balance"
-        >
-          {heroContent.headline}
-        </h1>
-        <p class="mt-4 max-w-[490px] text-[15px] leading-relaxed text-muted-light md:mt-5 md:text-lg">
-          {heroContent.subcopy}
-        </p>
-        <div class="mt-6 flex flex-wrap gap-3 md:mt-8">
-          <a href={waReady ? buildWhatsAppUrl() : '#enquiry'} {...(waReady ? { target: '_blank', rel: 'noopener noreferrer' } : {})} class="btn-primary text-[15px] md:text-base" data-track="whatsapp-hero">
-            {heroContent.primaryCta.label}
-          </a>
-          <a href={heroContent.secondaryCta.href} class="btn-secondary text-[15px] md:text-base">
-            {heroContent.secondaryCta.label}
-          </a>
-        </div>
-        <ul class="mt-7 grid max-w-[500px] grid-cols-1 gap-x-5 gap-y-2 text-[13px] font-medium text-muted-light sm:grid-cols-2 md:mt-8" aria-label="Service principles">
-          {heroContent.trustPoints.map((t) => (
-            <li class="flex items-center gap-2">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#C9A66B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-              <span>{t}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </div>
-    <div class="relative z-10 h-px bg-gradient-to-r from-transparent via-champagne/40 to-transparent" aria-hidden="true"></div>
+    <!-- Scroll Indicator -->
+    <a
+      href="#journey"
+      aria-label="Scroll to the 7-stage Business Empire journey"
+      class="group relative z-10 mt-6 inline-flex flex-col items-center gap-1.5 text-muted-light transition-colors hover:text-gold-bright md:mt-7"
+    >
+      <span class="font-mono text-[10px] uppercase tracking-[0.22em]">Enter the Journey</span>
+      <span class="flex h-8 w-5 justify-center rounded-full border border-champagne/45 pt-1.5">
+        <span class="h-1.5 w-1 animate-bounce rounded-full bg-champagne"></span>
+      </span>
+    </a>
   </section>
 
-  <!-- TRUST STRIP -->
-  <section class="border-b border-light-border bg-white" aria-label="Why businesses choose us">
-    <div class="container-site grid grid-cols-2 gap-x-4 gap-y-6 py-8 lg:grid-cols-4">
-      {[
-        { k: '12', v: 'Confirmed services, one desk' },
-        { k: 'PAN‑free', v: 'This site never asks for sensitive documents' },
-        { k: 'Clear fees', v: 'Govt. fees vs our charges, shown separately' },
-        { k: 'Step updates', v: 'You always know what happens next' },
-      ].map((s) => (
-        <div class="text-center lg:text-left">
-          <p class="font-display text-xl font-extrabold text-midnight md:text-2xl">{s.k}</p>
-          <p class="mt-1 text-[13px] leading-snug text-muted-dark">{s.v}</p>
-        </div>
-      ))}
-    </div>
-  </section>
+  <!-- 2. TRUST MARQUEE TICKER -->
+  <TrustMarquee />
 
-  <!-- SERVICES EXPLORER -->
+  <!-- 3. CINEMATIC 7-CHAPTER BUSINESS JOURNEY (Persistent WebGL Backdrop) -->
+  <BusinessJourney client:load />
+
+  <!-- 4. INTERACTIVE 3D-FLIP 12-SERVICE EXPLORER -->
   <ServicesExplorer client:visible />
 
-  <!-- NARRATIVE (7 chapters, one canvas backdrop on desktop) -->
-  <div id="story-anchor">
-    <Narrative client:visible />
-  </div>
+  <!-- 5. INTERACTIVE BUSINESS STAGE & COMPLIANCE STACK PLANNER -->
+  <StageStackBuilder client:visible waReady={waReady} waBaseUrl={waBaseUrl} />
 
-  <!-- AUDIENCES -->
-  <section class="section-pad bg-white" aria-labelledby="audiences-heading">
+  <!-- 6. AUDIENCES & PROCESS -->
+  <section class="section-pad relative z-20 bg-white text-ink" aria-labelledby="audiences-heading">
     <div class="container-site">
-      <p class="eyebrow">Who we help</p>
-      <h2 id="audiences-heading" class="mt-3 max-w-2xl font-display text-3xl font-bold leading-tight text-midnight md:text-[42px]">
-        Built for the way India actually works
-      </h2>
-      <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="max-w-2xl">
+        <p class="eyebrow">Who we advise</p>
+        <h2 id="audiences-heading" data-reveal-heading class="mt-3 font-display text-3xl font-extrabold leading-tight text-midnight sm:text-4xl md:text-5xl">
+          Engineered for the way{' '}
+          <span class="font-serif text-[1.15em] italic font-bold text-dark-gold-text">India</span> actually works.
+        </h2>
+      </div>
+
+      <div data-reveal-group class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {audiences.map((a) => (
-          <article class="flex h-full flex-col rounded-2xl border border-light-border bg-ivory p-6 transition-all duration-150 hover:-translate-y-0.5 hover:shadow-medium">
-            <h3 class="font-display text-lg font-bold text-ink">{a.title}</h3>
-            <p class="mt-2 flex-1 text-sm leading-relaxed text-muted-dark">{a.copy}</p>
-            <a href={a.href} class="mt-4 inline-flex min-h-[44px] items-center text-sm font-bold text-dark-gold-text hover:underline">{a.cta} →</a>
+          <article
+            data-reveal-item
+            class="group flex h-full flex-col justify-between rounded-2xl border border-light-border bg-ivory p-6 transition-all duration-200 hover:-translate-y-1 hover:border-champagne hover:shadow-large"
+          >
+            <div>
+              <span class="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-dark-gold-text">{a.tag}</span>
+              <h3 class="mt-2 font-display text-xl font-bold text-midnight">{a.title}</h3>
+              <p class="mt-2.5 text-sm leading-relaxed text-muted-dark">{a.copy}</p>
+            </div>
+            <a href={a.href} class="mt-5 inline-flex min-h-[44px] items-center text-sm font-bold text-dark-gold-text group-hover:underline">
+              {a.cta} →
+            </a>
           </article>
         ))}
       </div>
     </div>
   </section>
 
-  <!-- PROCESS -->
-  <section id="how-it-works" class="section-pad bg-ivory" aria-labelledby="process-heading">
+  <!-- 7. FOUR-STEP PROCESS & WHY CHOOSE US -->
+  <section id="how-it-works" class="section-pad relative z-20 bg-ivory text-ink" aria-labelledby="process-heading">
     <div class="container-site">
-      <p class="eyebrow">How it works</p>
-      <h2 id="process-heading" class="mt-3 font-display text-3xl font-bold leading-tight text-midnight md:text-[42px]">Four steps. No chaos.</h2>
-      <ol class="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        {processSteps.map((step, i) => (
-          <li class="rounded-2xl border border-light-border bg-white p-6">
-            <span class="grid h-10 w-10 place-items-center rounded-full bg-midnight font-display text-sm font-bold text-champagne" aria-hidden="true">{i + 1}</span>
-            <h3 class="mt-4 font-display text-lg font-bold text-ink">{step.title}</h3>
-            <p class="mt-2 text-sm leading-relaxed text-muted-dark">{step.copy}</p>
-          </li>
-        ))}
-      </ol>
-    </div>
-  </section>
+      <div class="grid gap-14 lg:grid-cols-12">
+        <div class="lg:col-span-7">
+          <p class="eyebrow">How it works</p>
+          <h2 id="process-heading" data-reveal-heading class="mt-3 font-display text-3xl font-extrabold leading-tight text-midnight md:text-[44px]">
+            Four steps. Zero chaos.
+          </h2>
+          <ol data-reveal-group class="mt-8 grid gap-4 sm:grid-cols-2">
+            {processSteps.map((step) => (
+              <li
+                data-reveal-item
+                class="group rounded-2xl border border-light-border bg-white p-6 transition-all duration-200 hover:-translate-y-0.5 hover:border-champagne hover:shadow-medium"
+              >
+                <span class="font-mono text-3xl font-bold text-champagne/60 transition-colors group-hover:text-dark-gold-text" aria-hidden="true">
+                  {step.num}
+                </span>
+                <h3 class="mt-3 font-display text-lg font-bold text-midnight">{step.title}</h3>
+                <p class="mt-2 text-sm leading-relaxed text-muted-dark">{step.copy}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
 
-  <!-- WHY CHOOSE US + JOURNEYS -->
-  <section class="section-pad bg-white" aria-labelledby="why-heading">
-    <div class="container-site grid gap-12 lg:grid-cols-2">
-      <div>
-        <p class="eyebrow">Why choose us</p>
-        <h2 id="why-heading" class="mt-3 font-display text-3xl font-bold leading-tight text-midnight">Straightforward help, honestly priced</h2>
-        <ul class="mt-8 space-y-5">
-          {whyChooseUs.map((w) => (
-            <li class="flex gap-4">
-              <span class="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-ivory text-dark-gold-text" aria-hidden="true">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-              </span>
-              <div>
-                <h3 class="font-bold text-ink">{w.title}</h3>
-                <p class="mt-1 text-sm leading-relaxed text-muted-dark">{w.copy}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </div>
-      <div>
-        <p class="eyebrow">Business journeys</p>
-        <h2 class="mt-3 font-display text-3xl font-bold leading-tight text-midnight">Start here, depending on your goal</h2>
-        <div class="mt-8 space-y-4">
-          {journeys.map((j: (typeof journeys)[number]) => (
-            <article class="rounded-2xl border border-light-border bg-ivory p-6">
-              <h3 class="font-display text-lg font-bold text-ink">{j.title}</h3>
-              <p class="mt-1.5 text-sm text-muted-dark">{j.copy}</p>
-              <ul class="mt-3 flex flex-wrap gap-2">
-                {j.links.map((l: (typeof j.links)[number]) => (
-                  <li><a href={l.href} class="inline-flex min-h-[36px] items-center rounded-lg border border-light-border bg-white px-3 py-1.5 text-[13px] font-semibold text-ink transition-colors hover:border-champagne hover:text-dark-gold-text">{l.label}</a></li>
-                ))}
-              </ul>
-            </article>
-          ))}
+        <div class="lg:col-span-5">
+          <p class="eyebrow">Why Global Tax Consultant</p>
+          <h2 data-reveal-heading class="mt-3 font-display text-3xl font-extrabold leading-tight text-midnight">
+            Straightforward help, honestly priced.
+          </h2>
+          <ul data-reveal-group class="mt-8 space-y-4">
+            {whyChooseUs.map((w) => (
+              <li
+                data-reveal-item
+                class="flex gap-4 rounded-2xl border border-light-border bg-white p-5 transition-all hover:border-champagne"
+              >
+                <span class="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-midnight text-champagne" aria-hidden="true">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                </span>
+                <div>
+                  <h3 class="font-display text-base font-bold text-midnight">{w.title}</h3>
+                  <p class="mt-1 text-sm leading-relaxed text-muted-dark">{w.copy}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- FAQ + ENQUIRY -->
-  <section class="section-pad bg-ivory" aria-labelledby="faq-heading">
+  <!-- 8. FAQ + WHATSAPP-FIRST ENQUIRY -->
+  <section class="section-pad relative z-20 bg-white text-ink" aria-labelledby="faq-heading">
     <div class="container-site grid gap-10 lg:grid-cols-2 lg:gap-14">
       <div>
         <p class="eyebrow">Common questions</p>
-        <h2 id="faq-heading" class="mt-3 font-display text-3xl font-bold leading-tight text-midnight">Before you ask</h2>
+        <h2 id="faq-heading" data-reveal-heading class="mt-3 font-display text-3xl font-extrabold leading-tight text-midnight">
+          Before you ask
+        </h2>
         <div class="mt-8">
           <FaqAccordion faqs={homeFaqs} idPrefix="home-faq" />
         </div>
@@ -209,21 +190,51 @@ const orgSchema = {
     </div>
   </section>
 
-  <!-- FINAL CTA -->
-  <section class="relative overflow-hidden bg-midnight py-16 md:py-24" aria-labelledby="cta-heading">
-    <div class="absolute inset-0 hero-grain" aria-hidden="true"></div>
-    <div class="container-site relative text-center">
-      <h2 id="cta-heading" class="mx-auto max-w-2xl font-display text-3xl font-bold leading-tight text-ivory md:text-5xl" style="text-wrap: balance">
-        Ready when you are. One message is all it takes.
+  <!-- 9. FINAL CTA (Persistent 3D Business Empire Re-emerges in Wide Golden Vista) -->
+  <section
+    id="final-cta"
+    class="relative z-10 flex min-h-[78vh] items-center overflow-hidden bg-transparent py-24 md:py-32"
+    aria-labelledby="cta-heading"
+  >
+    <div
+      class="pointer-events-none absolute inset-0"
+      style="background: radial-gradient(ellipse 70% 60% at 50% 50%, rgba(7,17,31,0.68) 0%, rgba(7,17,31,0.35) 65%, rgba(7,17,31,0.75) 100%);"
+      aria-hidden="true"
+    ></div>
+
+    <div class="container-site relative z-10 text-center">
+      <div class="mb-6 inline-flex items-center gap-2.5 rounded-full border border-champagne/35 bg-midnight/65 px-4 py-1.5 backdrop-blur-md">
+        <span class="h-2 w-2 animate-pulse rounded-full bg-champagne" aria-hidden="true" />
+        <span class="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-gold-bright">
+          Ready to Begin?
+        </span>
+      </div>
+
+      <h2
+        id="cta-heading"
+        data-reveal-heading
+        class="mx-auto max-w-6xl font-display text-[clamp(1.75rem,7vw,5rem)] font-extrabold leading-[0.98] tracking-[-0.03em] text-ivory drop-shadow-[0_12px_36px_rgba(0,0,0,0.6)]"
+      >
+        YOUR EMPIRE.
+        <span class="block text-gold-gradient">STRUCTURED.</span>
       </h2>
-      <p class="mx-auto mt-4 max-w-xl text-base leading-relaxed text-muted-light">
-        Tell us your goal — return filing, registration, licence or launch. We reply with eligibility, documents and exact charges.
+
+      <p class="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-muted-light sm:text-lg md:text-xl">
+        Tell us your goal — income tax filing, registration, statutory licence or digital launch. We reply with eligibility, required documents and separate government vs professional charges.
       </p>
-      <div class="mt-8 flex flex-wrap justify-center gap-3">
-        <a href={waReady ? buildWhatsAppUrl() : '#enquiry'} {...(waReady ? { target: '_blank', rel: 'noopener noreferrer' } : {})} class="btn-primary text-base" data-track="whatsapp-final">
-          Book a consultation
+
+      <div class="mt-9 flex flex-col items-center justify-center gap-4 sm:flex-row">
+        <a
+          href={waReady ? buildWhatsAppUrl() : '#enquiry'}
+          {...(waReady ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+          class="btn-primary btn-shimmer w-full sm:w-auto sm:min-w-[240px] text-base"
+          data-track="whatsapp-final"
+        >
+          Book a Consultation
         </a>
-        <a href="/services" class="btn-secondary text-base">Browse all services</a>
+        <a href="/services" class="btn-secondary w-full sm:w-auto sm:min-w-[220px] text-base">
+          Browse All 12 Services
+        </a>
       </div>
     </div>
   </section>

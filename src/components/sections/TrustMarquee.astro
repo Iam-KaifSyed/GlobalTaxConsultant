@@ -1,0 +1,22 @@
+---
+const marqueeItems = [
+  '12 Confirmed Advisory Services',
+  'Tax • Incorporation • Licences • Digital',
+  'Govt. Fees Shown Separately',
+  'Zero PAN / Aadhaar Risk Online',
+  'Step-by-Step Status Updates',
+  'Pan-India Filing Support',
+];
+const loop = [...marqueeItems, ...marqueeItems];
+---
+
+<div class="relative z-20 overflow-hidden border-y border-champagne/25 bg-royal-navy/95 py-4 backdrop-blur-md">
+  <div class="animate-marquee flex w-max whitespace-nowrap">
+    {loop.map((item) => (
+      <span class="mx-6 inline-flex items-center gap-4 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-ivory/90 md:text-sm">
+        <span class="text-champagne" aria-hidden="true">◆</span>
+        {item}
+      </span>
+    ))}
+  </div>
+</div>

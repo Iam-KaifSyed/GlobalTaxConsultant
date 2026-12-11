@@ -12,6 +12,7 @@ interface Props {
   canonical?: string;
   noindex?: boolean;
   ogType?: string;
+  darkBody?: boolean;
   structuredData?: Record<string, unknown> | Record<string, unknown>[];
 }
 
@@ -21,6 +22,7 @@ const {
   canonical,
   noindex = false,
   ogType = 'website',
+  darkBody = false,
   structuredData,
 } = Astro.props;
 
@@ -50,7 +52,7 @@ const adsId = businessConfig.analytics.adsId;
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:type" content="image/jpeg" />
-    <meta property="og:image:alt" content="Global Tax Consultant — Start • Comply • Grow" />
+    <meta property="og:image:alt" content="Global Tax Consultant — Build • Comply • Grow" />
     <meta property="og:locale" content={siteSeo.locale} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
@@ -60,7 +62,7 @@ const adsId = businessConfig.analytics.adsId;
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600;1,700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap"
       rel="stylesheet"
     />
     {structuredData && (
@@ -78,7 +80,7 @@ const adsId = businessConfig.analytics.adsId;
       <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${adsId}`}></script>
     )}
   </head>
-  <body class="bg-white font-body text-ink antialiased">
+  <body class:list={[darkBody ? 'bg-midnight text-ivory' : 'bg-white text-ink', 'font-body antialiased']}>
     <a href="#main-content" class="skip-link">Skip to main content</a>
     <Header />
     <main id="main-content" class="pb-16 lg:pb-0">

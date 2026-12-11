@@ -6,16 +6,25 @@ const waReady = whatsappReady();
 const currentPath = Astro.url.pathname;
 ---
 
-<header id="site-header" class="fixed inset-x-0 top-0 z-50 transition-all duration-200">
+<header id="site-header" class="fixed inset-x-0 top-0 z-50 transition-all duration-300">
   <div class="container-site">
-    <div class="flex h-16 items-center justify-between gap-4 md:h-[72px]">
-      <a href="/" class="flex items-center gap-2.5 text-ivory" aria-label="Global Tax Consultant — home">
-        <span class="grid h-9 w-9 place-items-center rounded-lg bg-champagne text-midnight" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+    <div class="flex h-16 items-center justify-between gap-4 md:h-[76px]">
+      <a href="/" class="group flex items-center gap-3 text-ivory" aria-label="Global Tax Consultant — home">
+        <span class="grid h-10 w-10 place-items-center rounded-xl border border-champagne/40 bg-midnight/90 text-champagne shadow-[0_0_20px_rgba(201,166,107,0.18)] transition-transform duration-300 group-hover:scale-105" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="10" width="4" height="10" rx="0.8" stroke="currentColor" stroke-width="1.8"/>
+            <rect x="10" y="4" width="4" height="16" rx="0.8" fill="currentColor"/>
+            <rect x="17" y="7" width="4" height="13" rx="0.8" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M2 20.5H22" stroke="#F7F5EF" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
         </span>
         <span class="leading-tight">
-          <span class="block font-display text-[15px] font-bold tracking-tight md:text-base">Global Tax Consultant</span>
-          <span class="hidden text-[10px] font-medium uppercase tracking-[0.16em] text-muted-light sm:block">Start • Comply • Grow</span>
+          <span class="block font-display text-sm font-extrabold tracking-tight text-ivory md:text-base">
+            GLOBAL TAX <span class="text-champagne">CONSULTANT</span>
+          </span>
+          <span class="hidden font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-muted-light sm:block">
+            Build • Comply • Grow
+          </span>
         </span>
       </a>
 
@@ -23,7 +32,7 @@ const currentPath = Astro.url.pathname;
         <div class="group relative">
           <button
             type="button"
-            class="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-semibold text-ivory transition-colors hover:bg-white/10 hover:text-champagne"
+            class="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-semibold text-ivory/90 transition-colors hover:bg-white/5 hover:text-champagne"
             aria-haspopup="true"
             aria-expanded="false"
             data-menu-button
@@ -32,18 +41,18 @@ const currentPath = Astro.url.pathname;
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
           </button>
           <div
-            class="invisible absolute left-1/2 top-full z-50 w-[760px] -translate-x-1/2 translate-y-1 pt-2 opacity-0 transition-all duration-150 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100"
+            class="invisible absolute left-1/2 top-full z-50 w-[780px] -translate-x-1/2 translate-y-1 pt-2 opacity-0 transition-all duration-150 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100"
             role="menu"
             data-menu-panel
           >
-            <div class="grid grid-cols-3 gap-6 rounded-2xl border border-dark-border bg-royal-navy p-6 shadow-large">
+            <div class="grid grid-cols-3 gap-6 rounded-2xl border border-champagne/25 bg-midnight/95 p-6 shadow-large backdrop-blur-xl">
               {categories.slice(0, 3).map((cat) => (
                 <div>
-                  <p class="mb-2.5 text-[11px] font-bold uppercase tracking-[0.14em] text-champagne">{cat}</p>
+                  <p class="mb-2.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-champagne">{cat}</p>
                   <ul class="space-y-1">
                     {services.filter((s) => s.category === cat).map((s) => (
                       <li>
-                        <a href={`/services/${s.slug}`} role="menuitem" class="block rounded-md px-2 py-1.5 text-sm text-ivory/90 transition-colors hover:bg-white/10 hover:text-white">
+                        <a href={`/services/${s.slug}`} role="menuitem" class="block rounded-md px-2 py-1.5 text-sm text-ivory/90 transition-colors hover:bg-champagne/10 hover:text-gold-bright">
                           {s.title}
                         </a>
                       </li>
@@ -55,36 +64,37 @@ const currentPath = Astro.url.pathname;
                 <div class="flex gap-6">
                   {categories.slice(3).map((cat) => (
                     <div>
-                      <p class="mb-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-champagne">{cat}</p>
+                      <p class="mb-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-champagne">{cat}</p>
                       <ul class="flex gap-1">
                         {services.filter((s) => s.category === cat).map((s) => (
-                          <li><a href={`/services/${s.slug}`} role="menuitem" class="block rounded-md px-2 py-1.5 text-sm text-ivory/90 hover:bg-white/10 hover:text-white">{s.shortTitle}</a></li>
+                          <li><a href={`/services/${s.slug}`} role="menuitem" class="block rounded-md px-2 py-1.5 text-sm text-ivory/90 hover:bg-champagne/10 hover:text-gold-bright">{s.shortTitle}</a></li>
                         ))}
                       </ul>
                     </div>
                   ))}
                 </div>
-                <a href="/services" role="menuitem" class="text-sm font-semibold text-champagne hover:underline">View all services →</a>
+                <a href="/services" role="menuitem" class="text-sm font-semibold text-champagne hover:underline">View all 12 services →</a>
               </div>
             </div>
           </div>
         </div>
-        <a href="/#how-it-works" class="inline-flex min-h-[44px] items-center rounded-lg px-3.5 py-2 text-sm font-semibold text-ivory transition-colors hover:bg-white/10 hover:text-champagne">How It Works</a>
-        <a href="/about" class:list={['inline-flex min-h-[44px] items-center rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors hover:bg-white/10 hover:text-champagne', currentPath === '/about' ? 'text-champagne' : 'text-ivory']}>About</a>
-        <a href="/contact" class:list={['inline-flex min-h-[44px] items-center rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors hover:bg-white/10 hover:text-champagne', currentPath === '/contact' ? 'text-champagne' : 'text-ivory']}>Contact</a>
+        <a href="/#journey" class="inline-flex min-h-[44px] items-center rounded-lg px-3.5 py-2 text-sm font-semibold text-ivory/90 transition-colors hover:bg-white/5 hover:text-champagne">Journey</a>
+        <a href="/#readiness" class="inline-flex min-h-[44px] items-center rounded-lg px-3.5 py-2 text-sm font-semibold text-ivory/90 transition-colors hover:bg-white/5 hover:text-champagne">Stage Planner</a>
+        <a href="/about" class:list={['inline-flex min-h-[44px] items-center rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors hover:bg-white/5 hover:text-champagne', currentPath === '/about' ? 'text-champagne' : 'text-ivory/90']}>About</a>
+        <a href="/contact" class:list={['inline-flex min-h-[44px] items-center rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors hover:bg-white/5 hover:text-champagne', currentPath === '/contact' ? 'text-champagne' : 'text-ivory/90']}>Contact</a>
         <a
           href={waReady ? buildWhatsAppUrl() : '/contact'}
           {...(waReady ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-          class="btn-primary ml-2 !min-h-[40px] !px-5 !py-2 text-sm"
+          class="btn-primary btn-shimmer ml-2 !min-h-[42px] !rounded-xl !px-5 !py-2 text-sm"
           data-track="whatsapp-header"
         >
-          Book a consultation
+          Book Consultation
         </a>
       </nav>
 
       <button
         type="button"
-        class="grid h-11 w-11 place-items-center rounded-lg text-ivory hover:bg-white/10 lg:hidden"
+        class="grid h-11 w-11 place-items-center rounded-lg border border-white/10 bg-midnight/40 text-ivory backdrop-blur-md hover:border-champagne/50 hover:text-champagne lg:hidden"
         aria-label="Open menu"
         aria-expanded="false"
         aria-controls="mobile-nav"
@@ -95,11 +105,15 @@ const currentPath = Astro.url.pathname;
     </div>
   </div>
 
-  <div id="mobile-nav" class="hidden border-t border-dark-border bg-midnight lg:hidden" data-mobile-panel>
-    <nav class="container-site max-h-[calc(100dvh-64px)] overflow-y-auto py-4" aria-label="Mobile">
+  <div id="mobile-nav" class="hidden border-t border-dark-border bg-midnight/98 backdrop-blur-2xl lg:hidden" data-mobile-panel>
+    <nav class="container-site max-h-[calc(100dvh-64px)] overflow-y-auto py-5" aria-label="Mobile">
+      <div class="mb-4 grid grid-cols-2 gap-2">
+        <a href="/#journey" class="rounded-xl border border-dark-border bg-royal-navy/50 px-3.5 py-2.5 text-sm font-semibold text-ivory">7-Stage Journey</a>
+        <a href="/#readiness" class="rounded-xl border border-dark-border bg-royal-navy/50 px-3.5 py-2.5 text-sm font-semibold text-ivory">Stage Planner</a>
+      </div>
       {categories.map((cat) => (
         <div class="mb-4">
-          <p class="mb-1.5 px-1 text-[11px] font-bold uppercase tracking-[0.14em] text-champagne">{cat}</p>
+          <p class="mb-1.5 px-1 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-champagne">{cat}</p>
           <ul class="space-y-0.5">
             {services.filter((s) => s.category === cat).map((s) => (
               <li><a href={`/services/${s.slug}`} class="block min-h-[44px] rounded-lg px-3 py-2.5 text-[15px] font-medium text-ivory hover:bg-white/10">{s.title}</a></li>
@@ -124,9 +138,11 @@ const currentPath = Astro.url.pathname;
     var header = document.getElementById('site-header');
     var onScroll = function () {
       var dark = window.scrollY > 24;
-      header.classList.toggle('bg-midnight/95', dark);
-      header.classList.toggle('backdrop-blur-md', dark);
-      header.classList.toggle('shadow-medium', dark);
+      header.classList.toggle('bg-midnight/85', dark);
+      header.classList.toggle('backdrop-blur-xl', dark);
+      header.classList.toggle('border-b', dark);
+      header.classList.toggle('border-champagne/15', dark);
+      header.classList.toggle('shadow-large', dark);
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });

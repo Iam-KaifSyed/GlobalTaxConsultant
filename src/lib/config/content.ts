@@ -1,92 +1,160 @@
 export const siteSeo = {
-  defaultTitle: 'Global Tax Consultant — Income Tax, GST & Business Registrations in India',
+  defaultTitle: 'Global Tax Consultant — Build. Comply. Grow. | Tax, Registrations & Licences in India',
   titleTemplate: '%s | Global Tax Consultant',
   description:
-    'Professional assistance with income tax returns, GST registration, company & firm registration, FSSAI food licence, trade licence, trademark, IEC and more. Book a consultation.',
+    'Professional assistance with income tax returns, GST registration, company & firm registration, FSSAI food licence, trade licence, trademark, IEC and digital launches in India.',
   ogImage: '/og-cover.jpg',
   locale: 'en_IN',
 } as const;
 
 export const heroContent = {
-  eyebrow: 'Tax • Registration • Compliance',
-  headline: 'Build your business. Leave the paperwork to us.',
+  eyebrow: 'Advisory • Incorporation • Compliance • Digital',
+  headlineLines: ['BUILD.', 'COMPLY.', 'GROW.'] as const,
+  supportingLead: 'Your Business Journey.',
+  supportingAccent: 'Simplified.',
   subcopy:
-    'Professional assistance with income tax filing, business registrations and ongoing compliance — explained clearly, handled end‑to‑end.',
-  primaryCta: { label: 'Book a consultation', href: '/contact' },
-  secondaryCta: { label: 'Explore services', href: '/services' },
+    'Income tax filings, entity incorporation, statutory licences, brand protection and digital launches — architected under one dedicated desk.',
+  primaryCta: { label: 'Book a Consultation', href: '/contact' },
+  secondaryCta: { label: 'Explore 12 Services', href: '#services-explorer' },
   trustPoints: [
-    'End‑to‑end filing support',
-    'Clear fee breakup — no surprises',
-    'Updates at every step',
-    'PAN/Aadhaar never collected here',
+    '12 confirmed advisory services',
+    'Govt. fees shown separately',
+    'PAN / Aadhaar never collected here',
+    'Clear updates at every stage',
   ],
 } as const;
 
-export const narrativeChapters = [
+export interface JourneyChapter {
+  id: string;
+  num: string;
+  kicker: string;
+  title: string;
+  subtitle: string;
+  copy: string;
+  focusLabel: string;
+  links: { label: string; href: string }[];
+}
+
+export const narrativeChapters: JourneyChapter[] = [
   {
-    id: 'universe',
-    kicker: '01 — Global Business Universe',
-    title: 'A complex world of business rules',
-    copy: 'Tax, registrations and licences shape every business — but the rules are scattered across dozens of portals. We bring them into one clear picture.',
+    id: 'creation',
+    num: '01',
+    kicker: '01 — Business Creation',
+    title: 'Every empire starts with a clear foundation',
+    subtitle: 'From idea to structured reality',
+    copy: 'Before filing a single form, you need clarity on structure, tax thresholds and mandatory permits. We map your business blueprint into one coherent sequence.',
+    focusLabel: 'Architectural Foundation',
+    links: [
+      { label: 'Explore Stage Planner', href: '#readiness' },
+      { label: 'Book Consultation', href: '#enquiry' },
+    ],
   },
   {
-    id: 'start',
-    kicker: '02 — Start Your Business',
-    title: 'Start with the right foundation',
-    copy: 'Firm, company or LLP — choose the structure that fits your goals, liability and growth plans before you file a single form.',
+    id: 'registration',
+    num: '02',
+    kicker: '02 — Company & Firm Registration',
+    title: 'Incorporate with legal precision',
+    subtitle: 'Proprietorship, Partnership, LLP or Private Limited',
+    copy: 'Choose the entity structure that fits your liability, banking and investor goals — backed by proper deeds, MCA filings, PAN/TAN and Udyam recognition.',
+    focusLabel: 'Corporate Charter & Towers',
+    links: [
+      { label: 'Company Registration', href: '/services/company-registration' },
+      { label: 'Firm Registration', href: '/services/firm-registration' },
+      { label: 'MSME / Udyam', href: '/services/msme-registration' },
+    ],
   },
   {
-    id: 'tax',
-    kicker: '03 — Taxation & Compliance',
-    title: 'Tax filings, handled accurately',
-    copy: 'Income tax returns and GST registrations prepared carefully and filed on time, with deductions and credits claimed correctly.',
+    id: 'taxation',
+    num: '03',
+    kicker: '03 — Taxation & Financial Compliance',
+    title: 'Returns & GST engineered without friction',
+    subtitle: 'Accurate preparation, timely statutory alignment',
+    copy: 'Individual and business Income Tax Returns alongside GST registration — structured so deductions, input credits and compliance calendars stay clean.',
+    focusLabel: 'Financial Ledger & Growth',
+    links: [
+      { label: 'Income Tax Returns', href: '/services/income-tax-returns' },
+      { label: 'GST Registration', href: '/services/gst-registration' },
+    ],
   },
   {
     id: 'licences',
+    num: '04',
     kicker: '04 — Licences & Permits',
-    title: 'Licences that keep you lawful',
-    copy: 'FSSAI food licences, trade licences and labour registrations — the right permits for your premises and operations.',
+    title: 'Operate lawfully across every premises',
+    subtitle: 'Food safety, municipal trade & labour readiness',
+    copy: 'Whether you run a cloud kitchen, clinic, retail store or office, we prepare FSSAI, municipal Trade Licence and Shops & Establishments applications properly.',
+    focusLabel: 'Metallic Compliance Shield',
+    links: [
+      { label: 'FSSAI Food Licence', href: '/services/food-licence' },
+      { label: 'Trade Licence', href: '/services/trade-licence' },
+      { label: 'Labour Licence', href: '/services/labour-licence' },
+    ],
   },
   {
     id: 'expansion',
-    kicker: '05 — Business Expansion',
-    title: 'Grow beyond borders',
-    copy: 'Protect your brand with a trademark and trade internationally with an Import Export Code — expansion, legally covered.',
+    num: '05',
+    kicker: '05 — International Business Expansion',
+    title: 'Protect your brand. Cross borders.',
+    subtitle: 'Intellectual property & DGFT trade codes',
+    copy: 'Secure your name and logo with Trademark filing and unlock cross-border imports and exports with an official Importer Exporter Code (IEC).',
+    focusLabel: 'Global Trade Meridians',
+    links: [
+      { label: 'Trademark Registration', href: '/services/trademark-registration' },
+      { label: 'Import Export Code', href: '/services/import-export-code' },
+    ],
   },
   {
     id: 'digital',
-    kicker: '06 — Digital Business Solutions',
-    title: 'Sell online with confidence',
-    copy: 'Food‑delivery onboarding for Swiggy and Zomato, plus websites that turn visitors into enquiries.',
+    num: '06',
+    kicker: '06 — Digital Commerce & Website Development',
+    title: 'Launch your digital storefront with confidence',
+    subtitle: 'Delivery marketplaces & high-converting web presence',
+    copy: 'Get compliant and live on Swiggy & Zomato, or launch a fast, mobile-first business website engineered to convert visitors into direct WhatsApp enquiries.',
+    focusLabel: 'Digital Storefront & Devices',
+    links: [
+      { label: 'Swiggy & Zomato Onboarding', href: '/services/swiggy-zomato-onboarding' },
+      { label: 'Website Designing', href: '/services/website-designing' },
+    ],
   },
   {
-    id: 'consult',
+    id: 'consultation',
+    num: '07',
     kicker: '07 — Expert Consultation',
-    title: 'Talk to us before you file',
-    copy: 'A short consultation clarifies eligibility, documents and costs — so there are no surprises later. Reach us on call or WhatsApp.',
+    title: 'One dedicated desk. Zero guesswork.',
+    subtitle: 'Eligibility, documents & clear fee split upfront',
+    copy: 'Tell us what you are building in two minutes. We confirm exact eligibility, document checklists and separate government vs professional charges before you begin.',
+    focusLabel: 'Unified Business Empire',
+    links: [
+      { label: 'Start an Enquiry', href: '#enquiry' },
+      { label: 'Read FAQs', href: '/faqs' },
+    ],
   },
-] as const;
+];
 
 export const audiences = [
   {
+    tag: 'INDIVIDUALS',
     title: 'Salaried individuals',
-    copy: 'Income tax filing with salary, interest, rent and capital gains — plus refund follow‑up guidance.',
+    copy: 'Income tax filing with salary, interest, rent and capital gains — plus refund follow-up guidance.',
     href: '/services/income-tax-returns',
     cta: 'File your return',
   },
   {
+    tag: 'INDEPENDENTS',
     title: 'Freelancers & professionals',
-    copy: 'Returns, GST registration and advance‑tax planning for consultants, designers, doctors and creators.',
+    copy: 'Returns, GST registration and advance-tax planning for consultants, designers, doctors and creators.',
     href: '/services/gst-registration',
     cta: 'Check GST eligibility',
   },
   {
+    tag: 'FOUNDERS',
     title: 'Startups & new businesses',
-    copy: 'Company/firm registration, MSME, GST and first‑year compliance — structured from day one.',
+    copy: 'Company/firm registration, MSME, GST and first-year compliance — structured from day one.',
     href: '/services/company-registration',
     cta: 'Register your business',
   },
   {
+    tag: 'HOSPITALITY',
     title: 'Food businesses',
     copy: 'FSSAI licensing, trade licence and Swiggy/Zomato onboarding for restaurants and cloud kitchens.',
     href: '/services/food-licence',
@@ -96,18 +164,22 @@ export const audiences = [
 
 export const processSteps = [
   {
+    num: '01',
     title: 'Consultation',
     copy: 'Tell us what you need. We confirm eligibility, documents and exact charges before anything begins.',
   },
   {
+    num: '02',
     title: 'Requirements review',
     copy: 'We review your documents, flag gaps and prepare your application with care.',
   },
   {
+    num: '03',
     title: 'Preparation & submission',
     copy: 'Your application or return is filed with the authority — with your approval at each step.',
   },
   {
+    num: '04',
     title: 'Updates & next steps',
     copy: 'You receive status updates, certificates and a clear note on renewals and ongoing compliance.',
   },
@@ -127,7 +199,7 @@ export const whyChooseUs = [
     copy: 'This website never asks for PAN, Aadhaar, bank details or tax documents.',
   },
   {
-    title: 'Plain‑language advice',
+    title: 'Plain-language advice',
     copy: 'Eligibility, timelines and obligations explained without jargon.',
   },
 ] as const;
@@ -135,7 +207,7 @@ export const whyChooseUs = [
 export const journeys = [
   {
     title: 'Opening a food business?',
-    copy: 'FSSAI licence, trade licence and delivery‑platform onboarding — in the right order.',
+    copy: 'FSSAI licence, trade licence and delivery-platform onboarding — in the right order.',
     links: [
       { label: 'Food Licence (FSSAI)', href: '/services/food-licence' },
       { label: 'Trade Licence', href: '/services/trade-licence' },

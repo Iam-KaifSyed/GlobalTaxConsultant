@@ -1,0 +1,239 @@
+import { useMemo, useState } from 'react';
+import { Check, FileText, Layers, MessageSquare } from 'lucide-react';
+import { services } from '../../lib/services';
+import { prefillEnquiry } from './ServicesExplorer';
+
+interface StagePreset {
+  id: string;
+  label: string;
+  subtitle: string;
+  recommendedSlugs: string[];
+}
+
+const presets: StagePreset[] = [
+  {
+    id: 'individual',
+    label: 'Salaried / Freelancer',
+    subtitle: 'Personal income tax filing & independent consulting compliance',
+    recommendedSlugs: ['income-tax-returns', 'gst-registration'],
+  },
+  {
+    id: 'startup',
+    label: 'New Startup / Firm',
+    subtitle: 'Entity formation, MSME recognition & initial tax registration',
+    recommendedSlugs: ['company-registration', 'firm-registration', 'msme-registration', 'gst-registration'],
+  },
+  {
+    id: 'food',
+    label: 'Food Business / Kitchen',
+    subtitle: 'FSSAI licensing, municipal trade permit & delivery-app onboarding',
+    recommendedSlugs: ['food-licence', 'trade-licence', 'gst-registration', 'swiggy-zomato-onboarding'],
+  },
+  {
+    id: 'expansion',
+    label: 'Brand & Global Trade',
+    subtitle: 'Intellectual property protection & import-export readiness',
+    recommendedSlugs: ['trademark-registration', 'import-export-code', 'msme-registration'],
+  },
+  {
+    id: 'digital',
+    label: 'Digital Presence',
+    subtitle: 'Custom conversion website, brand mark & online platform launch',
+    recommendedSlugs: ['website-designing', 'trademark-registration', 'swiggy-zomato-onboarding'],
+  },
+];
+
+interface Props {
+  waReady: boolean;
+  waBaseUrl: string;
+}
+
+export default function StageStackBuilder({ waReady, waBaseUrl }: Props) {
+  const [selectedPresetId, setSelectedPresetId] = useState<string>('startup');
+  const currentPreset = presets.find((p) => p.id === selectedPresetId) ?? presets[0];
+
+  const [selectedSlugs, setSelectedSlugs] = useState<string[]>(currentPreset.recommendedSlugs);
+
+  const choosePreset = (preset: StagePreset) => {
+    setSelectedPresetId(preset.id);
+    setSelectedSlugs(preset.recommendedSlugs);
+  };
+
+  const toggleService = (slug: string) => {
+    setSelectedSlugs((prev) =>
+      prev.includes(slug) ? prev.filter((item) => item !== slug) : [...prev, slug],
+    );
+  };
+
+  const activeServices = useMemo(
+    () => services.filter((s) => selectedSlugs.includes(s.slug)),
+    [selectedSlugs],
+  );
+
+  const combinedDocs = useMemo(() => {
+    const set = new Set<string>();
+    activeServices.forEach((s) => s.documents.slice(0, 3).forEach((d) => set.add(d)));
+    return Array.from(set).slice(0, 8);
+  }, [activeServices]);
+
+  const handleProceed = () => {
+    if (activeServices.length === 0) return;
+    const titles = activeServices.map((s) => s.title).join(', ');
+    const summaryText = `Stage: ${currentPreset.label}\nServices needed: ${titles}`;
+
+    if (waReady) {
+      const msg = `Hello Global Tax Consultant, I used the Stage Planner (${currentPreset.label}). I would like guidance on: ${titles}.`;
+      window.open(`${waBaseUrl}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+      return;
+    }
+
+    prefillEnquiry(activeServices[0].title, summaryText);
+  };
+
+  return (
+    <section
+      id="readiness"
+      className="section-pad relative z-20 overflow-hidden bg-midnight text-ivory"
+      aria-labelledby="readiness-heading"
+    >
+      <div className="arch-grid pointer-events-none absolute inset-0 opacity-60" aria-hidden="true" />
+      <div
+        className="pointer-events-none absolute left-1/2 top-0 h-96 w-[700px] -translate-x-1/2 rounded-full bg-champagne/10 blur-[120px]"
+        aria-hidden="true"
+      />
+
+      <div className="container-site relative">
+        <div className="mx-auto max-w-3xl text-center">
+          <div className="inline-flex items-center gap-2 rounded-full border border-champagne/30 bg-royal-navy/60 px-4 py-1.5">
+            <Layers className="h-4 w-4 text-champagne" aria-hidden="true" />
+            <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-gold-bright">
+              Interactive Stage Planner
+            </span>
+          </div>
+          <h2
+            id="readiness-heading"
+            data-reveal-heading
+            className="mt-4 font-display text-3xl font-extrabold leading-tight text-ivory sm:text-5xl"
+          >
+            Build your exact{' '}
+            <span className="font-serif text-[1.15em] italic font-bold text-gold-bright">
+              compliance stack.
+            </span>
+          </h2>
+          <p className="mt-3 text-base text-muted-light md:text-lg">
+            Select your business stage to preview the relevant services and typical documents — before you speak with an advisor.
+          </p>
+        </div>
+
+        <div className="mx-auto mt-10 max-w-5xl rounded-3xl border border-champagne/25 bg-royal-navy/50 p-6 shadow-large backdrop-blur-xl md:p-10">
+          {/* Stage Preset Selector */}
+          <div className="flex flex-wrap gap-2.5" role="tablist" aria-label="Select business stage">
+            {presets.map((p) => {
+              const isSelected = p.id === selectedPresetId;
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isSelected}
+                  onClick={() => choosePreset(p)}
+                  className={`min-h-[44px] rounded-xl px-4 py-2.5 text-sm font-semibold transition-all ${
+                    isSelected
+                      ? 'bg-champagne text-midnight shadow-[0_0_24px_rgba(201,166,107,0.35)]'
+                      : 'border border-dark-border bg-midnight/70 text-ivory/85 hover:border-champagne/50 hover:text-gold-bright'
+                  }`}
+                >
+                  {p.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <p className="mt-4 text-sm text-muted-light">{currentPreset.subtitle}</p>
+
+          <div className="mt-7 grid gap-8 lg:grid-cols-12">
+            {/* Left: Interactive Service Toggles */}
+            <div className="lg:col-span-7">
+              <p className="mb-3 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-champagne">
+                1. Confirm or adjust services ({selectedSlugs.length} selected)
+              </p>
+              <div className="grid gap-2.5 sm:grid-cols-2">
+                {services.map((s) => {
+                  const checked = selectedSlugs.includes(s.slug);
+                  return (
+                    <button
+                      key={s.slug}
+                      type="button"
+                      onClick={() => toggleService(s.slug)}
+                      aria-pressed={checked}
+                      className={`flex min-h-[52px] items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left transition-all ${
+                        checked
+                          ? 'border-champagne bg-champagne/15 text-ivory'
+                          : 'border-dark-border bg-midnight/60 text-muted-light hover:border-champagne/40 hover:text-ivory'
+                      }`}
+                    >
+                      <span className="text-sm font-semibold leading-tight">{s.shortTitle}</span>
+                      <span
+                        className={`grid h-5 w-5 shrink-0 place-items-center rounded-md border ${
+                          checked
+                            ? 'border-champagne bg-champagne text-midnight'
+                            : 'border-dark-border bg-transparent'
+                        }`}
+                        aria-hidden="true"
+                      >
+                        {checked && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Right: Live Indicative Document Readiness & Action */}
+            <div className="flex flex-col justify-between rounded-2xl border border-champagne/25 bg-midnight/85 p-6 lg:col-span-5">
+              <div>
+                <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-champagne">
+                  <FileText className="h-4 w-4" aria-hidden="true" />
+                  <span>2. Typical Documents to Keep Ready</span>
+                </div>
+
+                {activeServices.length === 0 ? (
+                  <p className="mt-4 text-sm text-muted-light">
+                    Select at least one service on the left to preview its indicative document checklist.
+                  </p>
+                ) : (
+                  <ul className="mt-4 space-y-2">
+                    {combinedDocs.map((doc) => (
+                      <li key={doc} className="flex items-start gap-2.5 text-xs leading-relaxed text-ivory/90">
+                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-champagne" aria-hidden="true" />
+                        <span>{doc}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+
+                <div className="mt-5 rounded-xl border-l-2 border-champagne bg-royal-navy/60 px-3.5 py-2.5 text-xs leading-relaxed text-muted-light">
+                  Govt. charges & professional fees are quoted separately. Never share PAN, Aadhaar or bank details on this website.
+                </div>
+              </div>
+
+              <button
+                type="button"
+                disabled={activeServices.length === 0}
+                onClick={handleProceed}
+                className="btn-primary btn-shimmer mt-6 w-full text-sm"
+              >
+                <MessageSquare className="h-4 w-4" aria-hidden="true" />
+                <span>
+                  {waReady
+                    ? `Send ${activeServices.length}-Service Stack to WhatsApp`
+                    : `Pre-fill Enquiry with ${activeServices.length} Service${activeServices.length === 1 ? '' : 's'}`}
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

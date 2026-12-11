@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { ArrowRight, CornerUpLeft, FileCheck2, RotateCcw, Search } from 'lucide-react';
 import { categories, services, type ServiceCategory } from '../../lib/services';
 
 const iconPaths: Record<string, string> = {
@@ -16,9 +17,20 @@ const iconPaths: Record<string, string> = {
   MonitorSmartphone: 'M5 7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v12H5z M5 7h14 M9 21h6 M2 17v1a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-1',
 };
 
+export function prefillEnquiry(serviceTitle: string, extraMessage?: string) {
+  const form = document.querySelector<HTMLElement>('[data-enquiry-form]');
+  if (!form) return;
+  const select = form.querySelector<HTMLSelectElement>('[name="service"]');
+  const msg = form.querySelector<HTMLTextAreaElement>('[name="message"]');
+  if (select) select.value = serviceTitle;
+  if (msg && extraMessage) msg.value = extraMessage;
+  form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
 export default function ServicesExplorer() {
   const [active, setActive] = useState<ServiceCategory | 'All'>('All');
   const [query, setQuery] = useState('');
+  const [flipped, setFlipped] = useState<Record<string, boolean>>({});
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -29,72 +41,248 @@ export default function ServicesExplorer() {
     });
   }, [active, query]);
 
+  const toggleFlip = (slug: string) => {
+    setFlipped((prev) => ({ ...prev, [slug]: !prev[slug] }));
+  };
+
   return (
-    <section id="services-explorer" className="section-pad bg-ivory" aria-label="Explore services">
+    <section
+      id="services-explorer"
+      className="section-pad relative z-20 bg-ivory"
+      aria-label="Explore 12 confirmed services"
+    >
       <div className="container-site">
         <div className="flex flex-wrap items-end justify-between gap-6">
-          <div className="max-w-xl">
-            <p className="eyebrow">What we do</p>
-            <h2 className="mt-3 font-display text-3xl font-bold leading-tight text-midnight md:text-[42px]" style={{ textWrap: 'balance' }}>
-              Services, explained plainly
+          <div className="max-w-2xl">
+            <p className="eyebrow">12 Confirmed Services</p>
+            <h2
+              data-reveal-heading
+              className="mt-3 font-display text-3xl font-extrabold leading-[1.08] tracking-tight text-midnight sm:text-4xl md:text-5xl"
+            >
+              Every statutory pillar,{' '}
+              <span className="font-serif text-[1.15em] italic font-bold text-dark-gold-text">
+                clearly explained.
+              </span>
             </h2>
             <p className="mt-3 text-base leading-relaxed text-muted-dark md:text-lg">
-              Twelve confirmed services. Pick a category or search — every card opens a full guide with eligibility, documents and process.
+              Click any card to flip for its document checklist, or open the complete service guide.
             </p>
           </div>
-          <label className="w-full sm:w-72">
+          <label className="relative w-full sm:w-80">
             <span className="sr-only">Search services</span>
+            <Search
+              className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-dark"
+              aria-hidden="true"
+            />
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search services…"
-              className="min-h-[48px] w-full rounded-lg border border-light-border bg-white px-4 py-3 text-[15px] text-ink placeholder:text-muted-dark/60 focus:border-champagne focus:outline-none focus:ring-2 focus:ring-champagne/40"
+              placeholder="Search ITR, GST, FSSAI, IEC…"
+              className="min-h-[48px] w-full rounded-xl border border-light-border bg-white pl-11 pr-4 py-3 text-[15px] text-ink shadow-subtle placeholder:text-muted-dark/60 focus:border-champagne focus:outline-none focus:ring-2 focus:ring-champagne/40"
             />
           </label>
         </div>
 
+        {/* Category Filter Tabs */}
         <div className="mt-8 flex flex-wrap gap-2" role="tablist" aria-label="Service categories">
-          {(['All', ...categories] as const).map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              role="tab"
-              aria-selected={active === cat}
-              onClick={() => setActive(cat)}
-              className={`min-h-[44px] rounded-lg px-4 py-2.5 text-sm font-semibold transition-all duration-150 ${active === cat ? 'bg-midnight text-ivory shadow-subtle' : 'border border-light-border bg-white text-ink hover:border-midnight'}`}
-            >
-              {cat}
-            </button>
-          ))}
+          {(['All', ...categories] as const).map((cat) => {
+            const count =
+              cat === 'All' ? services.length : services.filter((s) => s.category === cat).length;
+            return (
+              <button
+                key={cat}
+                type="button"
+                role="tab"
+                aria-selected={active === cat}
+                onClick={() => setActive(cat)}
+                className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all duration-200 ${
+                  active === cat
+                    ? 'bg-midnight text-ivory shadow-medium'
+                    : 'border border-light-border bg-white text-ink hover:border-champagne hover:text-dark-gold-text'
+                }`}
+              >
+                <span>{cat}</span>
+                <span
+                  className={`rounded-md px-1.5 py-0.5 font-mono text-[10px] ${
+                    active === cat ? 'bg-champagne/20 text-gold-bright' : 'bg-ivory text-muted-dark'
+                  }`}
+                >
+                  {count}
+                </span>
+              </button>
+            );
+          })}
         </div>
 
         {visible.length === 0 ? (
           <p className="mt-10 rounded-2xl border border-light-border bg-white p-8 text-center text-muted-dark" role="status">
             No service matches “{query}”. Try “GST”, “food” or “company” — or{' '}
-            <a href="#enquiry" className="font-semibold text-dark-gold-text underline">ask us on the enquiry form</a>.
+            <a href="#enquiry" className="font-semibold text-dark-gold-text underline">
+              ask us on the enquiry form
+            </a>
+            .
           </p>
         ) : (
-          <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-label="Services">
-            {visible.map((s) => (
-              <li key={s.slug}>
-                <a
-                  href={`/services/${s.slug}`}
-                  className="group flex h-full flex-col rounded-2xl border border-light-border bg-white p-6 transition-all duration-150 hover:-translate-y-0.5 hover:border-champagne hover:shadow-medium"
-                >
-                  <span className="mb-4 grid h-12 w-12 place-items-center rounded-xl bg-ivory text-dark-gold-text transition-colors group-hover:bg-champagne group-hover:text-midnight" aria-hidden="true">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                      <path d={iconPaths[s.icon] ?? iconPaths.FileText} />
-                    </svg>
-                  </span>
-                  <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-dark-gold-text">{s.category}</span>
-                  <span className="mt-1.5 font-display text-lg font-bold leading-snug text-ink">{s.title}</span>
-                  <span className="mt-1 text-sm font-medium text-muted-dark">{s.tagline}</span>
-                  <span className="mt-3 line-clamp-3 text-sm leading-relaxed text-muted-dark">{s.description}</span>
-                  <span className="mt-4 pt-1 text-sm font-bold text-dark-gold-text group-hover:underline">View guide →</span>
-                </a>
-              </li>
-            ))}
+          <ul className="mt-9 grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-label="Services">
+            {visible.map((s) => {
+              const isFlipped = !!flipped[s.slug];
+              return (
+                <li key={s.slug} className="[perspective:1200px]">
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => toggleFlip(s.slug)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        toggleFlip(s.slug);
+                      }
+                    }}
+                    aria-label={`${s.title}. ${isFlipped ? 'Showing document checklist. Press Enter to flip back.' : 'Press Enter to flip for typical documents and quick enquiry.'}`}
+                    className="relative min-h-[340px] w-full cursor-pointer select-none transition-transform duration-700 [transform-style:preserve-3d]"
+                    style={{
+                      transform: isFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
+                      transitionTimingFunction: 'cubic-bezier(0.23, 1, 0.32, 1)',
+                    }}
+                  >
+                    {/* FRONT FACE */}
+                    <div
+                      className={`group absolute inset-0 flex flex-col justify-between overflow-hidden rounded-2xl border border-light-border bg-white p-6 shadow-subtle transition-all duration-300 hover:border-champagne hover:shadow-large ${
+                        isFlipped ? 'pointer-events-none' : 'pointer-events-auto'
+                      }`}
+                      style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}
+                    >
+                      {/* Hover light shimmer */}
+                      <div className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-champagne/10 to-transparent transition-transform duration-1000 group-hover:translate-x-full" />
+
+                      <div className="relative z-10">
+                        <div className="flex items-start justify-between gap-3">
+                          <span
+                            className="grid h-12 w-12 place-items-center rounded-xl border border-champagne/30 bg-midnight text-champagne transition-transform duration-300 group-hover:scale-110"
+                            aria-hidden="true"
+                          >
+                            <svg
+                              width="22"
+                              height="22"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              strokeWidth="1.8"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                            >
+                              <path d={iconPaths[s.icon] ?? iconPaths.FileText} />
+                            </svg>
+                          </span>
+                          <span className="rounded-full border border-light-border bg-ivory px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-dark-gold-text">
+                            {s.category}
+                          </span>
+                        </div>
+
+                        <h3 className="mt-5 font-display text-xl font-bold leading-snug text-midnight transition-colors group-hover:text-dark-gold-text">
+                          {s.title}
+                        </h3>
+                        <p className="mt-1 text-sm font-semibold text-ink/80">{s.tagline}</p>
+                        <p className="mt-2.5 line-clamp-3 text-sm leading-relaxed text-muted-dark">
+                          {s.description}
+                        </p>
+                      </div>
+
+                      <div className="relative z-10 mt-5 flex items-center justify-between border-t border-light-border/70 pt-4">
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-ivory px-3 py-1.5 text-xs font-semibold text-dark-gold-text transition-colors group-hover:bg-champagne/20">
+                          <RotateCcw className="h-3.5 w-3.5 transition-transform duration-500 group-hover:rotate-180" aria-hidden="true" />
+                          <span>Flip for docs</span>
+                        </span>
+                        <a
+                          href={`/services/${s.slug}`}
+                          onClick={(e) => e.stopPropagation()}
+                          className="inline-flex items-center gap-1 text-sm font-bold text-midnight hover:text-dark-gold-text hover:underline"
+                        >
+                          <span>Full guide</span>
+                          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                        </a>
+                      </div>
+
+                      {/* Bottom champagne line on hover */}
+                      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 origin-center scale-x-0 bg-gradient-to-r from-transparent via-champagne to-transparent transition-transform duration-500 group-hover:scale-x-100" />
+                    </div>
+
+                    {/* BACK FACE */}
+                    <div
+                      className={`absolute inset-0 flex flex-col justify-between overflow-hidden rounded-2xl border border-champagne/55 bg-midnight p-6 text-ivory shadow-large ${
+                        isFlipped ? 'pointer-events-auto' : 'pointer-events-none'
+                      }`}
+                      style={{
+                        backfaceVisibility: 'hidden',
+                        WebkitBackfaceVisibility: 'hidden',
+                        transform: 'rotateY(180deg)',
+                      }}
+                    >
+                      <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-champagne/15 blur-2xl" />
+
+                      <div className="relative z-10">
+                        <div className="flex items-start justify-between gap-2">
+                          <div>
+                            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-champagne">
+                              Typical Documents
+                            </p>
+                            <h4 className="mt-1 font-display text-lg font-bold text-ivory">
+                              {s.title}
+                            </h4>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              toggleFlip(s.slug);
+                            }}
+                            className="inline-flex items-center gap-1 rounded-lg border border-champagne/30 bg-royal-navy px-2.5 py-1.5 text-xs font-semibold text-gold-bright transition-colors hover:bg-champagne hover:text-midnight"
+                            aria-label="Flip back to summary"
+                          >
+                            <CornerUpLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Flip</span>
+                          </button>
+                        </div>
+
+                        <ul className="mt-4 space-y-1.5">
+                          {s.documents.slice(0, 4).map((doc) => (
+                            <li key={doc} className="flex items-start gap-2 text-xs leading-relaxed text-muted-light">
+                              <FileCheck2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-champagne" aria-hidden="true" />
+                              <span>{doc}</span>
+                            </li>
+                          ))}
+                        </ul>
+
+                        <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.12em] text-muted-light">
+                          Govt. fees shown separately • Never upload online
+                        </p>
+                      </div>
+
+                      <div className="relative z-10 mt-4 grid grid-cols-2 gap-2 border-t border-dark-border pt-3.5">
+                        <a
+                          href={`/services/${s.slug}`}
+                          onClick={(e) => e.stopPropagation()}
+                          className="inline-flex min-h-[40px] items-center justify-center rounded-xl border border-champagne/40 bg-royal-navy/80 px-3 py-2 text-xs font-bold text-ivory transition-colors hover:border-champagne hover:text-gold-bright"
+                        >
+                          Full Guide →
+                        </a>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            prefillEnquiry(s.title, `I would like guidance on ${s.title}.`);
+                          }}
+                          className="inline-flex min-h-[40px] items-center justify-center rounded-xl bg-champagne px-3 py-2 text-xs font-bold text-midnight transition-colors hover:bg-gold-bright"
+                        >
+                          Enquire Now
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
           </ul>
         )}
       </div>

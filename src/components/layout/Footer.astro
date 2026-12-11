@@ -7,18 +7,26 @@ const year = new Date().getFullYear();
 const { contact } = businessConfig;
 ---
 
-<footer class="bg-midnight text-ivory">
+<footer class="relative z-20 border-t border-champagne/20 bg-midnight text-ivory">
   <div class="container-site py-14 md:py-20">
     <div class="grid gap-10 md:grid-cols-2 lg:grid-cols-12">
       <div class="lg:col-span-4">
-        <a href="/" class="flex items-center gap-2.5" aria-label="Global Tax Consultant — home">
-          <span class="grid h-9 w-9 place-items-center rounded-lg bg-champagne text-midnight" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+        <a href="/" class="flex items-center gap-3" aria-label="Global Tax Consultant — home">
+          <span class="grid h-10 w-10 place-items-center rounded-xl border border-champagne/40 bg-royal-navy text-champagne" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <rect x="3" y="10" width="4" height="10" rx="0.8" stroke="currentColor" stroke-width="1.8"/>
+              <rect x="10" y="4" width="4" height="16" rx="0.8" fill="currentColor"/>
+              <rect x="17" y="7" width="4" height="13" rx="0.8" stroke="currentColor" stroke-width="1.8"/>
+              <path d="M2 20.5H22" stroke="#F7F5EF" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
           </span>
-          <span class="font-display text-base font-bold">Global Tax Consultant</span>
+          <span>
+            <span class="block font-display text-base font-extrabold tracking-tight">GLOBAL TAX <span class="text-champagne">CONSULTANT</span></span>
+            <span class="block font-mono text-[10px] uppercase tracking-[0.2em] text-muted-light">Build • Comply • Grow</span>
+          </span>
         </a>
         <p class="mt-4 max-w-sm text-sm leading-relaxed text-muted-light">
-          Professional assistance with income tax, registrations, licences and compliance for individuals and businesses across India.
+          Structured assistance with income tax filings, company & firm registrations, licences, trademark, IEC and digital launches across India.
         </p>
         <div class="mt-5 space-y-1.5 text-sm">
           {!isPlaceholder(contact.phoneDisplay) && (
@@ -38,7 +46,7 @@ const { contact } = businessConfig;
       </div>
 
       <nav class="lg:col-span-5" aria-label="Services">
-        <p class="mb-4 text-[11px] font-bold uppercase tracking-[0.16em] text-champagne">Services</p>
+        <p class="mb-4 font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-champagne">12 Confirmed Services</p>
         <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
           {categories.map((cat) => (
             <div>
@@ -54,14 +62,16 @@ const { contact } = businessConfig;
       </nav>
 
       <nav class="lg:col-span-3" aria-label="Company">
-        <p class="mb-4 text-[11px] font-bold uppercase tracking-[0.16em] text-champagne">Company</p>
+        <p class="mb-4 font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-champagne">Advisory</p>
         <ul class="space-y-2.5 text-sm">
+          <li><a href="/#journey" class="text-muted-light hover:text-champagne">Business Empire Journey</a></li>
+          <li><a href="/#readiness" class="text-muted-light hover:text-champagne">Stage Planner</a></li>
           <li><a href="/about" class="text-muted-light hover:text-champagne">About us</a></li>
           <li><a href="/services" class="text-muted-light hover:text-champagne">All services</a></li>
           <li><a href="/faqs" class="text-muted-light hover:text-champagne">FAQs</a></li>
           <li><a href="/contact" class="text-muted-light hover:text-champagne">Contact & consultation</a></li>
         </ul>
-        <p class="mb-3 mt-8 text-[11px] font-bold uppercase tracking-[0.16em] text-champagne">Legal</p>
+        <p class="mb-3 mt-8 font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-champagne">Legal</p>
         <ul class="space-y-2.5 text-sm">
           <li><a href="/privacy" class="text-muted-light hover:text-champagne">Privacy policy</a></li>
           <li><a href="/terms" class="text-muted-light hover:text-champagne">Terms & disclaimer</a></li>
@@ -75,7 +85,7 @@ const { contact } = businessConfig;
       </p>
       <div class="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-muted-light">
         <p>© {year} Global Tax Consultant. All rights reserved.</p>
-        <p>globaltaxconsultant.in</p>
+        <p class="font-mono">globaltaxconsultant.in</p>
       </div>
     </div>
   </div>
