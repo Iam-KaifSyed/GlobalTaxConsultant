@@ -4,13 +4,17 @@ import * as THREE from 'three';
 import type { TierConfig } from '../../lib/tier';
 import { ARC_CONNECTIONS, GLOBAL_HUBS } from './worldData';
 import { createGlobeTextures } from './globeTextures';
+import { createEmpireTextures } from './empireTextures';
 import { createStudioEnvironment } from './studioEnv';
+import {
+  EmbossedCharterMedallion,
+  FinancialCalculatorAndLedger,
+  MetallicComplianceShield,
+  PaperCharterCertificate,
+} from './EmpireAssets';
 
 const CHAMPAGNE = '#C9A66B';
 const GOLD_BRIGHT = '#E6C687';
-const ROYAL = '#132A4A';
-const IVORY = '#F7F5EF';
-const SLATE_INK = '#233B59';
 
 function latLonToVec3(lat: number, lon: number, r: number): THREE.Vector3 {
   const phi = ((90 - lat) * Math.PI) / 180;
@@ -356,181 +360,6 @@ function ChronographTickRing({ radius, count = 72 }: { radius: number; count?: n
   );
 }
 
-/** Sculpted 3D Tax & Compliance Dossier with bevelled slate backing, ivory ledger & gold seal */
-function ComplianceDossierArtifact() {
-  return (
-    <group rotation={[0.24, 0.52, -0.12]}>
-      {/* Dark metallic slate backing */}
-      <mesh position={[0, 0, -0.028]}>
-        <boxGeometry args={[0.56, 0.72, 0.036]} />
-        <meshStandardMaterial color="#0D2038" metalness={0.72} roughness={0.26} />
-      </mesh>
-      {/* Brushed champagne gold outer frame */}
-      <mesh position={[0, 0, -0.042]}>
-        <boxGeometry args={[0.6, 0.76, 0.016]} />
-        <meshStandardMaterial color={CHAMPAGNE} metalness={0.92} roughness={0.2} />
-      </mesh>
-      {/* Floating warm ivory ledger sheet */}
-      <mesh position={[0.022, 0.018, 0.014]}>
-        <boxGeometry args={[0.48, 0.64, 0.02]} />
-        <meshStandardMaterial color={IVORY} roughness={0.5} metalness={0.06} />
-      </mesh>
-      {/* Gold header bar */}
-      <mesh position={[-0.015, 0.22, 0.03]}>
-        <boxGeometry args={[0.32, 0.045, 0.014]} />
-        <meshStandardMaterial color={CHAMPAGNE} metalness={0.88} roughness={0.2} />
-      </mesh>
-      {/* Ruled ledger lines */}
-      {[0.1, 0.01, -0.08, -0.17].map((y, idx) => (
-        <mesh key={idx} position={[-0.025 + (idx % 2) * 0.02, y, 0.03]}>
-          <boxGeometry args={[idx === 3 ? 0.22 : 0.34, 0.022, 0.01]} />
-          <meshStandardMaterial color={SLATE_INK} roughness={0.45} metalness={0.2} />
-        </mesh>
-      ))}
-      {/* Embossed circular compliance seal */}
-      <mesh position={[0.135, -0.19, 0.038]} rotation={[Math.PI / 2, 0, 0]}>
-        <cylinderGeometry args={[0.068, 0.068, 0.022, 28]} />
-        <meshStandardMaterial
-          color={GOLD_BRIGHT}
-          emissive={CHAMPAGNE}
-          emissiveIntensity={0.22}
-          metalness={0.92}
-          roughness={0.18}
-        />
-      </mesh>
-    </group>
-  );
-}
-
-/** Precision Gold Charter Coin / Seal Node in upper-right orbital depth */
-function CharterSealArtifact() {
-  return (
-    <group rotation={[0.42, -0.58, 0.24]}>
-      <mesh rotation={[Math.PI / 2, 0, 0]}>
-        <cylinderGeometry args={[0.19, 0.19, 0.038, 36]} />
-        <meshStandardMaterial color={CHAMPAGNE} metalness={0.92} roughness={0.18} envMapIntensity={1.5} />
-      </mesh>
-      <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0.005]}>
-        <cylinderGeometry args={[0.145, 0.145, 0.044, 32]} />
-        <meshStandardMaterial
-          color="#1B3E6B"
-          emissive="#10294A"
-          emissiveIntensity={0.45}
-          metalness={0.55}
-          roughness={0.25}
-        />
-      </mesh>
-      <mesh>
-        <torusGeometry args={[0.165, 0.012, 12, 48]} />
-        <meshStandardMaterial color={GOLD_BRIGHT} emissive={CHAMPAGNE} emissiveIntensity={0.3} metalness={0.94} roughness={0.16} />
-      </mesh>
-      <mesh position={[0, 0, 0.03]} rotation={[0, 0, Math.PI / 4]}>
-        <octahedronGeometry args={[0.062, 0]} />
-        <meshStandardMaterial color={GOLD_BRIGHT} emissive={CHAMPAGNE} emissiveIntensity={0.38} metalness={0.92} roughness={0.18} />
-      </mesh>
-    </group>
-  );
-}
-
-/** Extruded 3D Beveled Shield symbolizing regulatory & trademark protection */
-function ComplianceShieldArtifact() {
-  const { outerGeo, innerGeo } = useMemo(() => {
-    const makeShieldShape = (s: number) => {
-      const shape = new THREE.Shape();
-      shape.moveTo(0, 0.34 * s);
-      shape.lineTo(0.25 * s, 0.24 * s);
-      shape.quadraticCurveTo(0.26 * s, -0.08 * s, 0, -0.34 * s);
-      shape.quadraticCurveTo(-0.26 * s, -0.08 * s, -0.25 * s, 0.24 * s);
-      shape.closePath();
-      return shape;
-    };
-
-    const outer = new THREE.ExtrudeGeometry(makeShieldShape(1), {
-      depth: 0.028,
-      bevelEnabled: true,
-      bevelSegments: 3,
-      steps: 1,
-      bevelSize: 0.014,
-      bevelThickness: 0.014,
-    });
-    outer.center();
-
-    const inner = new THREE.ExtrudeGeometry(makeShieldShape(0.84), {
-      depth: 0.032,
-      bevelEnabled: true,
-      bevelSegments: 2,
-      steps: 1,
-      bevelSize: 0.01,
-      bevelThickness: 0.01,
-    });
-    inner.center();
-
-    return { outerGeo: outer, innerGeo: inner };
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      outerGeo.dispose();
-      innerGeo.dispose();
-    };
-  }, [outerGeo, innerGeo]);
-
-  return (
-    <group rotation={[-0.12, -0.42, 0.08]}>
-      <mesh geometry={outerGeo}>
-        <meshStandardMaterial color={CHAMPAGNE} metalness={0.92} roughness={0.18} envMapIntensity={1.5} />
-      </mesh>
-      <mesh geometry={innerGeo} position={[0, 0, 0.012]}>
-        <meshStandardMaterial
-          color="#1B3E6B"
-          emissive="#10294A"
-          emissiveIntensity={0.45}
-          metalness={0.5}
-          roughness={0.25}
-        />
-      </mesh>
-      {/* Check emblem */}
-      <mesh position={[-0.03, -0.01, 0.036]} rotation={[0, 0, -0.7]}>
-        <boxGeometry args={[0.09, 0.024, 0.016]} />
-        <meshStandardMaterial color={GOLD_BRIGHT} emissive={CHAMPAGNE} emissiveIntensity={0.3} metalness={0.9} roughness={0.2} />
-      </mesh>
-      <mesh position={[0.04, 0.025, 0.036]} rotation={[0, 0, 0.78]}>
-        <boxGeometry args={[0.16, 0.024, 0.016]} />
-        <meshStandardMaterial color={GOLD_BRIGHT} emissive={CHAMPAGNE} emissiveIntensity={0.3} metalness={0.9} roughness={0.2} />
-      </mesh>
-    </group>
-  );
-}
-
-/** Stepped architectural business monolith cluster (incorporation & growth) */
-function BusinessMonolithArtifact() {
-  return (
-    <group rotation={[0.14, 0.55, -0.05]}>
-      {[
-        { x: -0.09, h: 0.34, w: 0.11 },
-        { x: 0.02, h: 0.48, w: 0.12 },
-        { x: 0.13, h: 0.26, w: 0.1 },
-      ].map((b, idx) => (
-        <group key={idx} position={[b.x, b.h * 0.5 - 0.18, idx * 0.03]}>
-          <mesh>
-            <boxGeometry args={[b.w, b.h, b.w]} />
-            <meshStandardMaterial color="#122B4B" metalness={0.65} roughness={0.25} />
-          </mesh>
-          <mesh position={[0, b.h * 0.5 + 0.008, 0]}>
-            <boxGeometry args={[b.w * 1.06, 0.014, b.w * 1.06]} />
-            <meshStandardMaterial color={CHAMPAGNE} metalness={0.92} roughness={0.18} />
-          </mesh>
-        </group>
-      ))}
-      {/* Plinth */}
-      <mesh position={[0.02, -0.195, 0.03]}>
-        <boxGeometry args={[0.42, 0.026, 0.24]} />
-        <meshStandardMaterial color="#0B192C" metalness={0.75} roughness={0.3} />
-      </mesh>
-    </group>
-  );
-}
-
 interface GlobeProps {
   config: TierConfig;
   progress: number;
@@ -552,12 +381,14 @@ export default function AtlasGlobe({ config, progress, onReady }: GlobeProps) {
   const aspect = size.width / Math.max(1, size.height);
 
   const textures = useMemo(() => createGlobeTextures(config.textureRes), [config.textureRes]);
+  const empireTextures = useMemo(() => createEmpireTextures(config.textureRes), [config.textureRes]);
 
   useEffect(() => {
     return () => {
       textures.dispose();
+      empireTextures.dispose();
     };
-  }, [textures]);
+  }, [textures, empireTextures]);
 
   // Procedural studio environment for crisp metallic reflections
   useEffect(() => {
@@ -706,27 +537,27 @@ export default function AtlasGlobe({ config, progress, onReady }: GlobeProps) {
         {/* Sculpted 3D Business, Tax & Compliance Artifacts */}
         {config.enableArtifacts && (
           <>
-            <group position={[-1.24, 0.78, 0.45]} scale={0.82}>
+            <group position={[-1.24, 0.78, 0.45]} scale={0.76} rotation={[0.12, 0.35, -0.06]}>
               <Float speed={1.25} rotationIntensity={0.2} floatIntensity={0.55} enabled={isAnimated}>
-                <ComplianceDossierArtifact />
+                <PaperCharterCertificate textures={empireTextures} />
               </Float>
             </group>
 
             <group position={[1.02, -0.78, 0.78]} scale={0.86}>
               <Float speed={1.45} rotationIntensity={0.24} floatIntensity={0.6} enabled={isAnimated}>
-                <ComplianceShieldArtifact />
+                <MetallicComplianceShield />
               </Float>
             </group>
 
-            <group position={[-1.22, -0.82, -0.2]} scale={0.9}>
+            <group position={[-1.22, -0.82, -0.2]} scale={0.78} rotation={[0.08, 0.42, -0.04]}>
               <Float speed={1.1} rotationIntensity={0.18} floatIntensity={0.5} enabled={isAnimated}>
-                <BusinessMonolithArtifact />
+                <FinancialCalculatorAndLedger textures={empireTextures} />
               </Float>
             </group>
 
             <group position={[1.18, 0.84, -0.16]} scale={0.9}>
               <Float speed={1.35} rotationIntensity={0.22} floatIntensity={0.5} enabled={isAnimated}>
-                <CharterSealArtifact />
+                <EmbossedCharterMedallion />
               </Float>
             </group>
           </>
