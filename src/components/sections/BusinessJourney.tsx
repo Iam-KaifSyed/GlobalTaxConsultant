@@ -76,26 +76,23 @@ export default function BusinessJourney() {
     };
   }, []);
 
-  const jumpToChapter = (idx: number) => {
-    const el = sectionRef.current?.querySelectorAll<HTMLElement>('[data-journey-chapter]')[idx];
-    el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  };
-
-  const activeChapter = narrativeChapters[activeIndex] ?? narrativeChapters[0];
-
   return (
     <section
       id="journey"
       ref={sectionRef}
       aria-label="The Business Empire — Seven-Stage Journey"
-      className="relative z-10 overflow-x-clip bg-transparent py-20 md:py-32"
+      className="relative z-10 overflow-x-clip bg-transparent py-20 md:py-28"
     >
-      {/* Subtle vertical gradient scrim on left side so text reads effortlessly while 3D Empire shines right */}
+      {/* Legibility scrim: gentle vertical backdrop on mobile, left-column gradient on desktop so 3D Empire blends seamlessly right */}
+      <div
+        className="pointer-events-none absolute inset-0 bg-midnight/55 lg:hidden"
+        aria-hidden="true"
+      />
       <div
         className="pointer-events-none absolute inset-0 hidden lg:block"
         style={{
           background:
-            'linear-gradient(90deg, rgba(7,17,31,0.88) 0%, rgba(7,17,31,0.72) 44%, rgba(7,17,31,0.12) 72%, rgba(7,17,31,0.0) 100%)',
+            'linear-gradient(90deg, rgba(7,17,31,0.86) 0%, rgba(7,17,31,0.68) 42%, rgba(7,17,31,0.12) 68%, rgba(7,17,31,0.0) 100%)',
         }}
         aria-hidden="true"
       />
@@ -118,63 +115,56 @@ export default function BusinessJourney() {
           </p>
         </div>
 
-        {/* Two-Column Cinematic Stage: Left Editorial Timeline + Right Live 3D Frame */}
-        <div className="mt-14 grid gap-12 lg:mt-20 lg:grid-cols-12">
-          {/* Left 6 Cols: 7 Scrubbed Chapters */}
+        {/* Two-Column Editorial Timeline + Seamless Right Sticky 3D Stage */}
+        <div className="mt-12 grid gap-10 lg:mt-20 lg:grid-cols-12 lg:gap-12">
+          {/* Left 6 Cols: 7 Clean Editorial Chapters */}
           <div className="relative lg:col-span-6">
             {/* Vertical Spine */}
-            <div className="absolute bottom-8 left-4 top-6 w-[2px] bg-white/10 md:left-5" aria-hidden="true">
+            <div className="absolute bottom-8 left-4 top-5 w-[2px] bg-white/10 md:left-5" aria-hidden="true">
               <div
                 ref={progressLineRef}
                 className="h-full w-full bg-gradient-to-b from-champagne via-gold-bright to-champagne"
               />
             </div>
 
-            <div className="space-y-10 md:space-y-16">
+            <div className="space-y-12 md:space-y-20">
               {narrativeChapters.map((ch, idx) => {
                 const isActive = idx === activeIndex;
                 return (
                   <article
                     key={ch.id}
                     data-journey-chapter={idx}
-                    className={`relative pl-12 transition-all duration-300 md:pl-14`}
+                    className="relative pl-12 transition-opacity duration-300 md:pl-16"
                   >
-                    {/* Glowing Timeline Node */}
+                    {/* Timeline Node */}
                     <div
-                      className={`absolute left-0 top-6 grid h-8 w-8 place-items-center rounded-full border font-mono text-[11px] font-bold transition-all duration-300 md:h-10 md:w-10 md:text-xs ${
+                      className={`absolute left-0 top-1 grid h-8 w-8 place-items-center rounded-full border font-mono text-[11px] font-bold transition-all duration-300 md:h-10 md:w-10 md:text-xs ${
                         isActive
-                          ? 'scale-110 border-champagne bg-champagne text-midnight shadow-[0_0_24px_rgba(201,166,107,0.7)]'
-                          : 'border-champagne/35 bg-midnight text-champagne'
+                          ? 'scale-110 border-champagne bg-champagne text-midnight shadow-[0_0_20px_rgba(201,166,107,0.55)]'
+                          : 'border-champagne/30 bg-midnight/90 text-champagne/80'
                       }`}
                       aria-hidden="true"
                     >
                       {ch.num}
                     </div>
 
-                    {/* Chapter Card */}
+                    {/* Clean Editorial Block */}
                     <div
-                      className={`group rounded-3xl border p-6 backdrop-blur-md transition-all duration-300 md:p-8 ${
-                        isActive
-                          ? 'border-champagne/60 bg-midnight/85 shadow-[0_20px_60px_-15px_rgba(201,166,107,0.22)]'
-                          : 'border-white/10 bg-midnight/70 hover:border-champagne/35'
+                      className={`border-t pt-5 transition-colors duration-300 ${
+                        isActive ? 'border-champagne/55' : 'border-white/10'
                       }`}
                     >
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-champagne">
-                          {ch.kicker}
-                        </p>
-                        <span className="rounded-full border border-champagne/25 bg-champagne/10 px-2.5 py-0.5 font-mono text-[10px] font-medium text-gold-bright">
-                          {ch.focusLabel}
-                        </span>
-                      </div>
+                      <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-champagne">
+                        {ch.kicker}
+                      </p>
 
-                      <h3 className="mt-3 font-display text-2xl font-bold leading-snug text-ivory md:text-3xl">
+                      <h3 className="mt-2.5 font-display text-2xl font-bold leading-snug text-ivory md:text-[30px]">
                         {ch.title}
                       </h3>
                       <p className="mt-1 font-serif text-lg italic text-gold-bright/90">
                         {ch.subtitle}
                       </p>
-                      <p className="mt-3 text-[15px] leading-relaxed text-muted-light">
+                      <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-muted-light">
                         {ch.copy}
                       </p>
 
@@ -184,7 +174,7 @@ export default function BusinessJourney() {
                           <a
                             key={l.href + l.label}
                             href={l.href}
-                            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-champagne/30 bg-royal-navy/60 px-3.5 py-1.5 text-xs font-semibold text-ivory transition-all hover:border-champagne hover:bg-champagne hover:text-midnight"
+                            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-champagne/30 bg-midnight/60 px-3.5 py-1.5 text-xs font-semibold text-ivory transition-all hover:border-champagne hover:bg-champagne hover:text-midnight"
                           >
                             <span>{l.label}</span>
                             <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -198,54 +188,9 @@ export default function BusinessJourney() {
             </div>
           </div>
 
-          {/* Right 6 Cols: Sticky Open Viewport HUD framing the persistent 3D WebGL scene */}
-          <div className="hidden lg:col-span-6 lg:block">
-            <div className="sticky top-28 flex h-[calc(100vh-9rem)] flex-col justify-between rounded-3xl border border-champagne/20 bg-transparent p-7">
-              {/* Top Corner Telemetry */}
-              <div className="flex items-center justify-between">
-                <div className="inline-flex items-center gap-2 rounded-full border border-champagne/30 bg-midnight/75 px-3.5 py-1.5 backdrop-blur-md">
-                  <span className="h-2 w-2 animate-pulse rounded-full bg-champagne" aria-hidden="true" />
-                  <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-gold-bright">
-                    Stage {activeChapter.num} / 07
-                  </span>
-                </div>
-                <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted-light">
-                  Live 3D Stage
-                </span>
-              </div>
-
-              {/* Bottom Stage Readout + Quick Chapter Jump Pills */}
-              <div className="rounded-2xl border border-champagne/25 bg-midnight/85 px-5 py-4 backdrop-blur-xl">
-                <div className="flex items-center justify-between gap-4">
-                  <div className="min-w-0">
-                    <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-champagne">
-                      Active Pillar
-                    </p>
-                    <p className="mt-0.5 truncate font-display text-base font-bold text-ivory">
-                      {activeChapter.focusLabel}
-                    </p>
-                  </div>
-                  <div className="flex shrink-0 items-center gap-1.5" role="group" aria-label="Jump to stage">
-                    {narrativeChapters.map((c, idx) => (
-                      <button
-                        key={c.id}
-                        type="button"
-                        onClick={() => jumpToChapter(idx)}
-                        className={`h-7 rounded-lg px-2 font-mono text-[11px] font-bold transition-all ${
-                          idx === activeIndex
-                            ? 'bg-champagne text-midnight shadow-[0_0_16px_rgba(201,166,107,0.5)]'
-                            : 'bg-white/5 text-muted-light hover:bg-white/15 hover:text-ivory'
-                        }`}
-                        aria-label={`Jump to ${c.kicker}`}
-                        aria-current={idx === activeIndex ? 'step' : undefined}
-                      >
-                        {c.num}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
+          {/* Right 6 Cols: Open Sticky Space for Seamless Background 3D Rendering */}
+          <div className="pointer-events-none hidden lg:col-span-6 lg:block" aria-hidden="true">
+            <div className="sticky top-24 h-[calc(100vh-8rem)]" />
           </div>
         </div>
       </div>

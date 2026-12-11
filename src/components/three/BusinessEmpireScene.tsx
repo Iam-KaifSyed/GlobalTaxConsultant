@@ -599,6 +599,7 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
   const motionScale = config.reducedMotion ? 0.55 : 1;
   const isDesktop = size.width >= 1024;
   const isTablet = size.width >= 768 && size.width < 1024;
+  const aspect = size.width / Math.max(1, size.height);
 
   const textures = useMemo(() => createEmpireTextures(config.textureRes), [config.textureRes]);
   useEffect(() => () => textures.dispose(), [textures]);
@@ -663,17 +664,17 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
 
     // Target camera & world composition per stage (-1=Hero, 0..6=Chapters 1..7, 7=Final CTA)
     let targetWorldX = 0;
-    let targetWorldY = isDesktop ? -0.18 : -0.12;
+    let targetWorldY = isDesktop ? -0.15 : -0.1;
     let targetWorldRotY = isAnimated ? Math.sin(t * 0.22) * 0.16 : 0.12;
     let targetCamX = 0;
-    let targetCamY = 0.25;
-    let targetCamZ = isDesktop ? 6.4 : isTablet ? 7.2 : 8.4;
+    let targetCamY = 0.22;
+    let targetCamZ = isDesktop ? 6.8 : isTablet ? 7.6 : 8.8;
 
     if (stage >= 0 && stage <= 6) {
-      // 7-Chapter Journey: shift cluster to right side on desktop so left editorial cards stay sharp
-      targetWorldX = isDesktop ? 1.58 : 0;
-      targetWorldY = isDesktop ? -0.1 : 0.15;
-      targetCamZ = isDesktop ? 5.65 : 7.8;
+      // 7-Chapter Journey: shift cluster cleanly into right open space without clipping right or vertical edges
+      targetWorldX = isDesktop ? Math.min(1.42, Math.max(1.05, aspect * 0.82)) : 0;
+      targetWorldY = isDesktop ? -0.14 : 0.05;
+      targetCamZ = isDesktop ? 6.85 : isTablet ? 8.0 : 9.0;
 
       // Keep world within a clean showcase arc so rear faces never block the foreground
       const stageAngles = [
@@ -685,36 +686,36 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
         -0.16,  // 06 Digital Commerce — Laptop & Smartphone forward
         0.04,   // 07 Expert Consultation — Full Balanced Empire
       ];
-      const stageCamY = [0.4, 0.28, 0.2, 0.32, 0.48, 0.22, 0.32];
+      const stageCamY = [0.34, 0.24, 0.18, 0.28, 0.4, 0.2, 0.28];
       targetWorldRotY = stageAngles[stage] + (isAnimated ? Math.sin(t * 0.35) * 0.06 : 0);
       targetCamY = stageCamY[stage];
     } else if (stage === 7) {
       // Final CTA wide low-angle heroic vista
       targetWorldX = 0;
-      targetWorldY = -0.25;
-      targetCamY = -0.1;
-      targetCamZ = isDesktop ? 5.9 : 7.8;
+      targetWorldY = -0.22;
+      targetCamY = -0.08;
+      targetCamZ = isDesktop ? 6.6 : isTablet ? 7.9 : 8.8;
       targetWorldRotY = isAnimated ? Math.sin(t * 0.3) * 0.28 : 0.16;
     }
 
     // Apply pointer parallax (subtle & smooth on desktop)
-    const pX = isAnimated ? pointerX * (isDesktop ? 0.42 : 0.15) * motionScale : 0;
-    const pY = isAnimated ? pointerY * (isDesktop ? 0.28 : 0.1) * motionScale : 0;
+    const pX = isAnimated ? pointerX * (isDesktop ? 0.36 : 0.15) * motionScale : 0;
+    const pY = isAnimated ? pointerY * (isDesktop ? 0.22 : 0.1) * motionScale : 0;
 
     // Intro push-in blend
     const startZ = 9.2;
     const desiredCamZ = THREE.MathUtils.lerp(startZ, targetCamZ, 1 - Math.pow(1 - introEase, 3));
 
-    camera.position.x = step(camera.position.x, targetCamX + pX * 0.65, 3.8);
-    camera.position.y = step(camera.position.y, targetCamY - pY * 0.45, 3.8);
+    camera.position.x = step(camera.position.x, targetCamX + pX * 0.6, 3.8);
+    camera.position.y = step(camera.position.y, targetCamY - pY * 0.4, 3.8);
     camera.position.z = step(camera.position.z, desiredCamZ, 3.8);
-    camera.lookAt(targetWorldX * 0.2, targetWorldY * 0.2, 0);
+    camera.lookAt(targetWorldX * 0.18, targetWorldY * 0.2, 0);
 
     if (worldRef.current) {
       worldRef.current.position.x = step(worldRef.current.position.x, targetWorldX, 3.5);
       worldRef.current.position.y = step(
         worldRef.current.position.y,
-        targetWorldY + (isAnimated ? Math.sin(t * 0.7) * 0.05 : 0),
+        targetWorldY + (isAnimated ? Math.sin(t * 0.7) * 0.04 : 0),
         3.5,
       );
       worldRef.current.rotation.y = step(
@@ -722,58 +723,58 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
         targetWorldRotY + pX * 0.22,
         3.2,
       );
-      worldRef.current.rotation.x = step(worldRef.current.rotation.x, -pY * 0.12, 3.5);
+      worldRef.current.rotation.x = step(worldRef.current.rotation.x, -pY * 0.1, 3.5);
     }
 
-    // Individual orbiting satellite animations + foreground spotlighting per active chapter
+    // Individual orbiting satellite animations + balanced foreground spotlighting per active chapter
     if (charterRef.current) {
       const active = stage === 1;
       const recessed = stage === 4 || stage === 5 || stage === 3;
-      const targetX = active ? -0.45 : recessed ? -1.85 : -1.58;
-      const targetZ = active ? 1.68 : recessed ? -0.65 : 0.58;
-      const targetY = (active ? 0.36 : 0.62) + (isAnimated ? Math.sin(t * 0.9 + 0.5) * 0.09 : 0);
+      const targetX = active ? -0.42 : recessed ? -1.68 : -1.46;
+      const targetZ = active ? 1.24 : recessed ? -0.58 : 0.52;
+      const targetY = (active ? 0.34 : 0.56) + (isAnimated ? Math.sin(t * 0.9 + 0.5) * 0.07 : 0);
       charterRef.current.position.x = step(charterRef.current.position.x, targetX, 4.5);
       charterRef.current.position.y = step(charterRef.current.position.y, targetY, 4.5);
       charterRef.current.position.z = step(charterRef.current.position.z, targetZ, 4.5);
       charterRef.current.rotation.y = (active ? 0.02 : 0.35) + (isAnimated ? Math.sin(t * 0.45) * 0.1 : 0);
-      const s = active ? 1.28 : recessed ? 0.78 : 0.92;
+      const s = active ? 1.12 : recessed ? 0.8 : 0.88;
       charterRef.current.scale.setScalar(step(charterRef.current.scale.x, s, 4.5));
     }
     if (shieldRef.current) {
       const active = stage === 3;
       const recessed = stage === 1 || stage === 5;
-      const targetX = active ? 0.42 : recessed ? 1.85 : 1.55;
-      const targetZ = active ? 1.68 : recessed ? -0.55 : 0.65;
-      const targetY = (active ? 0.34 : 0.35) + (isAnimated ? Math.sin(t * 1.05 + 2.1) * 0.09 : 0);
+      const targetX = active ? 0.4 : recessed ? 1.68 : 1.44;
+      const targetZ = active ? 1.24 : recessed ? -0.5 : 0.58;
+      const targetY = (active ? 0.32 : 0.34) + (isAnimated ? Math.sin(t * 1.05 + 2.1) * 0.07 : 0);
       shieldRef.current.position.x = step(shieldRef.current.position.x, targetX, 4.5);
       shieldRef.current.position.y = step(shieldRef.current.position.y, targetY, 4.5);
       shieldRef.current.position.z = step(shieldRef.current.position.z, targetZ, 4.5);
       shieldRef.current.rotation.y = (active ? -0.02 : -0.35) + (isAnimated ? Math.cos(t * 0.5) * 0.1 : 0);
-      const s = active ? 1.32 : recessed ? 0.8 : 0.94;
+      const s = active ? 1.14 : recessed ? 0.82 : 0.9;
       shieldRef.current.scale.setScalar(step(shieldRef.current.scale.x, s, 4.5));
     }
     if (meridianRef.current) {
       const active = stage === 4;
       const recessed = stage === 5 || stage === 1 || stage === 3;
-      const targetX = active ? -0.35 : -1.35;
-      const targetZ = active ? 1.68 : recessed ? -1.15 : -0.85;
-      const targetY = (active ? 0.58 : 1.25) + (isAnimated ? Math.sin(t * 0.8 + 3.4) * 0.08 : 0);
+      const targetX = active ? -0.32 : -1.26;
+      const targetZ = active ? 1.24 : recessed ? -1.05 : -0.78;
+      const targetY = (active ? 0.5 : 0.98) + (isAnimated ? Math.sin(t * 0.8 + 3.4) * 0.06 : 0);
       meridianRef.current.position.x = step(meridianRef.current.position.x, targetX, 4.5);
       meridianRef.current.position.y = step(meridianRef.current.position.y, targetY, 4.5);
       meridianRef.current.position.z = step(meridianRef.current.position.z, targetZ, 4.5);
-      const s = active ? 1.42 : recessed ? 0.82 : 0.92;
+      const s = active ? 1.16 : recessed ? 0.82 : 0.88;
       meridianRef.current.scale.setScalar(step(meridianRef.current.scale.x, s, 4.5));
     }
     if (digitalRef.current) {
       const active = stage === 5;
-      const targetX = active ? 0.25 : 1.38;
-      const targetZ = active ? 1.78 : -0.78;
-      const targetY = (active ? 0.28 : -0.45) + (isAnimated ? Math.sin(t * 0.95 + 4.7) * 0.08 : 0);
+      const targetX = active ? 0.24 : 1.28;
+      const targetZ = active ? 1.32 : -0.72;
+      const targetY = (active ? 0.26 : -0.38) + (isAnimated ? Math.sin(t * 0.95 + 4.7) * 0.06 : 0);
       digitalRef.current.position.x = step(digitalRef.current.position.x, targetX, 4.5);
       digitalRef.current.position.y = step(digitalRef.current.position.y, targetY, 4.5);
       digitalRef.current.position.z = step(digitalRef.current.position.z, targetZ, 4.5);
       digitalRef.current.rotation.y = (active ? 0.08 : -0.4) + (isAnimated ? Math.sin(t * 0.35) * 0.1 : 0);
-      const s = active ? 1.42 : 0.9;
+      const s = active ? 1.16 : 0.88;
       digitalRef.current.scale.setScalar(step(digitalRef.current.scale.x, s, 4.5));
     }
 
@@ -783,7 +784,7 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
     }
   });
 
-  const worldScale = isDesktop ? 1.04 : isTablet ? 0.88 : 0.72;
+  const worldScale = isDesktop ? 0.9 : isTablet ? 0.8 : 0.66;
 
   return (
     <>
