@@ -1,6 +1,23 @@
-import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
+import { Component, Suspense, lazy, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { detectTier, isReducedMotionPreferred, tierConfig, type Tier } from '../../lib/tier';
 import type { EmpireSceneState } from './BusinessEmpireScene';
+
+class SceneErrorBoundary extends Component<
+  { onError: () => void; children: ReactNode },
+  { hasError: boolean }
+> {
+  state = { hasError: false };
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+  componentDidCatch() {
+    this.props.onError();
+  }
+  render() {
+    if (this.state.hasError) return null;
+    return this.props.children;
+  }
+}
 
 const LazySceneCanvas = lazy(async () => {
   const [{ Canvas }, THREE, sceneMod] = await Promise.all([
@@ -14,12 +31,14 @@ const LazySceneCanvas = lazy(async () => {
     default: function EmpireWebGLCanvas({
       config,
       stateRef,
+      invalidateRef,
       active,
       onReady,
       onContextLost,
     }: {
       config: ReturnType<typeof tierConfig>;
       stateRef: React.MutableRefObject<EmpireSceneState>;
+      invalidateRef: React.MutableRefObject<(() => void) | null>;
       active: boolean;
       onReady: () => void;
       onContextLost: () => void;
@@ -31,7 +50,13 @@ const LazySceneCanvas = lazy(async () => {
           gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
           frameloop={active ? config.frameloop : 'never'}
           style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
-          onCreated={({ gl }) => {
+          onCreated={({ gl, invalidate }) => {
+            invalidateRef.current = invalidate;
+            const ctx = gl.getContext();
+            if (!ctx || ctx.isContextLost()) {
+              onContextLost();
+              return;
+            }
             gl.setClearColor(0x000000, 0);
             gl.toneMapping = THREE.ACESFilmicToneMapping;
             gl.toneMappingExposure = 1.15;
@@ -71,6 +96,7 @@ export default function EmpireCanvas() {
     pointerX: 0,
     pointerY: 0,
   });
+  const invalidateRef = useRef<(() => void) | null>(null);
 
   const fpsRef = useRef<{ frames: number; last: number; downgraded: boolean }>({
     frames: 0,
@@ -90,6 +116,10 @@ export default function EmpireCanvas() {
     return () => cancelAnimationFrame(raf);
   }, []);
 
+  useEffect(() => {
+    if (tier === 'FALLBACK') setCanvasReady(false);
+  }, [tier]);
+
   // Track pointer parallax across the entire window (even while pointer-events-none on canvas)
   useEffect(() => {
     const onMove = (e: PointerEvent) => {
@@ -106,6 +136,7 @@ export default function EmpireCanvas() {
     let raf = 0;
     const updateStage = () => {
       raf = 0;
+      const prevStage = stateRef.current.stage;
       const scrollY = window.scrollY;
       const docMax = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       stateRef.current.scrollRatio = Math.min(1, Math.max(0, scrollY / docMax));
@@ -124,12 +155,10 @@ export default function EmpireCanvas() {
       const anyStageVisible = isVisible(heroEl) || isVisible(journeyEl) || isVisible(ctaEl);
       setRenderActive(!document.hidden && anyStageVisible);
 
+      let nextStage = -1;
       if (isVisible(ctaEl)) {
-        stateRef.current.stage = 7;
-        return;
-      }
-
-      if (journeyEl) {
+        nextStage = 7;
+      } else if (journeyEl) {
         const jr = journeyEl.getBoundingClientRect();
         if (jr.top < vh * 0.65 && jr.bottom > vh * 0.25) {
           const cards = journeyEl.querySelectorAll<HTMLElement>('[data-journey-chapter]');
@@ -145,12 +174,14 @@ export default function EmpireCanvas() {
               bestIdx = idx;
             }
           });
-          stateRef.current.stage = bestIdx;
-          return;
+          nextStage = bestIdx;
         }
       }
 
-      stateRef.current.stage = -1;
+      stateRef.current.stage = nextStage;
+      if (nextStage !== prevStage || anyStageVisible) {
+        invalidateRef.current?.();
+      }
     };
 
     const scheduleUpdate = () => {
@@ -158,20 +189,27 @@ export default function EmpireCanvas() {
     };
 
     updateStage();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(scheduleUpdate) : null;
+    ro?.observe(document.body);
     window.addEventListener('scroll', scheduleUpdate, { passive: true });
     window.addEventListener('resize', scheduleUpdate, { passive: true });
+    window.addEventListener('hashchange', scheduleUpdate);
+    window.addEventListener('load', scheduleUpdate);
     document.addEventListener('visibilitychange', scheduleUpdate);
     return () => {
+      ro?.disconnect();
       window.removeEventListener('scroll', scheduleUpdate);
       window.removeEventListener('resize', scheduleUpdate);
+      window.removeEventListener('hashchange', scheduleUpdate);
+      window.removeEventListener('load', scheduleUpdate);
       document.removeEventListener('visibilitychange', scheduleUpdate);
       if (raf) cancelAnimationFrame(raf);
     };
   }, []);
 
-  // FPS watchdog: step down one tier if sustained <22fps over 3s
+  // FPS watchdog: step down one tier if sustained <22fps over 3s (never drop below MEDIUM frameloop:'always')
   useEffect(() => {
-    if (!shouldLoad || !canvasReady || tier === 'FALLBACK' || reducedMotion || !renderActive) return;
+    if (!shouldLoad || !canvasReady || tier === 'FALLBACK' || tier === 'LOW' || tier === 'MEDIUM' || !renderActive) return;
     fpsRef.current.frames = 0;
     fpsRef.current.last = performance.now();
 
@@ -190,15 +228,14 @@ export default function EmpireCanvas() {
           setTier((prev) => {
             if (prev === 'ULTRA') return 'HIGH';
             if (prev === 'HIGH') return 'MEDIUM';
-            if (prev === 'MEDIUM') return 'LOW';
-            return 'FALLBACK';
+            return prev;
           });
         }
       }
     };
     rafId = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(rafId);
-  }, [shouldLoad, canvasReady, tier, reducedMotion, renderActive]);
+  }, [shouldLoad, canvasReady, tier, renderActive]);
 
   const handleReady = useCallback(() => setCanvasReady(true), []);
   const handleContextLost = useCallback(() => {
@@ -223,7 +260,7 @@ export default function EmpireCanvas() {
       <img
         src="/poster-empire.svg"
         alt=""
-        className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
+        className={`pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${
           canvasReady && tier !== 'FALLBACK' ? 'opacity-0' : 'opacity-90'
         }`}
         width={1600}
@@ -239,15 +276,18 @@ export default function EmpireCanvas() {
             canvasReady ? 'opacity-100' : 'opacity-0'
           }`}
         >
-          <Suspense fallback={null}>
-            <LazySceneCanvas
-              config={config}
-              stateRef={stateRef}
-              active={renderActive}
-              onReady={handleReady}
-              onContextLost={handleContextLost}
-            />
-          </Suspense>
+          <SceneErrorBoundary onError={handleContextLost}>
+            <Suspense fallback={null}>
+              <LazySceneCanvas
+                config={config}
+                stateRef={stateRef}
+                invalidateRef={invalidateRef}
+                active={renderActive}
+                onReady={handleReady}
+                onContextLost={handleContextLost}
+              />
+            </Suspense>
+          </SceneErrorBoundary>
         </div>
       )}
     </div>

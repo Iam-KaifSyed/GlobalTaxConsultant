@@ -15,8 +15,20 @@ export default defineConfig({
   ],
   vite: {
     plugins: [tailwindcss()],
+    resolve: {
+      dedupe: ['react', 'react-dom', 'three'],
+    },
     optimizeDeps: {
-      include: ['three', '@react-three/fiber', '@react-three/drei'],
+      include: [
+        'react',
+        'react-dom',
+        'react-dom/client',
+        'react/jsx-runtime',
+        'react/jsx-dev-runtime',
+        'three',
+        '@react-three/fiber',
+        '@react-three/drei',
+      ],
     },
   },
   prefetch: true,

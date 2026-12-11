@@ -18,7 +18,7 @@ export default function BusinessJourney() {
     const rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const ctx = gsap.context(() => {
-      if (progressLineRef.current && !rm) {
+      if (progressLineRef.current) {
         gsap.fromTo(
           progressLineRef.current,
           { scaleY: 0, transformOrigin: 'top center' },
@@ -43,30 +43,37 @@ export default function BusinessJourney() {
           end: 'bottom 42%',
           onEnter: () => setActiveIndex(idx),
           onEnterBack: () => setActiveIndex(idx),
+          onRefresh: (self) => {
+            if (self.isActive) setActiveIndex(idx);
+          },
         });
 
-        if (!rm) {
-          gsap.fromTo(
-            card,
-            { opacity: 0.32, y: 38, scale: 0.97 },
-            {
-              opacity: 1,
-              y: 0,
-              scale: 1,
-              duration: 0.7,
-              ease: 'power3.out',
-              scrollTrigger: {
-                trigger: card,
-                start: 'top 82%',
-                toggleActions: 'play none none reverse',
-              },
+        gsap.fromTo(
+          card,
+          rm ? { opacity: 0.45, y: 18 } : { opacity: 0.32, y: 38, scale: 0.97 },
+          {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            duration: rm ? 0.45 : 0.7,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: card,
+              start: 'top 82%',
+              toggleActions: 'play none none reverse',
             },
-          );
-        }
+          },
+        );
       });
     }, root);
 
-    return () => ctx.revert();
+    const onLoad = () => ScrollTrigger.refresh();
+    window.addEventListener('load', onLoad, { once: true });
+
+    return () => {
+      window.removeEventListener('load', onLoad);
+      ctx.revert();
+    };
   }, []);
 
   const jumpToChapter = (idx: number) => {

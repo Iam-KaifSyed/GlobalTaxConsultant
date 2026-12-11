@@ -21,7 +21,7 @@ export default function HeroHeadline({ ctaHref, ctaExternal }: Props) {
   const trustRef = useRef<HTMLUListElement>(null);
 
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const ctx = gsap.context(() => {
       const mm = gsap.matchMedia();
@@ -30,8 +30,8 @@ export default function HeroHeadline({ ctaHref, ctaExternal }: Props) {
       if (eyebrowRef.current) {
         tl.fromTo(
           eyebrowRef.current,
-          { opacity: 0, y: -16, filter: 'blur(6px)' },
-          { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.65, ease: 'power3.out' },
+          rm ? { opacity: 0, y: -8 } : { opacity: 0, y: -16, filter: 'blur(6px)' },
+          { opacity: 1, y: 0, filter: 'blur(0px)', duration: rm ? 0.45 : 0.65, ease: 'power3.out' },
           0,
         );
       }
@@ -45,27 +45,29 @@ export default function HeroHeadline({ ctaHref, ctaExternal }: Props) {
           const { isDesktop } = context.conditions as { isDesktop: boolean };
           lineRefs.current.forEach((el, idx) => {
             if (!el) return;
-            tl.fromTo(
+            gsap.fromTo(
               el,
-              isDesktop
-                ? {
-                    opacity: 0,
-                    y: 72,
-                    rotationX: -28,
-                    filter: 'blur(8px)',
-                    transformPerspective: 1000,
-                    transformOrigin: 'center bottom',
-                  }
-                : { opacity: 0, y: 34, filter: 'blur(5px)' },
+              rm
+                ? { opacity: 0, y: 20 }
+                : isDesktop
+                  ? {
+                      opacity: 0,
+                      y: 72,
+                      rotationX: -28,
+                      filter: 'blur(8px)',
+                      transformPerspective: 1000,
+                      transformOrigin: 'center bottom',
+                    }
+                  : { opacity: 0, y: 34, filter: 'blur(5px)' },
               {
                 opacity: 1,
                 y: 0,
                 rotationX: 0,
                 filter: 'blur(0px)',
-                duration: isDesktop ? 0.85 : 0.62,
+                duration: rm ? 0.5 : isDesktop ? 0.85 : 0.62,
+                delay: 0.24 + idx * 0.14,
                 ease: 'power3.out',
               },
-              0.12 + idx * 0.14,
             );
           });
         },
@@ -106,17 +108,20 @@ export default function HeroHeadline({ ctaHref, ctaExternal }: Props) {
 
       // Smooth upward parallax drift as visitor scrolls past Hero
       if (wrapRef.current) {
-        gsap.to(wrapRef.current, {
-          y: 56,
-          opacity: 0.35,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '#hero',
-            start: 'top top',
-            end: 'bottom top',
-            scrub: 1.2,
-          },
-        });
+        const heroTrigger = wrapRef.current.closest('#hero') ?? document.getElementById('hero');
+        if (heroTrigger) {
+          gsap.to(wrapRef.current, {
+            y: 56,
+            opacity: 0.35,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: heroTrigger,
+              start: 'top top',
+              end: 'bottom top',
+              scrub: 1.2,
+            },
+          });
+        }
       }
     }, wrapRef);
 

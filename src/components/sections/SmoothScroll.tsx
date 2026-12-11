@@ -7,7 +7,8 @@ gsap.registerPlugin(ScrollTrigger);
 
 export default function SmoothScroll() {
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const prevBehavior = document.documentElement.style.scrollBehavior;
+    document.documentElement.style.scrollBehavior = 'auto';
 
     const lenis = new Lenis({
       duration: 1.15,
@@ -27,9 +28,13 @@ export default function SmoothScroll() {
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
 
+    const rafId = requestAnimationFrame(() => ScrollTrigger.refresh());
+
     return () => {
+      cancelAnimationFrame(rafId);
       gsap.ticker.remove(tick);
       lenis.destroy();
+      document.documentElement.style.scrollBehavior = prevBehavior;
     };
   }, []);
 

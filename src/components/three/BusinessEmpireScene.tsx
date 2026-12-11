@@ -591,9 +591,12 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
   const digitalRef = useRef<THREE.Group>(null!);
   const sweepLightRef = useRef<THREE.PointLight>(null!);
   const readyFiredRef = useRef(false);
+  const readyRafRef = useRef<number | null>(null);
+  const firstFrameRef = useRef(false);
   const mountTimeRef = useRef<number | null>(null);
 
-  const isAnimated = !config.reducedMotion && config.frameloop === 'always';
+  const isAnimated = config.frameloop === 'always';
+  const motionScale = config.reducedMotion ? 0.55 : 1;
   const isDesktop = size.width >= 1024;
   const isTablet = size.width >= 768 && size.width < 1024;
 
@@ -613,24 +616,50 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
     };
   }, [gl, scene, config.enableEnv]);
 
-  // Initial camera setup for dramatic entry dolly
   useEffect(() => {
-    camera.position.set(0, 1.35, 9.2);
-  }, [camera]);
+    return () => {
+      if (readyRafRef.current !== null) cancelAnimationFrame(readyRafRef.current);
+    };
+  }, []);
+
+  // Initial camera setup for dramatic entry dolly (snap directly to stage if static/demand)
+  useEffect(() => {
+    if (isAnimated && stateRef.current.stage < 0) {
+      camera.position.set(0, 1.35, 9.2);
+    }
+  }, [camera, isAnimated, stateRef]);
 
   useFrame((state, delta) => {
-    if (!readyFiredRef.current) {
-      readyFiredRef.current = true;
-      mountTimeRef.current = state.clock.elapsedTime;
-      onReady?.();
-    }
-
     const dt = Math.min(delta, 0.05);
     const t = state.clock.elapsedTime;
-    const elapsedSinceMount = mountTimeRef.current !== null ? t - mountTimeRef.current : 2;
-    const introEase = Math.min(1, elapsedSinceMount / 1.8);
-
     const { stage, pointerX, pointerY } = stateRef.current;
+
+    const isFirstFrame = !firstFrameRef.current;
+    if (isFirstFrame) {
+      firstFrameRef.current = true;
+      mountTimeRef.current = stage >= 0 || !isAnimated ? t - 2 : t;
+      // Confirm the actual first WebGL render pass completed with a valid drawing buffer before revealing
+      readyRafRef.current = requestAnimationFrame(() => {
+        readyRafRef.current = null;
+        const ctx = gl.getContext();
+        if (
+          !readyFiredRef.current &&
+          ctx &&
+          !ctx.isContextLost() &&
+          ctx.drawingBufferWidth > 0 &&
+          ctx.drawingBufferHeight > 0
+        ) {
+          readyFiredRef.current = true;
+          onReady?.();
+        }
+      });
+    }
+
+    const elapsedSinceMount = mountTimeRef.current !== null ? t - mountTimeRef.current : 2;
+    const introEase = !isAnimated || stage >= 0 ? 1 : Math.min(1, elapsedSinceMount / 1.8);
+    const snap = !isAnimated || (isFirstFrame && stage >= 0);
+    const step = (curr: number, target: number, lambda: number) =>
+      snap ? target : THREE.MathUtils.damp(curr, target, lambda, dt);
 
     // Target camera & world composition per stage (-1=Hero, 0..6=Chapters 1..7, 7=Final CTA)
     let targetWorldX = 0;
@@ -669,33 +698,31 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
     }
 
     // Apply pointer parallax (subtle & smooth on desktop)
-    const pX = isAnimated ? pointerX * (isDesktop ? 0.42 : 0.15) : 0;
-    const pY = isAnimated ? pointerY * (isDesktop ? 0.28 : 0.1) : 0;
+    const pX = isAnimated ? pointerX * (isDesktop ? 0.42 : 0.15) * motionScale : 0;
+    const pY = isAnimated ? pointerY * (isDesktop ? 0.28 : 0.1) * motionScale : 0;
 
     // Intro push-in blend
     const startZ = 9.2;
     const desiredCamZ = THREE.MathUtils.lerp(startZ, targetCamZ, 1 - Math.pow(1 - introEase, 3));
 
-    camera.position.x = THREE.MathUtils.damp(camera.position.x, targetCamX + pX * 0.65, 3.8, dt);
-    camera.position.y = THREE.MathUtils.damp(camera.position.y, targetCamY - pY * 0.45, 3.8, dt);
-    camera.position.z = THREE.MathUtils.damp(camera.position.z, desiredCamZ, 3.8, dt);
+    camera.position.x = step(camera.position.x, targetCamX + pX * 0.65, 3.8);
+    camera.position.y = step(camera.position.y, targetCamY - pY * 0.45, 3.8);
+    camera.position.z = step(camera.position.z, desiredCamZ, 3.8);
     camera.lookAt(targetWorldX * 0.2, targetWorldY * 0.2, 0);
 
     if (worldRef.current) {
-      worldRef.current.position.x = THREE.MathUtils.damp(worldRef.current.position.x, targetWorldX, 3.5, dt);
-      worldRef.current.position.y = THREE.MathUtils.damp(
+      worldRef.current.position.x = step(worldRef.current.position.x, targetWorldX, 3.5);
+      worldRef.current.position.y = step(
         worldRef.current.position.y,
         targetWorldY + (isAnimated ? Math.sin(t * 0.7) * 0.05 : 0),
         3.5,
-        dt,
       );
-      worldRef.current.rotation.y = THREE.MathUtils.damp(
+      worldRef.current.rotation.y = step(
         worldRef.current.rotation.y,
         targetWorldRotY + pX * 0.22,
         3.2,
-        dt,
       );
-      worldRef.current.rotation.x = THREE.MathUtils.damp(worldRef.current.rotation.x, -pY * 0.12, 3.5, dt);
+      worldRef.current.rotation.x = step(worldRef.current.rotation.x, -pY * 0.12, 3.5);
     }
 
     // Individual orbiting satellite animations + foreground spotlighting per active chapter
@@ -705,12 +732,12 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
       const targetX = active ? -0.45 : recessed ? -1.85 : -1.58;
       const targetZ = active ? 1.68 : recessed ? -0.65 : 0.58;
       const targetY = (active ? 0.36 : 0.62) + (isAnimated ? Math.sin(t * 0.9 + 0.5) * 0.09 : 0);
-      charterRef.current.position.x = THREE.MathUtils.damp(charterRef.current.position.x, targetX, 4.5, dt);
-      charterRef.current.position.y = THREE.MathUtils.damp(charterRef.current.position.y, targetY, 4.5, dt);
-      charterRef.current.position.z = THREE.MathUtils.damp(charterRef.current.position.z, targetZ, 4.5, dt);
+      charterRef.current.position.x = step(charterRef.current.position.x, targetX, 4.5);
+      charterRef.current.position.y = step(charterRef.current.position.y, targetY, 4.5);
+      charterRef.current.position.z = step(charterRef.current.position.z, targetZ, 4.5);
       charterRef.current.rotation.y = (active ? 0.02 : 0.35) + (isAnimated ? Math.sin(t * 0.45) * 0.1 : 0);
       const s = active ? 1.28 : recessed ? 0.78 : 0.92;
-      charterRef.current.scale.setScalar(THREE.MathUtils.damp(charterRef.current.scale.x, s, 4.5, dt));
+      charterRef.current.scale.setScalar(step(charterRef.current.scale.x, s, 4.5));
     }
     if (shieldRef.current) {
       const active = stage === 3;
@@ -718,12 +745,12 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
       const targetX = active ? 0.42 : recessed ? 1.85 : 1.55;
       const targetZ = active ? 1.68 : recessed ? -0.55 : 0.65;
       const targetY = (active ? 0.34 : 0.35) + (isAnimated ? Math.sin(t * 1.05 + 2.1) * 0.09 : 0);
-      shieldRef.current.position.x = THREE.MathUtils.damp(shieldRef.current.position.x, targetX, 4.5, dt);
-      shieldRef.current.position.y = THREE.MathUtils.damp(shieldRef.current.position.y, targetY, 4.5, dt);
-      shieldRef.current.position.z = THREE.MathUtils.damp(shieldRef.current.position.z, targetZ, 4.5, dt);
+      shieldRef.current.position.x = step(shieldRef.current.position.x, targetX, 4.5);
+      shieldRef.current.position.y = step(shieldRef.current.position.y, targetY, 4.5);
+      shieldRef.current.position.z = step(shieldRef.current.position.z, targetZ, 4.5);
       shieldRef.current.rotation.y = (active ? -0.02 : -0.35) + (isAnimated ? Math.cos(t * 0.5) * 0.1 : 0);
       const s = active ? 1.32 : recessed ? 0.8 : 0.94;
-      shieldRef.current.scale.setScalar(THREE.MathUtils.damp(shieldRef.current.scale.x, s, 4.5, dt));
+      shieldRef.current.scale.setScalar(step(shieldRef.current.scale.x, s, 4.5));
     }
     if (meridianRef.current) {
       const active = stage === 4;
@@ -731,23 +758,23 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
       const targetX = active ? -0.35 : -1.35;
       const targetZ = active ? 1.68 : recessed ? -1.15 : -0.85;
       const targetY = (active ? 0.58 : 1.25) + (isAnimated ? Math.sin(t * 0.8 + 3.4) * 0.08 : 0);
-      meridianRef.current.position.x = THREE.MathUtils.damp(meridianRef.current.position.x, targetX, 4.5, dt);
-      meridianRef.current.position.y = THREE.MathUtils.damp(meridianRef.current.position.y, targetY, 4.5, dt);
-      meridianRef.current.position.z = THREE.MathUtils.damp(meridianRef.current.position.z, targetZ, 4.5, dt);
+      meridianRef.current.position.x = step(meridianRef.current.position.x, targetX, 4.5);
+      meridianRef.current.position.y = step(meridianRef.current.position.y, targetY, 4.5);
+      meridianRef.current.position.z = step(meridianRef.current.position.z, targetZ, 4.5);
       const s = active ? 1.42 : recessed ? 0.82 : 0.92;
-      meridianRef.current.scale.setScalar(THREE.MathUtils.damp(meridianRef.current.scale.x, s, 4.5, dt));
+      meridianRef.current.scale.setScalar(step(meridianRef.current.scale.x, s, 4.5));
     }
     if (digitalRef.current) {
       const active = stage === 5;
       const targetX = active ? 0.25 : 1.38;
       const targetZ = active ? 1.78 : -0.78;
       const targetY = (active ? 0.28 : -0.45) + (isAnimated ? Math.sin(t * 0.95 + 4.7) * 0.08 : 0);
-      digitalRef.current.position.x = THREE.MathUtils.damp(digitalRef.current.position.x, targetX, 4.5, dt);
-      digitalRef.current.position.y = THREE.MathUtils.damp(digitalRef.current.position.y, targetY, 4.5, dt);
-      digitalRef.current.position.z = THREE.MathUtils.damp(digitalRef.current.position.z, targetZ, 4.5, dt);
+      digitalRef.current.position.x = step(digitalRef.current.position.x, targetX, 4.5);
+      digitalRef.current.position.y = step(digitalRef.current.position.y, targetY, 4.5);
+      digitalRef.current.position.z = step(digitalRef.current.position.z, targetZ, 4.5);
       digitalRef.current.rotation.y = (active ? 0.08 : -0.4) + (isAnimated ? Math.sin(t * 0.35) * 0.1 : 0);
       const s = active ? 1.42 : 0.9;
-      digitalRef.current.scale.setScalar(THREE.MathUtils.damp(digitalRef.current.scale.x, s, 4.5, dt));
+      digitalRef.current.scale.setScalar(step(digitalRef.current.scale.x, s, 4.5));
     }
 
     // Sweeping specular spotlight orbiting the Business Empire so metallics visibly glint

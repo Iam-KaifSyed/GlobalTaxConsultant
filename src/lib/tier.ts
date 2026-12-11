@@ -95,12 +95,11 @@ const configs: Record<Tier, TierConfig> = {
 export function tierConfig(tier: Tier, reducedMotion = false): TierConfig {
   const base = configs[tier];
   if (!reducedMotion || tier === 'FALLBACK') return base;
-  // Respect prefers-reduced-motion: render a crisp static 3D frame with zero continuous motion.
+  // Soften motion intensity without freezing WebGL animation or scroll transitions on desktop OS settings.
   return {
     ...base,
-    enableFloat: false,
-    enableSparkles: false,
-    frameloop: 'demand',
+    enableFloat: base.enableFloat,
+    enableSparkles: base.enableSparkles,
     reducedMotion: true,
   };
 }
