@@ -247,6 +247,8 @@ export interface EmpireSceneState {
   /** Pointer X/Y in [-1, 1] */
   pointerX: number;
   pointerY: number;
+  /** Mobile/tablet hero stage vertical center in NDC [-1, 1], or null on desktop/other stages */
+  heroStageNdcY?: number | null;
 }
 
 interface Props {
@@ -323,14 +325,14 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
 
   useEffect(() => {
     if (isAnimated && stateRef.current.stage < 0) {
-      camera.position.set(0, 1.15, 9.4);
+      camera.position.set(0, 1.15, isDesktop ? 9.4 : 10.6);
     }
-  }, [camera, isAnimated, stateRef]);
+  }, [camera, isAnimated, isDesktop, stateRef]);
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
     const t = state.clock.elapsedTime;
-    const { stage, pointerX, pointerY } = stateRef.current;
+    const { stage, pointerX, pointerY, heroStageNdcY } = stateRef.current;
 
     const isFirstFrame = !firstFrameRef.current;
     if (isFirstFrame) {
@@ -358,14 +360,44 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
     const step = (curr: number, target: number, lambda: number) =>
       snap ? target : THREE.MathUtils.damp(curr, target, lambda, dt);
 
-    let targetWorldX = 0;
-    let targetWorldY = isDesktop ? -0.3 : -0.18;
-    let targetWorldRotY = isAnimated ? Math.sin(t * 0.2) * 0.14 : 0.1;
-    let targetCamX = 0;
-    let targetCamY = 0.22;
-    let targetCamZ = isDesktop ? 6.55 : isTablet ? 7.45 : 8.2;
+    const activeWorldScale =
+      stage < 0
+        ? isDesktop
+          ? 0.94
+          : isTablet
+            ? 0.78
+            : 0.66
+        : isDesktop
+          ? 0.96
+          : isTablet
+            ? 0.84
+            : 0.72;
 
-    if (stage >= 0 && stage <= 6) {
+    let targetWorldX = 0;
+    let targetWorldY = -0.32;
+    let targetWorldRotY = isAnimated ? Math.sin(t * 0.2) * 0.14 : 0.1;
+    const targetCamX = 0;
+    let targetCamY = 0.22;
+    let targetCamZ = isDesktop ? 6.85 : isTablet ? 8.3 : 9.4;
+
+    if (stage < 0) {
+      if (isDesktop) {
+        // Desktop Hero: frame entire 3D Empire cleanly within the right 60% (centered at 70%, ndcX = +0.40)
+        const heroCamZ = Math.max(6.85, Math.min(8.2, 10.2 / Math.max(1.15, aspect)));
+        const heroHalfW = aspect * heroCamZ * 0.34433;
+        targetCamZ = heroCamZ;
+        targetWorldX = (0.4 * heroHalfW) / 0.92;
+        targetWorldY = -0.32;
+        targetCamY = 0.22;
+      } else {
+        // Mobile / Tablet Hero: position 3D Empire below stacked content in [data-hero-stage]
+        const mobileHalfH = targetCamZ * 0.34433;
+        const desiredNdcY = heroStageNdcY ?? -0.42;
+        targetWorldX = 0;
+        targetCamY = 0.14;
+        targetWorldY = (desiredNdcY * mobileHalfH - 0.55 * activeWorldScale) / 0.85;
+      }
+    } else if (stage >= 0 && stage <= 6) {
       targetWorldX = isDesktop ? Math.min(1.66, Math.max(1.22, aspect * 1.02)) : 0;
       targetWorldY = isDesktop ? -0.26 : -0.06;
       targetCamZ = isDesktop ? 6.45 : isTablet ? 7.4 : 8.2;
@@ -385,7 +417,7 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
     const pX = isAnimated ? pointerX * (isDesktop ? 0.3 : 0.12) * motionScale : 0;
     const pY = isAnimated ? pointerY * (isDesktop ? 0.18 : 0.08) * motionScale : 0;
 
-    const startZ = 8.6;
+    const startZ = isDesktop ? 8.6 : 10.6;
     const desiredCamZ = THREE.MathUtils.lerp(startZ, targetCamZ, 1 - Math.pow(1 - introEase, 3));
 
     camera.position.x = step(camera.position.x, targetCamX + pX * 0.55, 3.8);
@@ -394,12 +426,19 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
     camera.lookAt(targetWorldX * 0.08, targetWorldY * 0.15, 0);
 
     if (worldRef.current) {
-      worldRef.current.position.x = step(worldRef.current.position.x, targetWorldX, 3.6);
-      worldRef.current.position.y = step(
-        worldRef.current.position.y,
-        targetWorldY + (isAnimated ? Math.sin(t * 0.65) * 0.035 : 0),
-        3.6,
-      );
+      if (isFirstFrame && stage < 0) {
+        worldRef.current.position.x = targetWorldX;
+        worldRef.current.position.y = targetWorldY;
+        worldRef.current.scale.setScalar(activeWorldScale);
+      } else {
+        worldRef.current.position.x = step(worldRef.current.position.x, targetWorldX, 3.6);
+        worldRef.current.position.y = step(
+          worldRef.current.position.y,
+          targetWorldY + (isAnimated ? Math.sin(t * 0.65) * 0.035 : 0),
+          3.6,
+        );
+        worldRef.current.scale.setScalar(step(worldRef.current.scale.x, activeWorldScale, 3.8));
+      }
       worldRef.current.rotation.y = step(
         worldRef.current.rotation.y,
         targetWorldRotY + pX * 0.18,

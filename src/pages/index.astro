@@ -47,27 +47,45 @@ const orgSchema = {
   <SmoothScroll client:only="react" />
   <ScrollAnimations client:only="react" />
 
-  <!-- 1. HERO: Full-Width Integrated 3D + Monumental Editorial Composition -->
+  <!-- 1. HERO: Full-Viewport Integrated 3D + Asymmetric 40/60 Editorial Composition -->
   <section
     id="hero"
-    class="relative z-10 flex min-h-[100svh] flex-col items-center justify-center overflow-hidden bg-transparent pb-10 pt-20 md:pb-12 md:pt-24"
+    class="relative z-10 flex min-h-[100svh] flex-col items-center justify-start overflow-hidden bg-transparent pb-8 pt-20 md:pt-24 lg:justify-center lg:pb-14 lg:pt-20"
   >
-    <!-- Soft radial legibility halo behind center typography (preserves full 3D skyline depth) -->
+    <!-- Directional legibility scrim: top-down on mobile, left 40% editorial fade on desktop (preserves unobstructed 3D scene) -->
     <div
-      class="pointer-events-none absolute inset-0"
-      style="background: var(--theme-hero-scrim);"
+      class="pointer-events-none absolute inset-0 lg:hidden"
+      style="background: var(--theme-hero-scrim-mobile);"
+      aria-hidden="true"
+    ></div>
+    <div
+      class="pointer-events-none absolute inset-0 hidden lg:block"
+      style="background: var(--theme-hero-scrim-desktop);"
       aria-hidden="true"
     ></div>
 
-    <div class="container-site relative z-10">
-      <HeroHeadline client:load ctaHref={heroCtaHref} ctaExternal={waReady} />
+    <div class="relative z-10 w-full px-[7%] lg:px-[7.5%]">
+      <div class="lg:grid lg:grid-cols-[2fr_3fr] lg:items-center lg:gap-8">
+        <div class="min-w-0">
+          <HeroHeadline client:load ctaHref={heroCtaHref} ctaExternal={waReady} />
+        </div>
+        <!-- Desktop Right 60%: Open unobstructed stage for the full-width persistent 3D Business Empire -->
+        <div class="pointer-events-none hidden lg:block" aria-hidden="true"></div>
+      </div>
     </div>
+
+    <!-- Mobile / Tablet: Unobstructed 3D stage stacked below the hero content -->
+    <div
+      data-hero-stage
+      class="pointer-events-none relative z-10 mt-3 h-[300px] w-full shrink-0 sm:h-[360px] md:h-[400px] lg:hidden"
+      aria-hidden="true"
+    ></div>
 
     <!-- Scroll Indicator -->
     <a
       href="#journey"
       aria-label="Scroll to the 7-stage Business Empire journey"
-      class="group relative z-10 mt-6 inline-flex flex-col items-center gap-1.5 text-muted-light transition-colors hover:text-gold-bright md:mt-7"
+      class="group relative z-10 mt-2 inline-flex flex-col items-center gap-1.5 text-muted-light transition-colors hover:text-gold-bright lg:absolute lg:bottom-6 lg:left-1/2 lg:mt-0 lg:-translate-x-1/2"
     >
       <span class="font-mono text-[10px] uppercase tracking-[0.22em]">Enter the Journey</span>
       <span class="flex h-8 w-5 justify-center rounded-full border border-champagne/45 pt-1.5">

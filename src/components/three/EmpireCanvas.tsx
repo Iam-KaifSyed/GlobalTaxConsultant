@@ -96,6 +96,7 @@ export default function EmpireCanvas() {
     scrollRatio: 0,
     pointerX: 0,
     pointerY: 0,
+    heroStageNdcY: null,
   });
   const invalidateRef = useRef<(() => void) | null>(null);
 
@@ -180,6 +181,20 @@ export default function EmpireCanvas() {
       }
 
       stateRef.current.stage = nextStage;
+      if (nextStage === -1 && window.innerWidth < 1024) {
+        const heroStageEl = document.querySelector<HTMLElement>('[data-hero-stage]');
+        if (heroStageEl) {
+          const sr = heroStageEl.getBoundingClientRect();
+          const centerY = (sr.top + sr.bottom) * 0.5;
+          const rawNdcY = 1 - (2 * centerY) / Math.max(1, vh);
+          stateRef.current.heroStageNdcY = Math.max(-0.56, Math.min(0.14, rawNdcY));
+        } else {
+          stateRef.current.heroStageNdcY = -0.38;
+        }
+      } else {
+        stateRef.current.heroStageNdcY = null;
+      }
+
       if (nextStage !== prevStage || anyStageVisible) {
         invalidateRef.current?.();
       }

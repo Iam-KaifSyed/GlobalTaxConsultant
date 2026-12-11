@@ -48,7 +48,8 @@
   --shadow-medium: 0 10px 15px -3px rgba(7,17,31,.12), 0 4px 6px -1px rgba(7,17,31,.07);
   --shadow-large: 0 20px 35px -8px rgba(7,17,31,.24), 0 10px 15px -5px rgba(7,17,31,.12);
   --theme-text-gradient: linear-gradient(110deg, #F4DFAF 0%, #C9A66B 45%, #EED59F 75%, #B88E4A 100%);
-  --theme-hero-scrim: radial-gradient(ellipse 74% 62% at 50% 48%, rgba(7,17,31,0.72) 0%, rgba(7,17,31,0.32) 64%, rgba(7,17,31,0.0) 100%);
+  --theme-hero-scrim-mobile: linear-gradient(180deg, rgba(7,17,31,0.82) 0%, rgba(7,17,31,0.68) 48%, rgba(7,17,31,0.16) 74%, rgba(7,17,31,0.0) 100%);
+  --theme-hero-scrim-desktop: linear-gradient(90deg, rgba(7,17,31,0.86) 0%, rgba(7,17,31,0.68) 38%, rgba(7,17,31,0.18) 54%, rgba(7,17,31,0.0) 68%);
   --theme-cta-scrim: radial-gradient(ellipse 70% 60% at 50% 50%, rgba(7,17,31,0.68) 0%, rgba(7,17,31,0.35) 65%, rgba(7,17,31,0.75) 100%);
   --theme-journey-scrim-mobile: rgba(7,17,31,0.56);
   --theme-journey-scrim-desktop: linear-gradient(90deg, rgba(7,17,31,0.86) 0%, rgba(7,17,31,0.68) 42%, rgba(7,17,31,0.12) 68%, rgba(7,17,31,0.0) 100%);
@@ -83,7 +84,8 @@
   --shadow-medium: 0 10px 15px -3px rgba(4,21,16,.12), 0 4px 6px -1px rgba(4,21,16,.07);
   --shadow-large: 0 20px 35px -8px rgba(4,21,16,.28), 0 10px 15px -5px rgba(4,21,16,.14);
   --theme-text-gradient: linear-gradient(110deg, #A7F3D0 0%, #2DD498 45%, #6EE7B7 75%, #10B981 100%);
-  --theme-hero-scrim: radial-gradient(ellipse 74% 62% at 50% 48%, rgba(4,21,16,0.74) 0%, rgba(4,21,16,0.34) 64%, rgba(4,21,16,0.0) 100%);
+  --theme-hero-scrim-mobile: linear-gradient(180deg, rgba(4,21,16,0.84) 0%, rgba(4,21,16,0.70) 48%, rgba(4,21,16,0.16) 74%, rgba(4,21,16,0.0) 100%);
+  --theme-hero-scrim-desktop: linear-gradient(90deg, rgba(4,21,16,0.88) 0%, rgba(4,21,16,0.70) 38%, rgba(4,21,16,0.18) 54%, rgba(4,21,16,0.0) 68%);
   --theme-cta-scrim: radial-gradient(ellipse 70% 60% at 50% 50%, rgba(4,21,16,0.70) 0%, rgba(4,21,16,0.35) 65%, rgba(4,21,16,0.78) 100%);
   --theme-journey-scrim-mobile: rgba(4,21,16,0.58);
   --theme-journey-scrim-desktop: linear-gradient(90deg, rgba(4,21,16,0.86) 0%, rgba(4,21,16,0.68) 42%, rgba(4,21,16,0.12) 68%, rgba(4,21,16,0.0) 100%);
@@ -118,7 +120,8 @@
   --shadow-medium: 0 10px 15px -3px rgba(5,14,32,.12), 0 4px 6px -1px rgba(5,14,32,.07);
   --shadow-large: 0 20px 35px -8px rgba(5,14,32,.28), 0 10px 15px -5px rgba(5,14,32,.14);
   --theme-text-gradient: linear-gradient(110deg, #DBEAFE 0%, #5EA2FF 45%, #93C5FD 75%, #3B82F6 100%);
-  --theme-hero-scrim: radial-gradient(ellipse 74% 62% at 50% 48%, rgba(5,14,32,0.74) 0%, rgba(5,14,32,0.34) 64%, rgba(5,14,32,0.0) 100%);
+  --theme-hero-scrim-mobile: linear-gradient(180deg, rgba(5,14,32,0.84) 0%, rgba(5,14,32,0.70) 48%, rgba(5,14,32,0.16) 74%, rgba(5,14,32,0.0) 100%);
+  --theme-hero-scrim-desktop: linear-gradient(90deg, rgba(5,14,32,0.88) 0%, rgba(5,14,32,0.70) 38%, rgba(5,14,32,0.18) 54%, rgba(5,14,32,0.0) 68%);
   --theme-cta-scrim: radial-gradient(ellipse 70% 60% at 50% 50%, rgba(5,14,32,0.70) 0%, rgba(5,14,32,0.35) 65%, rgba(5,14,32,0.78) 100%);
   --theme-journey-scrim-mobile: rgba(5,14,32,0.58);
   --theme-journey-scrim-desktop: linear-gradient(90deg, rgba(5,14,32,0.86) 0%, rgba(5,14,32,0.68) 42%, rgba(5,14,32,0.12) 68%, rgba(5,14,32,0.0) 100%);
@@ -153,7 +156,8 @@
   --shadow-medium: 0 10px 15px -3px rgba(22,5,9,.14), 0 4px 6px -1px rgba(22,5,9,.08);
   --shadow-large: 0 20px 35px -8px rgba(22,5,9,.30), 0 10px 15px -5px rgba(22,5,9,.15);
   --theme-text-gradient: linear-gradient(110deg, #FFE4E6 0%, #F87171 45%, #FDA4AF 75%, #E11D48 100%);
-  --theme-hero-scrim: radial-gradient(ellipse 74% 62% at 50% 48%, rgba(22,5,9,0.74) 0%, rgba(22,5,9,0.34) 64%, rgba(22,5,9,0.0) 100%);
+  --theme-hero-scrim-mobile: linear-gradient(180deg, rgba(22,5,9,0.86) 0%, rgba(22,5,9,0.70) 48%, rgba(22,5,9,0.16) 74%, rgba(22,5,9,0.0) 100%);
+  --theme-hero-scrim-desktop: linear-gradient(90deg, rgba(22,5,9,0.88) 0%, rgba(22,5,9,0.70) 38%, rgba(22,5,9,0.18) 54%, rgba(22,5,9,0.0) 68%);
   --theme-cta-scrim: radial-gradient(ellipse 70% 60% at 50% 50%, rgba(22,5,9,0.70) 0%, rgba(22,5,9,0.35) 65%, rgba(22,5,9,0.78) 100%);
   --theme-journey-scrim-mobile: rgba(22,5,9,0.58);
   --theme-journey-scrim-desktop: linear-gradient(90deg, rgba(22,5,9,0.88) 0%, rgba(22,5,9,0.68) 42%, rgba(22,5,9,0.12) 68%, rgba(22,5,9,0.0) 100%);
@@ -188,7 +192,8 @@
   --shadow-medium: 0 10px 15px -3px rgba(9,10,13,.14), 0 4px 6px -1px rgba(9,10,13,.08);
   --shadow-large: 0 20px 35px -8px rgba(9,10,13,.30), 0 10px 15px -5px rgba(9,10,13,.15);
   --theme-text-gradient: linear-gradient(110deg, #FFFFFF 0%, #C4CBD6 45%, #F3F4F6 75%, #8D96A5 100%);
-  --theme-hero-scrim: radial-gradient(ellipse 74% 62% at 50% 48%, rgba(9,10,13,0.74) 0%, rgba(9,10,13,0.34) 64%, rgba(9,10,13,0.0) 100%);
+  --theme-hero-scrim-mobile: linear-gradient(180deg, rgba(9,10,13,0.86) 0%, rgba(9,10,13,0.70) 48%, rgba(9,10,13,0.16) 74%, rgba(9,10,13,0.0) 100%);
+  --theme-hero-scrim-desktop: linear-gradient(90deg, rgba(9,10,13,0.88) 0%, rgba(9,10,13,0.70) 38%, rgba(9,10,13,0.18) 54%, rgba(9,10,13,0.0) 68%);
   --theme-cta-scrim: radial-gradient(ellipse 70% 60% at 50% 50%, rgba(9,10,13,0.70) 0%, rgba(9,10,13,0.35) 65%, rgba(9,10,13,0.78) 100%);
   --theme-journey-scrim-mobile: rgba(9,10,13,0.58);
   --theme-journey-scrim-desktop: linear-gradient(90deg, rgba(9,10,13,0.88) 0%, rgba(9,10,13,0.70) 42%, rgba(9,10,13,0.12) 68%, rgba(9,10,13,0.0) 100%);
@@ -223,7 +228,8 @@
   --shadow-medium: 0 10px 15px -3px rgba(14,7,27,.14), 0 4px 6px -1px rgba(14,7,27,.08);
   --shadow-large: 0 20px 35px -8px rgba(14,7,27,.30), 0 10px 15px -5px rgba(14,7,27,.15);
   --theme-text-gradient: linear-gradient(110deg, #F3E8FF 0%, #B784FA 45%, #D8B4FE 75%, #9333EA 100%);
-  --theme-hero-scrim: radial-gradient(ellipse 74% 62% at 50% 48%, rgba(14,7,27,0.74) 0%, rgba(14,7,27,0.34) 64%, rgba(14,7,27,0.0) 100%);
+  --theme-hero-scrim-mobile: linear-gradient(180deg, rgba(14,7,27,0.86) 0%, rgba(14,7,27,0.70) 48%, rgba(14,7,27,0.16) 74%, rgba(14,7,27,0.0) 100%);
+  --theme-hero-scrim-desktop: linear-gradient(90deg, rgba(14,7,27,0.88) 0%, rgba(14,7,27,0.70) 38%, rgba(14,7,27,0.18) 54%, rgba(14,7,27,0.0) 68%);
   --theme-cta-scrim: radial-gradient(ellipse 70% 60% at 50% 50%, rgba(14,7,27,0.70) 0%, rgba(14,7,27,0.35) 65%, rgba(14,7,27,0.78) 100%);
   --theme-journey-scrim-mobile: rgba(14,7,27,0.58);
   --theme-journey-scrim-desktop: linear-gradient(90deg, rgba(14,7,27,0.88) 0%, rgba(14,7,27,0.68) 42%, rgba(14,7,27,0.12) 68%, rgba(14,7,27,0.0) 100%);
@@ -346,6 +352,22 @@
   .text-balance { text-wrap: balance; }
   .text-gold-gradient {
     background: var(--theme-text-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .hero-accent-gradient {
+    background-image: linear-gradient(
+      110deg,
+      var(--color-gold-bright) 0%,
+      var(--color-champagne) 22%,
+      var(--color-ivory) 44%,
+      var(--color-gold-bright) 62%,
+      var(--color-champagne) 82%,
+      var(--color-gold-bright) 100%
+    );
+    background-size: 200% 100%;
+    background-position: 30% 50%;
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
