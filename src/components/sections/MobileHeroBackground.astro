@@ -1,0 +1,870 @@
+---
+// Mobile & tablet (< 1024px) hero background: floating 3D-style documents,
+// fictional illustrative identity cards, and abstract Ashoka-inspired motifs.
+// Pure lightweight SVG + GPU-composited CSS animations (no WebGL canvas).
+const spokes24 = Array.from({ length: 24 }, (_, i) => {
+  const angle = (i * 15 * Math.PI) / 180;
+  const x1 = +(100 + Math.cos(angle) * 18).toFixed(2);
+  const y1 = +(100 + Math.sin(angle) * 18).toFixed(2);
+  const x2 = +(100 + Math.cos(angle) * 76).toFixed(2);
+  const y2 = +(100 + Math.sin(angle) * 76).toFixed(2);
+  const dotAngle = ((i * 15 + 7.5) * Math.PI) / 180;
+  const dx = +(100 + Math.cos(dotAngle) * 78).toFixed(2);
+  const dy = +(100 + Math.sin(dotAngle) * 78).toFixed(2);
+  return { x1, y1, x2, y2, dx, dy };
+});
+
+const motes = [
+  { top: '12%', left: '28%', size: 4, dur: '9s', delay: '-2s', accent: true },
+  { top: '20%', right: '24%', size: 3, dur: '11s', delay: '-5s', accent: false },
+  { top: '38%', left: '16%', size: 5, dur: '13s', delay: '-7s', accent: true },
+  { top: '44%', right: '15%', size: 3.5, dur: '10s', delay: '-3s', accent: false },
+  { top: '64%', left: '22%', size: 4, dur: '12s', delay: '-8s', accent: true },
+  { top: '70%', right: '22%', size: 3, dur: '9.5s', delay: '-1s', accent: false },
+  { top: '84%', left: '34%', size: 4.5, dur: '14s', delay: '-6s', accent: true },
+  { top: '82%', right: '32%', size: 3.5, dur: '11.5s', delay: '-4s', accent: false },
+];
+---
+
+<div
+  data-mobile-hero-bg
+  class="mhb-root pointer-events-none absolute inset-0 overflow-hidden lg:hidden"
+  aria-hidden="true"
+>
+  <!-- Layer 0: Theme-Aware Studio Lighting & Architectural Blueprint Grid -->
+  <div class="mhb-lighting absolute inset-0"></div>
+  <div class="arch-grid mhb-grid absolute inset-0 opacity-65"></div>
+
+  <!-- Layer 0.5: Subtle Floating Bokeh Motes -->
+  <div class="absolute inset-0 overflow-hidden">
+    {motes.map((m) => (
+      <span
+        class:list={['mhb-mote', m.accent ? 'mhb-mote-accent' : 'mhb-mote-bright']}
+        style={{
+          top: m.top,
+          ...(m.left ? { left: m.left } : {}),
+          ...(m.right ? { right: m.right } : {}),
+          width: `${m.size}px`,
+          height: `${m.size}px`,
+          animationDuration: m.dur,
+          animationDelay: m.delay,
+        }}
+      />
+    ))}
+  </div>
+
+  <!-- Layer 1 (Deep Plane, z-[1]): Ashoka-Inspired Motifs & Recessed Folio -->
+  <!-- 1A. Large Abstract 24-Spoke Ashoka Chakra Halo (Upper-Right Sky) -->
+  <div
+    class="mhb-slot top-[3%] right-[6%] w-[195px] opacity-25 sm:top-[4%] sm:right-[12%] sm:w-[250px] md:w-[290px]"
+    data-depth="0.16"
+  >
+    <div class="mhb-float mhb-float-slow">
+      <div class="mhb-tilt-chakra-halo">
+        <svg viewBox="0 0 200 200" class="mhb-spin-slow h-auto w-full" fill="none">
+          <defs>
+            <linearGradient id="mhb-chakra-halo-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color: var(--color-gold-bright);" />
+              <stop offset="55%" style="stop-color: var(--color-champagne);" />
+              <stop offset="100%" style="stop-color: var(--color-royal-navy);" />
+            </linearGradient>
+          </defs>
+          <circle cx="100" cy="100" r="92" stroke="url(#mhb-chakra-halo-grad)" stroke-width="1.4" stroke-dasharray="4 6" opacity="0.55" />
+          <circle cx="100" cy="100" r="82" stroke="url(#mhb-chakra-halo-grad)" stroke-width="3.5" />
+          <circle cx="100" cy="100" r="76" stroke="var(--color-gold-bright)" stroke-width="0.9" opacity="0.65" />
+          <circle cx="100" cy="100" r="18" stroke="url(#mhb-chakra-halo-grad)" stroke-width="2.6" />
+          <circle cx="100" cy="100" r="7" fill="var(--color-gold-bright)" opacity="0.75" />
+          {spokes24.map((sp) => (
+            <>
+              <line x1={sp.x1} y1={sp.y1} x2={sp.x2} y2={sp.y2} stroke="url(#mhb-chakra-halo-grad)" stroke-width="1.65" stroke-linecap="round" />
+              <circle cx={sp.dx} cy={sp.dy} r="2.1" fill="var(--color-gold-bright)" opacity="0.8" />
+            </>
+          ))}
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1B. Small Deep Ashoka Chakra Crest (Upper-Left Center) -->
+  <div
+    class="mhb-slot top-[22%] left-[14%] w-[56px] opacity-35 sm:top-[19%] sm:left-[20%] sm:w-[70px]"
+    data-depth="0.22"
+  >
+    <div class="mhb-float mhb-float-c">
+      <svg viewBox="0 0 200 200" class="mhb-spin-rev h-auto w-full" fill="none">
+        <circle cx="100" cy="100" r="82" stroke="var(--color-champagne)" stroke-width="4" />
+        <circle cx="100" cy="100" r="18" stroke="var(--color-gold-bright)" stroke-width="3" />
+        <circle cx="100" cy="100" r="7" fill="var(--color-gold-bright)" />
+        {spokes24.map((sp) => (
+          <line x1={sp.x1} y1={sp.y1} x2={sp.x2} y2={sp.y2} stroke="var(--color-champagne)" stroke-width="1.8" stroke-linecap="round" />
+        ))}
+      </svg>
+    </div>
+  </div>
+
+  <!-- 1C. Abstract Ashoka Pillar Capital Crest (Mid-Lower Left Open Pocket) -->
+  <div
+    class="mhb-slot top-[54%] left-[3%] w-[86px] opacity-40 sm:top-[53%] sm:left-[10%] sm:w-[108px] md:left-[12%] md:w-[120px]"
+    data-depth="0.24"
+  >
+    <div class="mhb-float mhb-float-d">
+      <svg viewBox="0 0 180 210" class="h-auto w-full" fill="none">
+        <defs>
+          <linearGradient id="mhb-pillar-grad" x1="20%" y1="0%" x2="80%" y2="100%">
+            <stop offset="0%" style="stop-color: var(--color-gold-bright);" />
+            <stop offset="55%" style="stop-color: var(--color-champagne);" />
+            <stop offset="100%" style="stop-color: var(--color-royal-navy);" />
+          </linearGradient>
+        </defs>
+        <!-- Faceted Lion Crown Abstract Silhouette -->
+        <path
+          d="M90 18 L108 32 L120 56 L112 88 L68 88 L60 56 L72 32 Z"
+          fill="url(#mhb-pillar-grad)"
+          fill-opacity="0.24"
+          stroke="url(#mhb-pillar-grad)"
+          stroke-width="2"
+          stroke-linejoin="round"
+        />
+        <path
+          d="M54 44 L66 36 L68 88 L46 82 L42 60 Z M126 44 L114 36 L112 88 L134 82 L138 60 Z"
+          fill="url(#mhb-pillar-grad)"
+          fill-opacity="0.16"
+          stroke="var(--color-champagne)"
+          stroke-width="1.6"
+          stroke-linejoin="round"
+        />
+        <!-- Faceted Crown Geometry Lines -->
+        <path d="M90 18 L90 88 M72 32 L90 54 L108 32 M64 62 L90 74 L116 62" stroke="var(--color-gold-bright)" stroke-width="1.2" opacity="0.7" />
+        <!-- Abacus Frieze & Mini Chakra -->
+        <rect x="40" y="92" width="100" height="22" rx="4" fill="var(--color-royal-navy)" fill-opacity="0.7" stroke="url(#mhb-pillar-grad)" stroke-width="2" />
+        <circle cx="90" cy="103" r="7.5" stroke="var(--color-gold-bright)" stroke-width="1.5" />
+        <circle cx="90" cy="103" r="2" fill="var(--color-gold-bright)" />
+        <circle cx="58" cy="103" r="3" fill="var(--color-champagne)" opacity="0.65" />
+        <circle cx="122" cy="103" r="3" fill="var(--color-champagne)" opacity="0.65" />
+        <!-- Inverted Bell-Lotus Base -->
+        <path
+          d="M44 118 C46 144 36 160 28 168 L152 168 C144 160 134 144 136 118 Z"
+          fill="url(#mhb-pillar-grad)"
+          fill-opacity="0.18"
+          stroke="url(#mhb-pillar-grad)"
+          stroke-width="2"
+          stroke-linejoin="round"
+        />
+        <path d="M62 120 L54 166 M78 120 L74 166 M90 120 L90 166 M102 120 L106 166 M118 120 L126 166" stroke="var(--color-champagne)" stroke-width="1.2" opacity="0.55" />
+        <!-- Architectural Pedestal -->
+        <rect x="22" y="170" width="136" height="10" rx="3" stroke="var(--color-champagne)" stroke-width="1.5" fill="var(--color-midnight)" fill-opacity="0.65" />
+        <rect x="14" y="184" width="152" height="10" rx="3" stroke="var(--color-champagne)" stroke-width="1.2" opacity="0.65" />
+      </svg>
+    </div>
+  </div>
+
+  <!-- 1D. Deep Recessed Navy Compliance Docket (Mid-Upper Left Edge) -->
+  <div
+    class="mhb-slot top-[22%] -left-[9%] w-[92px] opacity-55 sm:top-[22%] sm:left-[0.5%] sm:w-[112px]"
+    data-depth="0.20"
+  >
+    <div class="mhb-float mhb-float-a">
+      <div class="mhb-card-3d mhb-tilt-docket rounded-xl">
+        <svg viewBox="0 0 180 230" class="h-auto w-full" fill="none">
+          <rect x="6" y="6" width="168" height="218" rx="12" fill="#0B1B33" stroke="var(--color-champagne)" stroke-opacity="0.45" stroke-width="2" />
+          <rect x="20" y="18" width="140" height="190" rx="6" fill="#122847" stroke="#2D4D79" stroke-width="1.2" />
+          <rect x="34" y="34" width="90" height="8" rx="4" fill="var(--color-champagne)" opacity="0.65" />
+          <rect x="34" y="54" width="112" height="4" rx="2" fill="#9BB3D1" opacity="0.35" />
+          <rect x="34" y="66" width="94" height="4" rx="2" fill="#9BB3D1" opacity="0.28" />
+          <rect x="34" y="78" width="104" height="4" rx="2" fill="#9BB3D1" opacity="0.28" />
+          <circle cx="132" cy="172" r="18" fill="var(--color-champagne)" fill-opacity="0.18" stroke="var(--color-champagne)" stroke-width="1.6" />
+          <path d="M124 172 L130 178 L142 165" stroke="var(--color-gold-bright)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Layer 2 (Mid Plane, z-[2]): Realistic 3D Certificates, Tax Papers, Licences, Legal Deeds -->
+  <!-- 2A. Registration Certificate (Top-Left) -->
+  <div
+    class="mhb-slot z-[2] top-[6.5%] -left-[7%] w-[124px] opacity-85 sm:top-[6.5%] sm:left-[2%] sm:w-[158px] md:left-[4%] md:w-[186px]"
+    data-depth="0.34"
+  >
+    <div class="mhb-float mhb-float-a">
+      <div class="mhb-card-3d mhb-tilt-cert relative overflow-hidden rounded-lg">
+        <svg viewBox="0 0 210 268" class="block h-auto w-full" fill="none">
+          <defs>
+            <linearGradient id="mhb-cert-paper" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FCF8EE" />
+              <stop offset="55%" stop-color="#F5EEDB" />
+              <stop offset="100%" stop-color="#E7DEC5" />
+            </linearGradient>
+            <linearGradient id="mhb-cert-foil" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color: var(--color-gold-bright);" />
+              <stop offset="50%" style="stop-color: var(--color-champagne);" />
+              <stop offset="100%" stop-color="#8A6832" />
+            </linearGradient>
+          </defs>
+          <!-- 3D Paper Edge Thickness -->
+          <rect x="7" y="7" width="198" height="256" rx="8" fill="#BDB094" />
+          <!-- Cotton Paper Surface -->
+          <rect x="2" y="2" width="198" height="256" rx="8" fill="url(#mhb-cert-paper)" />
+          <!-- Ornate Double Borders -->
+          <rect x="11" y="11" width="180" height="238" rx="4" stroke="url(#mhb-cert-foil)" stroke-width="2.4" />
+          <rect x="17" y="17" width="168" height="226" rx="2" stroke="#132B4C" stroke-width="1" stroke-opacity="0.55" />
+          <!-- Corner Rosettes -->
+          <circle cx="14" cy="14" r="4" fill="url(#mhb-cert-foil)" />
+          <circle cx="188" cy="14" r="4" fill="url(#mhb-cert-foil)" />
+          <circle cx="14" cy="246" r="4" fill="url(#mhb-cert-foil)" />
+          <circle cx="188" cy="246" r="4" fill="url(#mhb-cert-foil)" />
+          <!-- Header Badge -->
+          <rect x="46" y="28" width="110" height="14" rx="7" fill="#10243E" />
+          <text x="101" y="38" text-anchor="middle" fill="#E8CA8C" font-family="monospace" font-size="7" font-weight="700" letter-spacing="0.8">
+            SPECIMEN • CHARTER
+          </text>
+          <!-- Title -->
+          <text x="101" y="64" text-anchor="middle" fill="#0F233F" font-family="Georgia, serif" font-size="13.5" font-weight="700">
+            Certificate of
+          </text>
+          <text x="101" y="80" text-anchor="middle" fill="#0F233F" font-family="Georgia, serif" font-size="13.5" font-weight="700">
+            Registration
+          </text>
+          <line x1="38" y1="90" x2="164" y2="90" stroke="url(#mhb-cert-foil)" stroke-width="1.5" />
+          <!-- Entity Name -->
+          <text x="101" y="108" text-anchor="middle" fill="#79551F" font-family="sans-serif" font-size="7.5" font-weight="700" letter-spacing="0.5">
+            ACME VENTURES PVT. LTD.
+          </text>
+          <!-- Structured Body Lines -->
+          <rect x="32" y="122" width="138" height="5" rx="2.5" fill="#1E385B" opacity="0.22" />
+          <rect x="40" y="134" width="122" height="4" rx="2" fill="#1E385B" opacity="0.16" />
+          <rect x="36" y="145" width="130" height="4" rx="2" fill="#1E385B" opacity="0.16" />
+          <rect x="48" y="156" width="106" height="4" rx="2" fill="#1E385B" opacity="0.16" />
+          <!-- Specimen Watermark Ring -->
+          <circle cx="101" cy="150" r="32" stroke="var(--color-champagne)" stroke-opacity="0.16" stroke-width="1.2" stroke-dasharray="3 3" />
+          <!-- Signature Line -->
+          <path d="M36 218 C48 206 58 224 72 212 C80 206 88 218 98 213" stroke="#18365E" stroke-width="1.6" stroke-linecap="round" />
+          <line x1="34" y1="226" x2="100" y2="226" stroke="#132B4C" stroke-width="1" opacity="0.6" />
+          <text x="34" y="235" fill="#4A5E78" font-family="monospace" font-size="6">REG. NO: GTC-2026-01</text>
+          <!-- Foil Seal + Twin Ribbons -->
+          <path d="M144 214 L136 244 L147 238 L156 245 Z" fill="#132B4C" />
+          <path d="M160 214 L156 245 L166 239 L175 244 Z" fill="url(#mhb-cert-foil)" />
+          <circle cx="154" cy="204" r="20" fill="url(#mhb-cert-foil)" stroke="#FFF4D6" stroke-width="1.2" />
+          <circle cx="154" cy="204" r="14" stroke="#10243E" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="2 2" />
+          <path d="M147 204 L152 209 L162 198" stroke="#0F233F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <div class="mhb-sheen"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2B. Tax & GST Computation Document (Mid-Left) -->
+  <div
+    class="mhb-slot z-[2] top-[35%] -left-[8%] w-[112px] opacity-88 sm:top-[35%] sm:-left-[1%] sm:w-[142px] md:left-[1%] md:w-[162px]"
+    data-depth="0.40"
+  >
+    <div class="mhb-float mhb-float-c">
+      <div class="mhb-card-3d mhb-tilt-tax relative overflow-hidden rounded-lg">
+        <svg viewBox="0 0 200 264" class="block h-auto w-full" fill="none">
+          <defs>
+            <linearGradient id="mhb-tax-paper" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FBF9F3" />
+              <stop offset="100%" stop-color="#E7E1D3" />
+            </linearGradient>
+          </defs>
+          <!-- Stacked Back Sheet -->
+          <rect x="8" y="8" width="186" height="248" rx="8" fill="#B5C0CE" />
+          <!-- Front Paper -->
+          <rect x="2" y="2" width="186" height="248" rx="8" fill="url(#mhb-tax-paper)" stroke="#D4CCB9" stroke-width="1.2" />
+          <!-- Institutional Navy Header -->
+          <rect x="12" y="12" width="166" height="38" rx="5" fill="#0F243E" />
+          <text x="22" y="29" fill="var(--color-gold-bright)" font-family="Georgia, serif" font-size="11.5" font-weight="700">
+            TAX &amp; GST RETURN
+          </text>
+          <text x="22" y="42" fill="#A9B8C9" font-family="monospace" font-size="6.8" font-weight="600">
+            ITR COMPUTATION • SAMPLE
+          </text>
+          <!-- Ledger Rows -->
+          <text x="20" y="70" fill="#334863" font-family="sans-serif" font-size="7.2" font-weight="600">Gross Receipts</text>
+          <text x="168" y="70" text-anchor="end" fill="#132B4C" font-family="monospace" font-size="7.5" font-weight="700">₹ 42,80,000</text>
+          <line x1="18" y1="78" x2="172" y2="78" stroke="#132B4C" stroke-opacity="0.14" />
+
+          <text x="20" y="94" fill="#334863" font-family="sans-serif" font-size="7.2" font-weight="600">Input Tax Credit</text>
+          <text x="168" y="94" text-anchor="end" fill="#132B4C" font-family="monospace" font-size="7.5" font-weight="700">₹ 5,56,200</text>
+          <line x1="18" y1="102" x2="172" y2="102" stroke="#132B4C" stroke-opacity="0.14" />
+
+          <!-- Highlighted Net Summary Row -->
+          <rect x="16" y="110" width="158" height="24" rx="4" fill="var(--color-champagne)" fill-opacity="0.22" stroke="var(--color-champagne)" stroke-opacity="0.55" />
+          <text x="24" y="125" fill="#0F233F" font-family="sans-serif" font-size="7.5" font-weight="700">Net Tax Summary</text>
+          <text x="166" y="125" text-anchor="end" fill="#79551F" font-family="monospace" font-size="8" font-weight="700">₹ 2,14,200</text>
+
+          <!-- Additional Lines -->
+          <rect x="18" y="148" width="96" height="4" rx="2" fill="#233B59" opacity="0.24" />
+          <rect x="18" y="159" width="124" height="4" rx="2" fill="#233B59" opacity="0.16" />
+
+          <!-- Growth / Filing Bar Chart -->
+          <rect x="20" y="206" width="20" height="28" rx="3" fill="#1D3E69" opacity="0.72" />
+          <rect x="46" y="196" width="20" height="38" rx="3" fill="#1D3E69" opacity="0.82" />
+          <rect x="72" y="186" width="20" height="48" rx="3" fill="#1D3E69" opacity="0.92" />
+          <rect x="98" y="172" width="20" height="62" rx="3" fill="var(--color-champagne)" />
+
+          <!-- Filed Specimen Stamp -->
+          <g transform="translate(148 206) rotate(-14)">
+            <rect x="-24" y="-12" width="48" height="24" rx="4" stroke="#0F766E" stroke-width="1.6" fill="#0F766E" fill-opacity="0.08" />
+            <text x="0" y="2.5" text-anchor="middle" fill="#0F766E" font-family="monospace" font-size="7" font-weight="700">FILED</text>
+          </g>
+        </svg>
+        <div class="mhb-sheen"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2C. Business & Trade Licence (Mid-Right) -->
+  <div
+    class="mhb-slot z-[2] top-[33%] -right-[7%] w-[114px] opacity-88 sm:top-[33%] sm:-right-[1%] sm:w-[144px] md:right-[1%] md:w-[164px]"
+    data-depth="0.42"
+  >
+    <div class="mhb-float mhb-float-d">
+      <div class="mhb-card-3d mhb-tilt-licence relative overflow-hidden rounded-lg">
+        <svg viewBox="0 0 210 260" class="block h-auto w-full" fill="none">
+          <defs>
+            <linearGradient id="mhb-lic-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#F8FAFD" />
+              <stop offset="100%" stop-color="#E1E9F4" />
+            </linearGradient>
+          </defs>
+          <!-- 3D Card Edge -->
+          <rect x="2" y="7" width="198" height="246" rx="10" fill="#9FB1C8" />
+          <!-- Main Card Face -->
+          <rect x="7" y="2" width="198" height="246" rx="10" fill="url(#mhb-lic-bg)" stroke="#C7D4E4" stroke-width="1.2" />
+          <!-- Top Statutory Banner -->
+          <rect x="15" y="10" width="182" height="44" rx="6" fill="#10243E" />
+          <rect x="15" y="49" width="182" height="5" fill="var(--color-champagne)" />
+          <text x="106" y="29" text-anchor="middle" fill="#FFFFFF" font-family="sans-serif" font-size="10.5" font-weight="700" letter-spacing="0.6">
+            BUSINESS LICENCE
+          </text>
+          <text x="106" y="42" text-anchor="middle" fill="var(--color-gold-bright)" font-family="monospace" font-size="6.8" font-weight="600">
+            TRADE • FSSAI • LABOUR (SAMPLE)
+          </text>
+          <!-- Permit Code Pill -->
+          <rect x="34" y="66" width="144" height="20" rx="5" fill="#E8F0FA" stroke="#B6CBE4" />
+          <text x="106" y="79" text-anchor="middle" fill="#10243E" font-family="monospace" font-size="8.2" font-weight="700">
+            PERMIT NO: LIC-2026-0048
+          </text>
+          <!-- Checklist Items -->
+          {[104, 128, 152].map((y, idx) => (
+            <g>
+              <circle cx="34" cy={y} r="7" fill="var(--color-champagne)" fill-opacity="0.22" stroke="var(--color-champagne)" stroke-width="1.4" />
+              <path d={`M30.5 ${y} L33 ${y + 2.5} L37.5 ${y - 2.5}`} stroke="#10243E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              <rect x="48" y={y - 4} width={idx === 1 ? 112 : 126} height="5" rx="2.5" fill="#1F3B61" opacity="0.28" />
+              <rect x="48" y={y + 4} width={idx === 2 ? 78 : 96} height="3.5" rx="1.75" fill="#1F3B61" opacity="0.16" />
+            </g>
+          ))}
+          <!-- Circular Compliance Stamp -->
+          <circle cx="150" cy="202" r="24" stroke="#132B4C" stroke-width="1.8" stroke-dasharray="3 2" fill="var(--color-champagne)" fill-opacity="0.16" />
+          <circle cx="150" cy="202" r="17" stroke="var(--color-champagne)" stroke-width="1.2" />
+          <path d="M150 190 L160 194 C160 204 156 211 150 215 C144 211 140 204 140 194 Z" fill="#10243E" stroke="var(--color-gold-bright)" stroke-width="1.2" />
+          <path d="M146 202 L149 205 L155 198" stroke="var(--color-gold-bright)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          <text x="30" y="210" fill="#4A5E78" font-family="monospace" font-size="6.5">VALID: ILLUSTRATIVE</text>
+          <text x="30" y="222" fill="#4A5E78" font-family="monospace" font-size="6.5">PREMISES: COMMERCIAL</text>
+        </svg>
+        <div class="mhb-sheen"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2D. Legal Paper / Stamp Deed (Lower-Right) -->
+  <div
+    class="mhb-slot z-[2] bottom-[2.5%] -right-[5%] w-[116px] opacity-90 sm:bottom-[3%] sm:right-[2%] sm:w-[146px] md:right-[4%] md:w-[168px]"
+    data-depth="0.44"
+  >
+    <div class="mhb-float mhb-float-b">
+      <div class="mhb-card-3d mhb-tilt-legal relative overflow-hidden rounded-lg">
+        <svg viewBox="0 0 210 270" class="block h-auto w-full" fill="none">
+          <defs>
+            <linearGradient id="mhb-legal-paper" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FDF8EA" />
+              <stop offset="100%" stop-color="#ECE0C2" />
+            </linearGradient>
+            <linearGradient id="mhb-legal-guilloche" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#28594B" />
+              <stop offset="50%" stop-color="#487D6A" />
+              <stop offset="100%" stop-color="#28594B" />
+            </linearGradient>
+          </defs>
+          <!-- 3D Edge -->
+          <rect x="2" y="7" width="198" height="256" rx="8" fill="#BBA988" />
+          <!-- Bond Paper -->
+          <rect x="7" y="2" width="198" height="256" rx="8" fill="url(#mhb-legal-paper)" stroke="#D4C4A1" stroke-width="1.2" />
+          <!-- Guilloche Stamp-Paper Header Band -->
+          <rect x="16" y="12" width="180" height="44" rx="4" fill="url(#mhb-legal-guilloche)" />
+          <rect x="20" y="16" width="172" height="36" rx="2" stroke="#E8CA8C" stroke-opacity="0.7" stroke-width="1" stroke-dasharray="3 2" />
+          <circle cx="40" cy="34" r="11" stroke="#E8CA8C" stroke-width="1.4" fill="#1B4237" />
+          <circle cx="172" cy="34" r="11" stroke="#E8CA8C" stroke-width="1.4" fill="#1B4237" />
+          <text x="106" y="31" text-anchor="middle" fill="#FAF5E6" font-family="Georgia, serif" font-size="9.5" font-weight="700" letter-spacing="0.6">
+            LEGAL DEED
+          </text>
+          <text x="106" y="43" text-anchor="middle" fill="#E8CA8C" font-family="monospace" font-size="6.4" font-weight="600">
+            SPECIMEN • ILLUSTRATIVE
+          </text>
+          <!-- Legal Title -->
+          <text x="106" y="76" text-anchor="middle" fill="#182C46" font-family="Georgia, serif" font-size="11" font-weight="700">
+            PARTNERSHIP &amp; MOA
+          </text>
+          <line x1="36" y1="84" x2="176" y2="84" stroke="#8D7247" stroke-width="1.2" />
+          <!-- Clause Lines -->
+          {[98, 110, 122, 134, 150, 162, 174].map((y, idx) => (
+            <rect
+              x="26"
+              y={y}
+              width={idx === 3 ? 116 : idx === 6 ? 102 : 160}
+              height="4.5"
+              rx="2.2"
+              fill="#2B3D54"
+              opacity={idx % 2 === 0 ? 0.24 : 0.17}
+            />
+          ))}
+          <!-- Signature & Wax Seal -->
+          <path d="M30 222 C44 206 54 228 68 214 C78 205 88 222 104 214" stroke="#162E4E" stroke-width="1.8" stroke-linecap="round" />
+          <line x1="28" y1="230" x2="108" y2="230" stroke="#2B3D54" stroke-opacity="0.5" />
+          <text x="28" y="240" fill="#536477" font-family="monospace" font-size="6.2">EXECUTANT • WITNESS</text>
+          <!-- Embossed Wax Seal -->
+          <circle cx="158" cy="216" r="20" fill="#8C2336" stroke="#D16B7D" stroke-width="1.5" />
+          <circle cx="158" cy="216" r="14" stroke="#F8D2D9" stroke-opacity="0.65" stroke-width="1.2" stroke-dasharray="2.5 2" />
+          <circle cx="158" cy="216" r="5" fill="#E8CA8C" />
+        </svg>
+        <div class="mhb-sheen"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Layer 3 (Foreground-Edge Plane, z-[3]): Fictional Identity Cards & Metallic Medallion -->
+  <!-- 3A. Fictional PAN Card (Top-Right) -->
+  <div
+    class="mhb-slot z-[3] top-[8.5%] -right-[5%] w-[134px] opacity-92 sm:top-[8%] sm:right-[2.5%] sm:w-[168px] md:right-[4%] md:w-[196px]"
+    data-depth="0.52"
+  >
+    <div class="mhb-float mhb-float-b">
+      <div class="mhb-card-3d mhb-tilt-pan relative overflow-hidden rounded-xl">
+        <svg viewBox="0 0 240 152" class="block h-auto w-full" fill="none">
+          <defs>
+            <linearGradient id="mhb-pan-card" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#E2F0FC" />
+              <stop offset="48%" stop-color="#B9D7F2" />
+              <stop offset="100%" stop-color="#9BC3E8" />
+            </linearGradient>
+            <linearGradient id="mhb-pan-holo" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color: var(--color-gold-bright);" />
+              <stop offset="50%" style="stop-color: var(--color-champagne);" />
+              <stop offset="100%" stop-color="#7EAEDB" />
+            </linearGradient>
+          </defs>
+          <!-- 3D PVC Card Bevel -->
+          <rect x="1" y="5" width="232" height="145" rx="11" fill="#6D95BB" />
+          <!-- Card Surface -->
+          <rect x="5" y="1" width="232" height="145" rx="11" fill="url(#mhb-pan-card)" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="1" />
+          <!-- Subtle Background Guilloche Wave -->
+          <path d="M5 108 Q70 86 130 112 T237 98" stroke="#6E9ECC" stroke-opacity="0.28" stroke-width="8" fill="none" />
+          <!-- Top Header Band -->
+          <rect x="13" y="9" width="216" height="24" rx="5" fill="#133863" />
+          <text x="23" y="24" fill="#FFFFFF" font-family="sans-serif" font-size="8.2" font-weight="700" letter-spacing="0.5">
+            TAX IDENTITY CARD
+          </text>
+          <text x="219" y="24" text-anchor="end" fill="#E8CA8C" font-family="monospace" font-size="7" font-weight="700">
+            SPECIMEN
+          </text>
+          <!-- Fictional PAN Number -->
+          <text x="20" y="50" fill="#2A4D73" font-family="sans-serif" font-size="6.4" font-weight="700" letter-spacing="0.4">
+            PERMANENT ACCOUNT (SAMPLE)
+          </text>
+          <text x="20" y="66" fill="#0B2240" font-family="monospace" font-size="13.5" font-weight="800" letter-spacing="1.2">
+            ABCDE0000X
+          </text>
+          <!-- Avatar Silhouette -->
+          <rect x="20" y="78" width="42" height="50" rx="5" fill="#EAF4FC" stroke="#7DA6CC" stroke-width="1.2" />
+          <circle cx="41" cy="96" r="9.5" fill="#466F99" />
+          <path d="M26 124 C26 113 56 113 56 124 Z" fill="#466F99" />
+          <!-- Fictional Holder Info -->
+          <text x="72" y="88" fill="#3B5D82" font-family="sans-serif" font-size="6.2" font-weight="700">NAME (ILLUSTRATIVE)</text>
+          <text x="72" y="100" fill="#0D2442" font-family="sans-serif" font-size="9" font-weight="700">A. K. VERMA</text>
+          <text x="72" y="116" fill="#3B5D82" font-family="sans-serif" font-size="6" font-weight="700">DOB: 01/01/1990</text>
+          <!-- Signature Bar -->
+          <rect x="72" y="122" width="76" height="10" rx="2" fill="#FFFFFF" fill-opacity="0.72" />
+          <path d="M77 129 C84 123 90 131 98 126 C104 123 110 129 118 126" stroke="#183A61" stroke-width="1.2" stroke-linecap="round" />
+          <!-- Micro QR Grid & Hologram -->
+          <circle cx="204" cy="54" r="11" fill="url(#mhb-pan-holo)" opacity="0.85" />
+          <rect x="186" y="76" width="40" height="40" rx="4" fill="#FFFFFF" fill-opacity="0.82" stroke="#7DA6CC" />
+          <rect x="192" y="82" width="10" height="10" fill="#133863" />
+          <rect x="210" y="82" width="10" height="10" fill="#133863" />
+          <rect x="192" y="100" width="10" height="10" fill="#133863" />
+          <rect x="206" y="96" width="6" height="6" fill="#133863" />
+          <rect x="214" y="104" width="6" height="6" fill="#133863" />
+          <text x="206" y="132" text-anchor="middle" fill="#2A4D73" font-family="monospace" font-size="5.5" font-weight="700">NON-GOVT</text>
+        </svg>
+        <div class="mhb-sheen"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3B. Fictional Aadhaar-Style Card (Lower-Left) -->
+  <div
+    class="mhb-slot z-[3] bottom-[5%] -left-[5%] w-[132px] opacity-92 sm:bottom-[5.5%] sm:left-[2.5%] sm:w-[164px] md:left-[4%] md:w-[186px]"
+    data-depth="0.55"
+  >
+    <div class="mhb-float mhb-float-c">
+      <div class="mhb-card-3d mhb-tilt-aadhaar relative overflow-hidden rounded-xl">
+        <svg viewBox="0 0 240 152" class="block h-auto w-full" fill="none">
+          <defs>
+            <linearGradient id="mhb-aadhaar-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FFFFFF" />
+              <stop offset="65%" stop-color="#F3F6FA" />
+              <stop offset="100%" stop-color="#E3EAF3" />
+            </linearGradient>
+          </defs>
+          <!-- 3D PVC Bevel -->
+          <rect x="6" y="5" width="232" height="145" rx="11" fill="#A9B8CB" />
+          <!-- Card Surface -->
+          <rect x="2" y="1" width="232" height="145" rx="11" fill="url(#mhb-aadhaar-bg)" stroke="#FFFFFF" stroke-width="1" />
+          <!-- Subtle Tricolor-Inspired Decorative Header Stripe -->
+          <rect x="12" y="10" width="212" height="4.5" rx="2.2" fill="#E88D38" />
+          <rect x="12" y="16" width="212" height="3.5" rx="1.7" fill="#E2E8F0" />
+          <rect x="12" y="21" width="212" height="4.5" rx="2.2" fill="#238854" />
+          <!-- Header Labels -->
+          <text x="16" y="39" fill="#132B4C" font-family="sans-serif" font-size="8" font-weight="800" letter-spacing="0.4">
+            CITIZEN ID • SPECIMEN
+          </text>
+          <rect x="156" y="29" width="66" height="13" rx="6.5" fill="#132B4C" />
+          <text x="189" y="38" text-anchor="middle" fill="#E8CA8C" font-family="monospace" font-size="6.2" font-weight="700">
+            ILLUSTRATIVE
+          </text>
+          <!-- Portrait Frame -->
+          <rect x="16" y="48" width="44" height="54" rx="5" fill="#E7EEF7" stroke="#BAC9DC" stroke-width="1.2" />
+          <circle cx="38" cy="67" r="10" fill="#3B5B84" />
+          <path d="M22 98 C22 85 54 85 54 98 Z" fill="#3B5B84" />
+          <!-- Fictional Details -->
+          <text x="68" y="61" fill="#536477" font-family="sans-serif" font-size="6.2" font-weight="700">SAMPLE HOLDER</text>
+          <text x="68" y="74" fill="#0F233F" font-family="sans-serif" font-size="9.5" font-weight="700">PRIYA SHARMA</text>
+          <text x="68" y="88" fill="#334863" font-family="sans-serif" font-size="6.8" font-weight="600">DOB: 01/01/1992</text>
+          <text x="68" y="99" fill="#536477" font-family="monospace" font-size="6">ILLUSTRATIVE ONLY</text>
+          <!-- Geometric QR Matrix -->
+          <rect x="176" y="50" width="46" height="46" rx="4" fill="#FFFFFF" stroke="#C5D2E2" />
+          <rect x="182" y="56" width="12" height="12" fill="#132B4C" />
+          <rect x="204" y="56" width="12" height="12" fill="#132B4C" />
+          <rect x="182" y="78" width="12" height="12" fill="#132B4C" />
+          <rect x="198" y="72" width="7" height="7" fill="#132B4C" />
+          <rect x="208" y="82" width="8" height="8" fill="#132B4C" />
+          <!-- Masked Illustrative 12-Digit Number -->
+          <line x1="16" y1="112" x2="220" y2="112" stroke="var(--color-champagne)" stroke-width="1.4" />
+          <text x="118" y="132" text-anchor="middle" fill="#0D1E36" font-family="monospace" font-size="14" font-weight="800" letter-spacing="1.8">
+            XXXX  XXXX  0124
+          </text>
+        </svg>
+        <div class="mhb-sheen"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3C. Foreground Metallic 3D Ashoka Chakra Medallion (Mid-Lower Right) -->
+  <div
+    class="mhb-slot z-[3] top-[58%] -right-[1%] w-[64px] opacity-85 sm:top-[56%] sm:right-[6%] sm:w-[78px] md:right-[8%] md:w-[88px]"
+    data-depth="0.58"
+  >
+    <div class="mhb-float mhb-float-d">
+      <div class="mhb-card-3d mhb-tilt-medallion rounded-full">
+        <svg viewBox="0 0 200 200" class="mhb-spin-slow h-auto w-full" fill="none">
+          <defs>
+            <radialGradient id="mhb-coin-face" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" style="stop-color: var(--color-royal-navy);" />
+              <stop offset="100%" style="stop-color: var(--color-midnight);" />
+            </radialGradient>
+            <linearGradient id="mhb-coin-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color: var(--color-gold-bright);" />
+              <stop offset="55%" style="stop-color: var(--color-champagne);" />
+              <stop offset="100%" stop-color="#7D5E29" />
+            </linearGradient>
+          </defs>
+          <circle cx="100" cy="100" r="94" fill="url(#mhb-coin-face)" stroke="url(#mhb-coin-rim)" stroke-width="7" />
+          <circle cx="100" cy="100" r="78" stroke="var(--color-gold-bright)" stroke-opacity="0.55" stroke-width="2" />
+          <circle cx="100" cy="100" r="18" stroke="url(#mhb-coin-rim)" stroke-width="4" />
+          <circle cx="100" cy="100" r="7" fill="var(--color-gold-bright)" />
+          {spokes24.map((sp) => (
+            <>
+              <line x1={sp.x1} y1={sp.y1} x2={sp.x2} y2={sp.y2} stroke="url(#mhb-coin-rim)" stroke-width="2.4" stroke-linecap="round" />
+              <circle cx={sp.dx} cy={sp.dy} r="2.6" fill="var(--color-gold-bright)" />
+            </>
+          ))}
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Layer 4 (z-[5]): Targeted Center Legibility Scrim (protects headline & CTAs while keeping edge documents crisp) -->
+  <div class="mhb-center-scrim absolute inset-0 z-[5]"></div>
+</div>
+
+<style>
+  .mhb-root {
+    perspective: 1100px;
+    contain: layout paint;
+  }
+
+  .mhb-lighting {
+    background:
+      radial-gradient(ellipse 68% 44% at 84% 18%, color-mix(in srgb, var(--color-champagne) 22%, transparent), transparent 68%),
+      radial-gradient(ellipse 62% 46% at 16% 82%, color-mix(in srgb, var(--color-gold-bright) 18%, transparent), transparent 68%),
+      radial-gradient(ellipse 90% 60% at 50% 45%, color-mix(in srgb, var(--color-royal-navy) 52%, transparent), transparent 76%);
+  }
+
+  .mhb-grid {
+    -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 48%, #000 35%, transparent 92%);
+    mask-image: radial-gradient(ellipse 85% 75% at 50% 48%, #000 35%, transparent 92%);
+  }
+
+  .mhb-center-scrim {
+    background:
+      radial-gradient(
+        ellipse 82% 46% at 50% 46%,
+        color-mix(in srgb, var(--color-midnight) 78%, transparent) 0%,
+        color-mix(in srgb, var(--color-midnight) 52%, transparent) 54%,
+        color-mix(in srgb, var(--color-midnight) 12%, transparent) 84%,
+        transparent 100%
+      );
+  }
+
+  .mhb-slot {
+    position: absolute;
+    transform: translate3d(
+      calc(var(--mh-px, 0px) * var(--depth, 0.3)),
+      calc(var(--mh-py, 0px) * var(--depth, 0.3) + var(--mh-sy, 0px) * var(--depth, 0.3)),
+      0
+    );
+    will-change: transform;
+  }
+
+  .mhb-slot[data-depth="0.16"] { --depth: 0.16; }
+  .mhb-slot[data-depth="0.20"] { --depth: 0.20; }
+  .mhb-slot[data-depth="0.22"] { --depth: 0.22; }
+  .mhb-slot[data-depth="0.24"] { --depth: 0.24; }
+  .mhb-slot[data-depth="0.34"] { --depth: 0.34; }
+  .mhb-slot[data-depth="0.40"] { --depth: 0.40; }
+  .mhb-slot[data-depth="0.42"] { --depth: 0.42; }
+  .mhb-slot[data-depth="0.44"] { --depth: 0.44; }
+  .mhb-slot[data-depth="0.52"] { --depth: 0.52; }
+  .mhb-slot[data-depth="0.55"] { --depth: 0.55; }
+  .mhb-slot[data-depth="0.58"] { --depth: 0.58; }
+
+  .mhb-card-3d {
+    transform-style: preserve-3d;
+    box-shadow:
+      0 22px 44px -14px rgba(0, 0, 0, 0.68),
+      0 0 26px -6px color-mix(in srgb, var(--color-champagne) 32%, transparent);
+  }
+
+  .mhb-sheen {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      128deg,
+      rgba(255, 255, 255, 0.26) 0%,
+      rgba(255, 255, 255, 0.05) 36%,
+      transparent 56%
+    );
+  }
+
+  /* Distinct 3D spatial orientations */
+  .mhb-tilt-cert {
+    transform: perspective(900px) rotateX(10deg) rotateY(16deg) rotateZ(-11deg);
+  }
+  .mhb-tilt-pan {
+    transform: perspective(900px) rotateX(9deg) rotateY(-18deg) rotateZ(10deg);
+  }
+  .mhb-tilt-tax {
+    transform: perspective(900px) rotateX(6deg) rotateY(19deg) rotateZ(-8deg);
+  }
+  .mhb-tilt-licence {
+    transform: perspective(900px) rotateX(8deg) rotateY(-17deg) rotateZ(9deg);
+  }
+  .mhb-tilt-aadhaar {
+    transform: perspective(900px) rotateX(-9deg) rotateY(16deg) rotateZ(-8deg);
+  }
+  .mhb-tilt-legal {
+    transform: perspective(900px) rotateX(-7deg) rotateY(-16deg) rotateZ(10deg);
+  }
+  .mhb-tilt-docket {
+    transform: perspective(900px) rotateX(6deg) rotateY(14deg) rotateZ(7deg);
+  }
+  .mhb-tilt-chakra-halo {
+    transform: perspective(900px) rotateX(18deg) rotateY(-12deg);
+  }
+  .mhb-tilt-medallion {
+    transform: perspective(900px) rotateX(14deg) rotateY(-20deg);
+  }
+
+  /* GPU-only continuous floating + gentle rotation */
+  .mhb-float {
+    will-change: transform;
+  }
+
+  .mhb-float-a {
+    animation: mhb-drift-a 13s ease-in-out infinite alternate;
+    animation-delay: -2.4s;
+  }
+  .mhb-float-b {
+    animation: mhb-drift-b 11.5s ease-in-out infinite alternate;
+    animation-delay: -5.2s;
+  }
+  .mhb-float-c {
+    animation: mhb-drift-c 14.5s ease-in-out infinite alternate;
+    animation-delay: -7.1s;
+  }
+  .mhb-float-d {
+    animation: mhb-drift-d 12.5s ease-in-out infinite alternate;
+    animation-delay: -3.6s;
+  }
+  .mhb-float-slow {
+    animation: mhb-drift-slow 17s ease-in-out infinite alternate;
+    animation-delay: -4.5s;
+  }
+
+  .mhb-spin-slow {
+    animation: mhb-spin 38s linear infinite;
+    will-change: transform;
+  }
+  .mhb-spin-rev {
+    animation: mhb-spin 46s linear infinite reverse;
+    will-change: transform;
+  }
+
+  .mhb-mote {
+    position: absolute;
+    border-radius: 9999px;
+    animation: mhb-mote-pulse ease-in-out infinite alternate;
+    will-change: transform, opacity;
+  }
+  .mhb-mote-accent {
+    background: var(--color-champagne);
+    box-shadow: 0 0 10px var(--color-champagne);
+  }
+  .mhb-mote-bright {
+    background: var(--color-gold-bright);
+    box-shadow: 0 0 12px var(--color-gold-bright);
+  }
+
+  @keyframes mhb-drift-a {
+    0% { transform: translate3d(0, -8px, 0) rotate(-1.6deg); }
+    100% { transform: translate3d(5px, 10px, 0) rotate(2deg); }
+  }
+  @keyframes mhb-drift-b {
+    0% { transform: translate3d(-4px, 8px, 0) rotate(1.8deg); }
+    100% { transform: translate3d(5px, -10px, 0) rotate(-1.8deg); }
+  }
+  @keyframes mhb-drift-c {
+    0% { transform: translate3d(4px, -10px, 0) rotate(1.4deg); }
+    100% { transform: translate3d(-5px, 8px, 0) rotate(-2deg); }
+  }
+  @keyframes mhb-drift-d {
+    0% { transform: translate3d(-5px, -7px, 0) rotate(-1.5deg); }
+    100% { transform: translate3d(4px, 9px, 0) rotate(1.8deg); }
+  }
+  @keyframes mhb-drift-slow {
+    0% { transform: translate3d(0, -6px, 0); }
+    100% { transform: translate3d(0, 8px, 0); }
+  }
+  @keyframes mhb-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  @keyframes mhb-mote-pulse {
+    0% { transform: translate3d(0, 0, 0) scale(0.8); opacity: 0.25; }
+    100% { transform: translate3d(4px, -14px, 0) scale(1.25); opacity: 0.78; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mhb-float-a,
+    .mhb-float-b,
+    .mhb-float-c,
+    .mhb-float-d,
+    .mhb-float-slow,
+    .mhb-spin-slow,
+    .mhb-spin-rev,
+    .mhb-mote {
+      animation: none !important;
+    }
+  }
+</style>
+
+<script>
+  (() => {
+    const root = document.querySelector<HTMLElement>('[data-mobile-hero-bg]');
+    const hero = document.getElementById('hero');
+    if (!root || !hero) return;
+
+    const mqMobile = window.matchMedia('(max-width: 1023px)');
+    const mqReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    let rafId = 0;
+    let targetPx = 0;
+    let targetPy = 0;
+    let currPx = 0;
+    let currPy = 0;
+    let bound = false;
+
+    const applyParallax = () => {
+      rafId = 0;
+      if (!mqMobile.matches || mqReduce.matches) return;
+
+      const rect = hero.getBoundingClientRect();
+      if (rect.bottom < -60 || rect.top > window.innerHeight + 60) return;
+
+      const scrollProgress = Math.max(-1, Math.min(1, -rect.top / Math.max(1, rect.height)));
+      root.style.setProperty('--mh-sy', `${(scrollProgress * -44).toFixed(2)}px`);
+
+      currPx += (targetPx - currPx) * 0.14;
+      currPy += (targetPy - currPy) * 0.14;
+      root.style.setProperty('--mh-px', `${currPx.toFixed(2)}px`);
+      root.style.setProperty('--mh-py', `${currPy.toFixed(2)}px`);
+
+      if (Math.abs(targetPx - currPx) > 0.15 || Math.abs(targetPy - currPy) > 0.15) {
+        rafId = requestAnimationFrame(applyParallax);
+      }
+    };
+
+    const schedule = () => {
+      if (!rafId) rafId = requestAnimationFrame(applyParallax);
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      const nx = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
+      const ny = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
+      targetPx = -nx * 18;
+      targetPy = -ny * 14;
+      schedule();
+    };
+
+    const bind = () => {
+      if (bound || !mqMobile.matches || mqReduce.matches) return;
+      bound = true;
+      window.addEventListener('scroll', schedule, { passive: true });
+      window.addEventListener('pointermove', onPointerMove, { passive: true });
+      schedule();
+    };
+
+    const unbind = () => {
+      if (!bound) return;
+      bound = false;
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('pointermove', onPointerMove);
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      root.style.removeProperty('--mh-sy');
+      root.style.removeProperty('--mh-px');
+      root.style.removeProperty('--mh-py');
+    };
+
+    const sync = () => {
+      if (mqMobile.matches && !mqReduce.matches) bind();
+      else unbind();
+    };
+
+    sync();
+    mqMobile.addEventListener('change', sync);
+    mqReduce.addEventListener('change', sync);
+  })();
+</script>

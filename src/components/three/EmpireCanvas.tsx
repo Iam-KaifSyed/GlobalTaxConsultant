@@ -129,6 +129,7 @@ export default function EmpireCanvas() {
     if (nav.connection?.saveData) return;
     if (nav.connection?.effectiveType === '2g' || nav.connection?.effectiveType === 'slow-2g') return;
     if (!window.WebGLRenderingContext) return;
+    if (!window.matchMedia('(min-width: 1024px)').matches) return;
 
     // Progressive WebGL loading: render instant poster first; detect tier & hydrate 3D scene on interaction or idle
     let cancelled = false;
@@ -238,7 +239,7 @@ export default function EmpireCanvas() {
       };
 
       const anyStageVisible = isVisible(heroEl) || isVisible(journeyEl) || isVisible(ctaEl);
-      setRenderActive(!document.hidden && anyStageVisible);
+      setRenderActive(!document.hidden && anyStageVisible && window.innerWidth >= 1024);
 
       let nextStage = -1;
       if (isVisible(ctaEl)) {
@@ -356,16 +357,16 @@ export default function EmpireCanvas() {
         style={{ background: 'var(--theme-empire-aura)' }}
       />
 
-      {/* Immediate high-craft themed architectural poster before WebGL settles or on FALLBACK */}
+      {/* Immediate high-craft themed architectural poster before WebGL settles or on FALLBACK (desktop only) */}
       <EmpirePosterFallback
-        className={`pointer-events-none absolute inset-0 h-full w-full transition-opacity duration-700 ${
+        className={`pointer-events-none absolute inset-0 hidden h-full w-full transition-opacity duration-700 lg:block ${
           canvasReady && tier !== 'FALLBACK' ? 'opacity-0' : 'opacity-90'
         }`}
       />
 
       {shouldLoad && tier !== 'FALLBACK' && (
         <div
-          className={`absolute inset-0 transition-opacity duration-700 ${
+          className={`absolute inset-0 hidden transition-opacity duration-700 lg:block ${
             canvasReady ? 'opacity-100' : 'opacity-0'
           }`}
         >
