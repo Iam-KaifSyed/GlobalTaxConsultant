@@ -26,10 +26,11 @@ function tracePolygon(ctx: CanvasRenderingContext2D, pts: LonLat[], w: number, h
  * (albedo, raised-relief bump, roughness, and coastline/hub emissive) procedurally
  * from vector continent polygons with zero external image fetches.
  */
-export function createGlobeTextures(resolution: 'hd' | 'sd' = 'hd'): GlobeTextureSet {
-  const w = resolution === 'hd' ? 2048 : 1024;
-  const h = resolution === 'hd' ? 1024 : 512;
+export function createGlobeTextures(resolution: 'hd' | 'sd' | 'xs' = 'sd'): GlobeTextureSet {
+  const w = resolution === 'hd' ? 2048 : resolution === 'sd' ? 1024 : 512;
+  const h = w >> 1;
   const scale = w / 2048;
+  const aniso = resolution === 'hd' ? 4 : 2;
 
   // 1. Albedo Color Map
   const colorCanvas = document.createElement('canvas');
@@ -80,18 +81,24 @@ export function createGlobeTextures(resolution: 'hd' | 'sd' = 'hd'): GlobeTextur
     cCtx.stroke();
   }
 
-  // Subtle dot-matrix surface texture clipped to continents
+  // Subtle dot-matrix surface texture clipped to continents (1 pattern fill instead of nested pixel loops)
   cCtx.save();
   for (const poly of CONTINENT_POLYGONS) {
     tracePolygon(cCtx, poly, w, h);
   }
   cCtx.globalCompositeOperation = 'source-atop';
-  cCtx.fillStyle = 'rgba(201, 166, 107, 0.07)';
-  const step = Math.max(6, Math.round(10 * scale));
-  for (let y = 0; y < h; y += step) {
-    for (let x = 0; x < w; x += step) {
-      cCtx.fillRect(x, y, Math.max(1, 1.5 * scale), Math.max(1, 1.5 * scale));
-    }
+  const dotStep = Math.max(4, Math.round(8 * scale));
+  const dotSize = Math.max(1, Math.round(1.5 * scale));
+  const patCan = document.createElement('canvas');
+  patCan.width = dotStep;
+  patCan.height = dotStep;
+  const patCtx = patCan.getContext('2d')!;
+  patCtx.fillStyle = 'rgba(201, 166, 107, 0.08)';
+  patCtx.fillRect(0, 0, dotSize, dotSize);
+  const dotPattern = cCtx.createPattern(patCan, 'repeat');
+  if (dotPattern) {
+    cCtx.fillStyle = dotPattern;
+    cCtx.fillRect(0, 0, w, h);
   }
   cCtx.restore();
 
@@ -111,15 +118,15 @@ export function createGlobeTextures(resolution: 'hd' | 'sd' = 'hd'): GlobeTextur
   bCtx.fillStyle = '#181818';
   bCtx.fillRect(0, 0, w, h);
 
-  bCtx.save();
-  bCtx.shadowColor = '#ffffff';
-  bCtx.shadowBlur = 10 * scale;
+  bCtx.strokeStyle = 'rgba(235, 235, 235, 0.45)';
+  bCtx.lineWidth = Math.max(2, 6 * scale);
+  bCtx.lineJoin = 'round';
+  bCtx.fillStyle = '#D8D8D8';
   for (const poly of CONTINENT_POLYGONS) {
     tracePolygon(bCtx, poly, w, h);
-    bCtx.fillStyle = '#D8D8D8';
+    bCtx.stroke();
     bCtx.fill();
   }
-  bCtx.restore();
 
   tracePolygon(bCtx, INDIA_POLYGON, w, h);
   bCtx.fillStyle = '#F5F5F5';
@@ -182,17 +189,17 @@ export function createGlobeTextures(resolution: 'hd' | 'sd' = 'hd'): GlobeTextur
 
   const colorMap = new THREE.CanvasTexture(colorCanvas);
   colorMap.colorSpace = THREE.SRGBColorSpace;
-  colorMap.anisotropy = 8;
+  colorMap.anisotropy = aniso;
 
   const bumpMap = new THREE.CanvasTexture(bumpCanvas);
-  bumpMap.anisotropy = 4;
+  bumpMap.anisotropy = 2;
 
   const roughnessMap = new THREE.CanvasTexture(roughCanvas);
-  roughnessMap.anisotropy = 4;
+  roughnessMap.anisotropy = 2;
 
   const emissiveMap = new THREE.CanvasTexture(emissiveCanvas);
   emissiveMap.colorSpace = THREE.SRGBColorSpace;
-  emissiveMap.anisotropy = 4;
+  emissiveMap.anisotropy = 2;
 
   return {
     colorMap,

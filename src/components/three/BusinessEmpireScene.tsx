@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { TierConfig } from '../../lib/tier';
@@ -124,8 +124,9 @@ function DepthParticles({
 function GrowthTrajectory({ animated, accent }: { animated: boolean; accent: SceneAccentTokens }) {
   const pulse1Ref = useRef<THREE.Mesh>(null!);
   const pulse2Ref = useRef<THREE.Mesh>(null!);
+  const blueBarsRef = useRef<THREE.InstancedMesh>(null!);
 
-  const { curve, tubeGeo, barGeo } = useMemo(() => {
+  const { curve, tubeGeo, barGeo, pulseGeo } = useMemo(() => {
     const c = new THREE.CatmullRomCurve3([
       new THREE.Vector3(-1.08, -0.76, -0.22),
       new THREE.Vector3(-0.55, -0.36, -0.48),
@@ -133,15 +134,29 @@ function GrowthTrajectory({ animated, accent }: { animated: boolean; accent: Sce
       new THREE.Vector3(0.68, 0.58, -0.44),
       new THREE.Vector3(1.04, 0.96, -0.22),
     ]);
-    const tube = new THREE.TubeGeometry(c, 64, 0.014, 10, false);
+    const tube = new THREE.TubeGeometry(c, 40, 0.014, 8, false);
     const bar = createRoundedBoxGeo(0.085, 1, 0.085, 0.015, 0.005);
-    return { curve: c, tubeGeo: tube, barGeo: bar };
+    const pulse = new THREE.SphereGeometry(0.03, 10, 10);
+    return { curve: c, tubeGeo: tube, barGeo: bar, pulseGeo: pulse };
   }, []);
 
   useEffect(() => () => {
     tubeGeo.dispose();
     barGeo.dispose();
-  }, [tubeGeo, barGeo]);
+    pulseGeo.dispose();
+  }, [tubeGeo, barGeo, pulseGeo]);
+
+  useEffect(() => {
+    if (!blueBarsRef.current) return;
+    const dummy = new THREE.Object3D();
+    [0.18, 0.29, 0.42].forEach((h, idx) => {
+      dummy.position.set((idx - 1.5) * 0.115, h / 2, 0);
+      dummy.scale.set(1, h, 1);
+      dummy.updateMatrix();
+      blueBarsRef.current.setMatrixAt(idx, dummy.matrix);
+    });
+    blueBarsRef.current.instanceMatrix.needsUpdate = true;
+  }, []);
 
   useFrame((state) => {
     if (!animated) return;
@@ -153,41 +168,45 @@ function GrowthTrajectory({ animated, accent }: { animated: boolean; accent: Sce
   return (
     <group>
       <mesh geometry={tubeGeo}>
-        <meshPhysicalMaterial
+        <meshStandardMaterial
           color={accent.accentBright}
           emissive={accent.ringPrimary}
           emissiveIntensity={0.38}
           metalness={0.94}
           roughness={0.16}
-          clearcoat={0.5}
           envMapIntensity={1.6}
         />
       </mesh>
-      <mesh ref={pulse1Ref}>
-        <sphereGeometry args={[0.032, 14, 14]} />
+      <mesh ref={pulse1Ref} geometry={pulseGeo}>
         <meshBasicMaterial color={accent.pulseColor} />
       </mesh>
-      <mesh ref={pulse2Ref}>
-        <sphereGeometry args={[0.026, 12, 12]} />
+      <mesh ref={pulse2Ref} geometry={pulseGeo} scale={0.85}>
         <meshBasicMaterial color={accent.accentBright} />
       </mesh>
       {/* Ascending Beveled Glass & Accent-Capped Financial Columns */}
       <group position={[0.96, -0.78, 0.24]} rotation={[0, -0.45, 0]}>
-        {[0.18, 0.29, 0.42, 0.56].map((h, idx) => (
-          <group key={idx} position={[(idx - 1.5) * 0.115, h / 2, 0]}>
-            <mesh geometry={barGeo} scale={[1, h, 1]}>
-              <meshPhysicalMaterial
-                color={idx === 3 ? accent.ringPrimary : '#1D4476'}
-                metalness={idx === 3 ? 0.94 : 0.45}
-                roughness={0.16}
-                clearcoat={0.9}
-                emissive={idx === 3 ? accent.ringPrimary : '#13325A'}
-                emissiveIntensity={idx === 3 ? 0.28 : 0.15}
-                envMapIntensity={1.5}
-              />
-            </mesh>
-          </group>
-        ))}
+        <instancedMesh ref={blueBarsRef} args={[barGeo, undefined, 3]}>
+          <meshStandardMaterial
+            color="#1D4476"
+            metalness={0.5}
+            roughness={0.16}
+            emissive="#13325A"
+            emissiveIntensity={0.15}
+            envMapIntensity={1.5}
+          />
+        </instancedMesh>
+        <group position={[1.5 * 0.115, 0.28, 0]}>
+          <mesh geometry={barGeo} scale={[1, 0.56, 1]}>
+            <meshStandardMaterial
+              color={accent.ringPrimary}
+              metalness={0.94}
+              roughness={0.16}
+              emissive={accent.ringPrimary}
+              emissiveIntensity={0.28}
+              envMapIntensity={1.5}
+            />
+          </mesh>
+        </group>
       </group>
     </group>
   );
@@ -202,6 +221,9 @@ function BackgroundArchitecturalAccents({
   accent: SceneAccentTokens;
 }) {
   const groupRef = useRef<THREE.Group>(null!);
+  const geo = useMemo(() => new THREE.OctahedronGeometry(1, 0), []);
+  useEffect(() => () => geo.dispose(), [geo]);
+
   const items = useMemo(
     () => [
       { pos: [-3.2, 1.5, -2.6] as [number, number, number], s: [0.06, 0.24, 0.06] as [number, number, number], accent: true },
@@ -224,8 +246,7 @@ function BackgroundArchitecturalAccents({
   return (
     <group ref={groupRef}>
       {items.map((item, i) => (
-        <mesh key={i} position={item.pos} scale={item.s} rotation={[0.3, 0.5, 0.2]}>
-          <octahedronGeometry args={[1, 0]} />
+        <mesh key={i} geometry={geo} position={item.pos} scale={item.s} rotation={[0.3, 0.5, 0.2]}>
           <meshStandardMaterial
             color={item.accent ? accent.ringPrimary : accent.ringSecondary}
             metalness={0.85}
@@ -284,17 +305,44 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
   const isTablet = size.width >= 768 && size.width < 1024;
   const aspect = size.width / Math.max(1, size.height);
 
+  const [mountStep, setMountStep] = useState(0);
+
+  // Progressive multi-frame mount: split geometry/shader setup across frames to avoid main-thread long tasks
+  useEffect(() => {
+    let raf1 = 0;
+    let raf2 = 0;
+    let raf3 = 0;
+    raf1 = requestAnimationFrame(() => {
+      setMountStep(1);
+      raf2 = requestAnimationFrame(() => {
+        setMountStep(2);
+        raf3 = requestAnimationFrame(() => setMountStep(3));
+      });
+    });
+    return () => {
+      cancelAnimationFrame(raf1);
+      cancelAnimationFrame(raf2);
+      cancelAnimationFrame(raf3);
+    };
+  }, []);
+
   // Baseline physical textures created once; only plinth compass rings update on theme switch
   const textures = useMemo(
     () => createEmpireTextures(config.textureRes, initialAccentRef.current),
     [config.textureRes],
   );
-  const globeTextures = useMemo(() => createGlobeTextures('sd'), []);
+  const globeTextures = useMemo(
+    () => (mountStep >= 2 ? createGlobeTextures('xs') : null),
+    [mountStep >= 2],
+  );
 
   useEffect(() => () => {
     textures.dispose();
-    globeTextures.dispose();
-  }, [textures, globeTextures]);
+  }, [textures]);
+
+  useEffect(() => () => {
+    globeTextures?.dispose();
+  }, [globeTextures]);
 
   useEffect(() => {
     if (appliedThemeIdRef.current === theme.id) return;
@@ -304,7 +352,7 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
   }, [theme.id, accent, textures, invalidate]);
 
   useEffect(() => {
-    if (!config.enableEnv) {
+    if (!config.enableEnv || mountStep < 1) {
       scene.environment = null;
       return;
     }
@@ -315,7 +363,7 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
       scene.environment = null;
       rt.dispose();
     };
-  }, [gl, scene, config.enableEnv, accent, invalidate]);
+  }, [gl, scene, config.enableEnv, accent, invalidate, mountStep >= 1]);
 
   useEffect(() => {
     return () => {
@@ -561,54 +609,81 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
       <directionalLight position={[5.5, 6.2, 5.2]} intensity={PHYSICAL_BASELINE.keyIntensity} color={PHYSICAL_BASELINE.keyLight} />
       <directionalLight position={[-6, 2.2, -4]} intensity={accent.rimIntensity} color={accent.rimLight} />
       <directionalLight position={[0, -4, 3.5]} intensity={accent.bounceIntensity} color={accent.bounceLight} />
-      <pointLight ref={keySpotRef} position={[1.2, 1.4, 4.2]} intensity={PHYSICAL_BASELINE.spotIntensity} color={PHYSICAL_BASELINE.spotLight} distance={12} />
-      <pointLight ref={sweepLightRef} position={[3.5, 2.2, 3.5]} intensity={accent.sweepIntensity} color={accent.sweepLight} distance={14} />
+      {config.highDetail && (
+        <pointLight ref={keySpotRef} position={[1.2, 1.4, 4.2]} intensity={PHYSICAL_BASELINE.spotIntensity} color={PHYSICAL_BASELINE.spotLight} distance={12} />
+      )}
+      {config.tier !== 'LOW' && (
+        <pointLight ref={sweepLightRef} position={[3.5, 2.2, 3.5]} intensity={accent.sweepIntensity} color={accent.sweepLight} distance={14} />
+      )}
 
       <group ref={worldRef} scale={worldScale}>
         {/* Architectural Backdrop Meridian Halo (Selective Orbital Rings) */}
         <mesh position={[0, 0.22, -0.52]} rotation={[0.16, 0, 0]}>
-          <torusGeometry args={[1.76, 0.007, 12, 120]} />
+          <torusGeometry args={[1.76, 0.007, 8, 72]} />
           <meshStandardMaterial color={accent.ringPrimary} metalness={0.92} roughness={0.2} transparent opacity={0.42} />
         </mesh>
         <mesh position={[0, 0.22, -0.52]} rotation={[1.42, 0.28, 0]}>
-          <torusGeometry args={[1.98, 0.0045, 10, 120]} />
+          <torusGeometry args={[1.98, 0.0045, 8, 72]} />
           <meshStandardMaterial color={accent.ringSecondary} metalness={0.82} roughness={0.24} transparent opacity={0.28} />
         </mesh>
 
         {/* Centerpiece: Realistic Glass Corporate Skyline + Selective Growth Trajectory */}
         <group ref={skylineWrapRef}>
-          <GlassCorporateSkyline textures={textures} animated={isAnimated} accent={accent} />
+          <GlassCorporateSkyline
+            textures={textures}
+            animated={isAnimated}
+            accent={accent}
+            highDetail={config.highDetail}
+            showMullions={config.tier !== 'LOW'}
+          />
           <GrowthTrajectory animated={isAnimated} accent={accent} />
         </group>
 
         {/* Stage 02 Satellite: Realistic Cotton-Paper Charter Certificate + Gold Seal */}
-        <group ref={charterRef} position={[-1.36, 0.44, 0.36]}>
-          <PaperCharterCertificate textures={textures} />
-        </group>
+        {mountStep >= 1 && (
+          <group ref={charterRef} position={[-1.36, 0.44, 0.36]}>
+            <PaperCharterCertificate textures={textures} />
+          </group>
+        )}
 
         {/* Stage 03 Satellite: Realistic Financial Calculator + Tax Ledger */}
-        <group ref={calcRef} position={[-1.24, -0.42, 0.52]}>
-          <FinancialCalculatorAndLedger textures={textures} accent={accent} />
-        </group>
+        {mountStep >= 1 && (
+          <group ref={calcRef} position={[-1.24, -0.42, 0.52]}>
+            <FinancialCalculatorAndLedger textures={textures} accent={accent} />
+          </group>
+        )}
 
         {/* Stage 04 Satellite: CNC-Milled Metallic Compliance Shield (Selective Shield Details) */}
-        <group ref={shieldRef} position={[1.36, 0.34, 0.42]}>
-          <MetallicComplianceShield accent={accent} />
-        </group>
+        {mountStep >= 2 && (
+          <group ref={shieldRef} position={[1.36, 0.34, 0.42]}>
+            <MetallicComplianceShield accent={accent} highDetail={config.highDetail} />
+          </group>
+        )}
 
         {/* Stage 05 Satellite: Trade Armillary (Selective Orbital Rings + Realistic Earth) */}
-        <group ref={meridianRef} position={[1.18, 0.94, -0.42]}>
-          <InternationalTradeArmillary globeTextures={globeTextures} animated={isAnimated} accent={accent} />
-        </group>
+        {mountStep >= 2 && globeTextures && (
+          <group ref={meridianRef} position={[1.18, 0.94, -0.42]}>
+            <InternationalTradeArmillary
+              globeTextures={globeTextures}
+              animated={isAnimated}
+              accent={accent}
+              sphereSegments={config.sphereSegments}
+            />
+          </group>
+        )}
 
         {/* Stage 06 Satellite: Realistic Unibody Executive Laptop & Titanium Smartphone */}
-        <group ref={digitalRef} position={[1.26, -0.44, -0.28]}>
-          <ExecutiveDigitalDevices textures={textures} accent={accent} />
-        </group>
+        {mountStep >= 3 && (
+          <group ref={digitalRef} position={[1.26, -0.44, -0.28]}>
+            <ExecutiveDigitalDevices textures={textures} accent={accent} />
+          </group>
+        )}
       </group>
 
-      {config.enableArtifacts && <BackgroundArchitecturalAccents animated={isAnimated} accent={accent} />}
-      {config.enableSparkles && (
+      {mountStep >= 3 && config.enableArtifacts && (
+        <BackgroundArchitecturalAccents animated={isAnimated} accent={accent} />
+      )}
+      {mountStep >= 3 && config.enableSparkles && (
         <DepthParticles
           count={config.pointsCount}
           enabled={isAnimated}

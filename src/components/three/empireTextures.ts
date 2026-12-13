@@ -24,15 +24,25 @@ function makeCanvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingCo
   return [c, c.getContext('2d')!];
 }
 
-function drawPaperGrain(ctx: CanvasRenderingContext2D, w: number, h: number, alpha = 0.04) {
-  ctx.save();
-  for (let i = 0; i < 2400; i++) {
-    const x = ((i * 7919) % 1000) * 0.001 * w;
-    const y = ((i * 6271) % 1000) * 0.001 * h;
+function createPaperGrainPattern(ctx: CanvasRenderingContext2D, alpha = 0.04): CanvasPattern | null {
+  const tile = 128;
+  const [gCan, gCtx] = makeCanvas(tile, tile);
+  for (let i = 0; i < 140; i++) {
+    const x = (i * 7919) % tile;
+    const y = (i * 6271) % tile;
     const len = 1 + ((i * 17) % 3);
-    ctx.fillStyle = i % 2 === 0 ? `rgba(120, 98, 66, ${alpha})` : `rgba(255, 255, 255, ${alpha * 1.4})`;
-    ctx.fillRect(x, y, len, 1);
+    gCtx.fillStyle = i % 2 === 0 ? `rgba(120, 98, 66, ${alpha})` : `rgba(255, 255, 255, ${alpha * 1.4})`;
+    gCtx.fillRect(x, y, len, 1);
   }
+  return ctx.createPattern(gCan, 'repeat');
+}
+
+function drawPaperGrain(ctx: CanvasRenderingContext2D, w: number, h: number, alpha = 0.04) {
+  const pat = createPaperGrainPattern(ctx, alpha);
+  if (!pat) return;
+  ctx.save();
+  ctx.fillStyle = pat;
+  ctx.fillRect(0, 0, w, h);
   ctx.restore();
 }
 
@@ -100,40 +110,43 @@ export function createEmpireTextures(
   res: 'hd' | 'sd' = 'hd',
   accent: SceneAccentTokens = THEMES[DEFAULT_THEME_ID].scene,
 ): EmpireTextures {
-  const size = res === 'hd' ? 1024 : 512;
+  const size = res === 'hd' ? 768 : 384;
   const s = size / 1024;
+  const facadeSize = res === 'hd' ? 512 : 256;
+  const facadeS = facadeSize / 1024;
+  const anisoMain = res === 'hd' ? 4 : 2;
 
   // ---------------------------------------------------------------------------
   // 1. Architectural Curtain-Wall Glass Facade (Realistic Royal Gold Baseline)
   // ---------------------------------------------------------------------------
-  const [fCan, fCtx] = makeCanvas(size, size);
-  const [eCan, eCtx] = makeCanvas(size, size);
-  const [bCan, bCtx] = makeCanvas(size, size);
-  const [rCan, rCtx] = makeCanvas(size, size);
+  const [fCan, fCtx] = makeCanvas(facadeSize, facadeSize);
+  const [eCan, eCtx] = makeCanvas(facadeSize, facadeSize);
+  const [bCan, bCtx] = makeCanvas(facadeSize, facadeSize);
+  const [rCan, rCtx] = makeCanvas(facadeSize, facadeSize);
 
   fCtx.fillStyle = '#091526';
-  fCtx.fillRect(0, 0, size, size);
+  fCtx.fillRect(0, 0, facadeSize, facadeSize);
   eCtx.fillStyle = '#000000';
-  eCtx.fillRect(0, 0, size, size);
+  eCtx.fillRect(0, 0, facadeSize, facadeSize);
   bCtx.fillStyle = '#D8D8D8';
-  bCtx.fillRect(0, 0, size, size);
+  bCtx.fillRect(0, 0, facadeSize, facadeSize);
   rCtx.fillStyle = '#5C5C5C';
-  rCtx.fillRect(0, 0, size, size);
+  rCtx.fillRect(0, 0, facadeSize, facadeSize);
 
   const cols = 8;
   const rows = 14;
-  const cellW = size / cols;
-  const cellH = size / rows;
+  const cellW = facadeSize / cols;
+  const cellH = facadeSize / rows;
   const mulX = cellW * 0.08;
   const mulY = cellH * 0.12;
 
   for (let r = 0; r < rows; r++) {
     const floorY = r * cellH;
     fCtx.fillStyle = '#0D1E36';
-    fCtx.fillRect(0, floorY, size, cellH * 0.24);
+    fCtx.fillRect(0, floorY, facadeSize, cellH * 0.24);
     if (r % 4 === 0) {
       fCtx.fillStyle = '#8F7143';
-      fCtx.fillRect(0, floorY + cellH * 0.06, size, Math.max(1, cellH * 0.05));
+      fCtx.fillRect(0, floorY + cellH * 0.06, facadeSize, Math.max(1, cellH * 0.05));
     }
 
     for (let c = 0; c < cols; c++) {
@@ -182,7 +195,7 @@ export function createEmpireTextures(
       }
 
       fCtx.fillStyle = 'rgba(10, 22, 38, 0.6)';
-      fCtx.fillRect(gx + gw * 0.5, gy, Math.max(1, 1.5 * s), gh);
+      fCtx.fillRect(gx + gw * 0.5, gy, Math.max(1, 1.5 * facadeS), gh);
     }
   }
 
@@ -190,7 +203,7 @@ export function createEmpireTextures(
   facadeMap.wrapS = THREE.RepeatWrapping;
   facadeMap.wrapT = THREE.RepeatWrapping;
   facadeMap.colorSpace = THREE.SRGBColorSpace;
-  facadeMap.anisotropy = 8;
+  facadeMap.anisotropy = anisoMain;
 
   const facadeEmissive = new THREE.CanvasTexture(eCan);
   facadeEmissive.wrapS = THREE.RepeatWrapping;
@@ -382,10 +395,10 @@ export function createEmpireTextures(
 
   const certificateMap = new THREE.CanvasTexture(cCan);
   certificateMap.colorSpace = THREE.SRGBColorSpace;
-  certificateMap.anisotropy = 8;
+  certificateMap.anisotropy = anisoMain;
 
   const certificateBump = new THREE.CanvasTexture(cbCan);
-  certificateBump.anisotropy = 4;
+  certificateBump.anisotropy = 2;
 
   // ---------------------------------------------------------------------------
   // 3. Taxation & Financial Computation Ledger Paper Texture
@@ -453,7 +466,7 @@ export function createEmpireTextures(
 
   const taxLedgerMap = new THREE.CanvasTexture(lCan);
   taxLedgerMap.colorSpace = THREE.SRGBColorSpace;
-  taxLedgerMap.anisotropy = 8;
+  taxLedgerMap.anisotropy = anisoMain;
 
   // ---------------------------------------------------------------------------
   // 4. Financial Calculator LCD Display Texture
@@ -492,7 +505,7 @@ export function createEmpireTextures(
 
   const calcScreenMap = new THREE.CanvasTexture(csCan);
   calcScreenMap.colorSpace = THREE.SRGBColorSpace;
-  calcScreenMap.anisotropy = 4;
+  calcScreenMap.anisotropy = 2;
 
   // ---------------------------------------------------------------------------
   // 5. Executive Laptop Dark Analytics & Commerce Dashboard Texture
@@ -608,7 +621,7 @@ export function createEmpireTextures(
 
   const laptopScreenMap = new THREE.CanvasTexture(lpCan);
   laptopScreenMap.colorSpace = THREE.SRGBColorSpace;
-  laptopScreenMap.anisotropy = 8;
+  laptopScreenMap.anisotropy = anisoMain;
 
   // ---------------------------------------------------------------------------
   // 6. Companion Smartphone Screen Texture
@@ -655,17 +668,19 @@ export function createEmpireTextures(
 
   const phoneScreenMap = new THREE.CanvasTexture(phCan);
   phoneScreenMap.colorSpace = THREE.SRGBColorSpace;
-  phoneScreenMap.anisotropy = 4;
+  phoneScreenMap.anisotropy = 2;
 
   // ---------------------------------------------------------------------------
   // 7. Architectural Obsidian Plinth Compass Paving (Selective Accent Rings)
   // ---------------------------------------------------------------------------
-  const [pCan, pCtx] = makeCanvas(size, size);
-  drawPlinthCompass(pCtx, size, s, accent);
+  const plinthSize = res === 'hd' ? 512 : 384;
+  const plinthS = plinthSize / 1024;
+  const [pCan, pCtx] = makeCanvas(plinthSize, plinthSize);
+  drawPlinthCompass(pCtx, plinthSize, plinthS, accent);
 
   const plinthMap = new THREE.CanvasTexture(pCan);
   plinthMap.colorSpace = THREE.SRGBColorSpace;
-  plinthMap.anisotropy = 4;
+  plinthMap.anisotropy = 2;
 
   return {
     facadeMap,
@@ -680,7 +695,7 @@ export function createEmpireTextures(
     phoneScreenMap,
     plinthMap,
     updatePlinth: (nextAccent: SceneAccentTokens) => {
-      drawPlinthCompass(pCtx, size, s, nextAccent);
+      drawPlinthCompass(pCtx, plinthSize, plinthS, nextAccent);
       plinthMap.needsUpdate = true;
     },
     dispose: () => {

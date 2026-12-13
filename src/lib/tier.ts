@@ -6,6 +6,8 @@ export type Tier = 'ULTRA' | 'HIGH' | 'MEDIUM' | 'LOW' | 'FALLBACK';
 export interface TierConfig {
   tier: Tier;
   dpr: number;
+  antialias: boolean;
+  highDetail: boolean;
   sphereSegments: [number, number];
   textureRes: 'hd' | 'sd';
   pointsCount: number;
@@ -23,9 +25,11 @@ const configs: Record<Tier, TierConfig> = {
   ULTRA: {
     tier: 'ULTRA',
     dpr: 1.75,
-    sphereSegments: [72, 72],
+    antialias: true,
+    highDetail: true,
+    sphereSegments: [32, 24],
     textureRes: 'hd',
-    pointsCount: 220,
+    pointsCount: 180,
     arcs: 7,
     enableFloat: true,
     enableSparkles: true,
@@ -37,9 +41,11 @@ const configs: Record<Tier, TierConfig> = {
   HIGH: {
     tier: 'HIGH',
     dpr: 1.5,
-    sphereSegments: [56, 56],
+    antialias: true,
+    highDetail: true,
+    sphereSegments: [28, 22],
     textureRes: 'hd',
-    pointsCount: 160,
+    pointsCount: 130,
     arcs: 6,
     enableFloat: true,
     enableSparkles: true,
@@ -51,9 +57,11 @@ const configs: Record<Tier, TierConfig> = {
   MEDIUM: {
     tier: 'MEDIUM',
     dpr: 1.25,
-    sphereSegments: [40, 40],
+    antialias: false,
+    highDetail: false,
+    sphereSegments: [22, 18],
     textureRes: 'sd',
-    pointsCount: 90,
+    pointsCount: 70,
     arcs: 4,
     enableFloat: true,
     enableSparkles: false,
@@ -65,7 +73,9 @@ const configs: Record<Tier, TierConfig> = {
   LOW: {
     tier: 'LOW',
     dpr: 1,
-    sphereSegments: [32, 32],
+    antialias: false,
+    highDetail: false,
+    sphereSegments: [18, 14],
     textureRes: 'sd',
     pointsCount: 0,
     arcs: 3,
@@ -79,7 +89,9 @@ const configs: Record<Tier, TierConfig> = {
   FALLBACK: {
     tier: 'FALLBACK',
     dpr: 1,
-    sphereSegments: [16, 16],
+    antialias: false,
+    highDetail: false,
+    sphereSegments: [12, 12],
     textureRes: 'sd',
     pointsCount: 0,
     arcs: 0,
@@ -119,18 +131,7 @@ export function detectTier(): Tier {
   if (nav.connection?.saveData) return 'FALLBACK';
   if (nav.connection?.effectiveType === '2g' || nav.connection?.effectiveType === 'slow-2g') return 'FALLBACK';
 
-  // WebGL availability probe
-  let webglOk = false;
-  try {
-    const canvas = document.createElement('canvas');
-    webglOk = !!(
-      window.WebGLRenderingContext &&
-      (canvas.getContext('webgl2') || canvas.getContext('webgl') || canvas.getContext('experimental-webgl'))
-    );
-  } catch {
-    webglOk = false;
-  }
-  if (!webglOk) return 'FALLBACK';
+  if (!window.WebGLRenderingContext) return 'FALLBACK';
 
   const cores = navigator.hardwareConcurrency ?? 4;
   const memory = nav.deviceMemory ?? 8;

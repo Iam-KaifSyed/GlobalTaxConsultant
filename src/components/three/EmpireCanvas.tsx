@@ -36,6 +36,7 @@ const LazySceneCanvas = lazy(async () => {
       active,
       onReady,
       onContextLost,
+      onSoftwareRenderer,
     }: {
       config: ReturnType<typeof tierConfig>;
       stateRef: React.MutableRefObject<EmpireSceneState>;
@@ -43,12 +44,13 @@ const LazySceneCanvas = lazy(async () => {
       active: boolean;
       onReady: () => void;
       onContextLost: () => void;
+      onSoftwareRenderer: () => void;
     }) {
       return (
         <Canvas
-          dpr={config.dpr}
+          dpr={[1, config.dpr]}
           camera={{ position: [0, 1.35, 9.2], fov: 38 }}
-          gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+          gl={{ antialias: config.antialias, alpha: true, powerPreference: 'high-performance' }}
           frameloop={active ? config.frameloop : 'never'}
           style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
           onCreated={({ gl, invalidate }) => {
@@ -57,6 +59,17 @@ const LazySceneCanvas = lazy(async () => {
             if (!ctx || ctx.isContextLost()) {
               onContextLost();
               return;
+            }
+            try {
+              const dbg = ctx.getExtension('WEBGL_debug_renderer_info');
+              if (dbg) {
+                const rendererStr = String(ctx.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '');
+                if (/swiftshader|llvmpipe|software|basic render driver/i.test(rendererStr)) {
+                  onSoftwareRenderer();
+                }
+              }
+            } catch {
+              // Ignore restricted WebGL debug extension queries
             }
             gl.setClearColor(0x000000, 0);
             gl.toneMapping = THREE.ACESFilmicToneMapping;
@@ -109,13 +122,67 @@ export default function EmpireCanvas() {
   useEffect(() => {
     const rm = isReducedMotionPreferred();
     setReducedMotion(rm);
-    const detected = detectTier();
-    setTier(detected);
-    if (detected === 'FALLBACK') return;
 
-    // Load immediately after initial paint frame for unmistakable instant impact
-    const raf = requestAnimationFrame(() => setShouldLoad(true));
-    return () => cancelAnimationFrame(raf);
+    const nav = navigator as Navigator & {
+      connection?: { saveData?: boolean; effectiveType?: string };
+    };
+    if (nav.connection?.saveData) return;
+    if (nav.connection?.effectiveType === '2g' || nav.connection?.effectiveType === 'slow-2g') return;
+    if (!window.WebGLRenderingContext) return;
+
+    // Progressive WebGL loading: render instant poster first; detect tier & hydrate 3D scene on interaction or idle
+    let cancelled = false;
+    let timerId: number | undefined;
+    let idleId: number | undefined;
+    let loaded = false;
+
+    const triggerLoad = () => {
+      if (cancelled || loaded) return;
+      loaded = true;
+      cleanupListeners();
+      const detected = detectTier();
+      setTier(detected);
+      if (detected !== 'FALLBACK') {
+        setShouldLoad(true);
+      }
+    };
+
+    const onInteract = () => triggerLoad();
+    const interactionEvents: (keyof WindowEventMap)[] = ['pointerdown', 'pointermove', 'touchstart', 'wheel', 'scroll', 'keydown'];
+
+    const cleanupListeners = () => {
+      interactionEvents.forEach((ev) => window.removeEventListener(ev, onInteract));
+      window.removeEventListener('load', scheduleAuto);
+      if (timerId !== undefined) window.clearTimeout(timerId);
+      const w = window as Window & { cancelIdleCallback?: (id: number) => void };
+      if (idleId !== undefined && w.cancelIdleCallback) w.cancelIdleCallback(idleId);
+    };
+
+    const scheduleAuto = () => {
+      if (cancelled || loaded) return;
+      timerId = window.setTimeout(() => {
+        if (cancelled || loaded) return;
+        const w = window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number };
+        if (w.requestIdleCallback) {
+          idleId = w.requestIdleCallback(triggerLoad, { timeout: 1000 });
+        } else {
+          triggerLoad();
+        }
+      }, 5500);
+    };
+
+    interactionEvents.forEach((ev) => window.addEventListener(ev, onInteract, { passive: true, once: true }));
+
+    if (document.readyState === 'complete') {
+      scheduleAuto();
+    } else {
+      window.addEventListener('load', scheduleAuto, { once: true });
+    }
+
+    return () => {
+      cancelled = true;
+      cleanupListeners();
+    };
   }, []);
 
   useEffect(() => {
@@ -136,16 +203,31 @@ export default function EmpireCanvas() {
   // Track active stage (-1 hero, 0..6 journey chapters, 7 final CTA) & canvas visibility
   useEffect(() => {
     let raf = 0;
+    const heroEl = document.getElementById('hero');
+    const ctaEl = document.getElementById('final-cta');
+    const heroStageEl = document.querySelector<HTMLElement>('[data-hero-stage]');
+    let journeyEl = document.getElementById('journey');
+    let cards: HTMLElement[] = journeyEl
+      ? Array.from(journeyEl.querySelectorAll<HTMLElement>('[data-journey-chapter]'))
+      : [];
+
+    const refreshJourneyCache = () => {
+      if (!journeyEl || cards.length === 0) {
+        journeyEl = document.getElementById('journey');
+        cards = journeyEl
+          ? Array.from(journeyEl.querySelectorAll<HTMLElement>('[data-journey-chapter]'))
+          : [];
+      }
+    };
+
     const updateStage = () => {
       raf = 0;
+      refreshJourneyCache();
       const prevStage = stateRef.current.stage;
       const scrollY = window.scrollY;
       const docMax = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       stateRef.current.scrollRatio = Math.min(1, Math.max(0, scrollY / docMax));
 
-      const heroEl = document.getElementById('hero');
-      const journeyEl = document.getElementById('journey');
-      const ctaEl = document.getElementById('final-cta');
       const vh = window.innerHeight;
 
       const isVisible = (el: HTMLElement | null) => {
@@ -163,26 +245,24 @@ export default function EmpireCanvas() {
       } else if (journeyEl) {
         const jr = journeyEl.getBoundingClientRect();
         if (jr.top < vh * 0.65 && jr.bottom > vh * 0.25) {
-          const cards = journeyEl.querySelectorAll<HTMLElement>('[data-journey-chapter]');
           let bestIdx = 0;
           let bestDist = Infinity;
           const centerY = vh * 0.48;
-          cards.forEach((card, idx) => {
-            const cr = card.getBoundingClientRect();
+          for (let idx = 0; idx < cards.length; idx++) {
+            const cr = cards[idx].getBoundingClientRect();
             const mid = (cr.top + cr.bottom) * 0.5;
             const dist = Math.abs(mid - centerY);
             if (dist < bestDist) {
               bestDist = dist;
               bestIdx = idx;
             }
-          });
+          }
           nextStage = bestIdx;
         }
       }
 
       stateRef.current.stage = nextStage;
       if (nextStage === -1 && window.innerWidth < 1024) {
-        const heroStageEl = document.querySelector<HTMLElement>('[data-hero-stage]');
         if (heroStageEl) {
           const sr = heroStageEl.getBoundingClientRect();
           const centerY = (sr.top + sr.bottom) * 0.5;
@@ -211,6 +291,7 @@ export default function EmpireCanvas() {
     window.addEventListener('resize', scheduleUpdate, { passive: true });
     window.addEventListener('hashchange', scheduleUpdate);
     window.addEventListener('load', scheduleUpdate);
+    document.addEventListener('astro:hydrate', scheduleUpdate, true);
     document.addEventListener('visibilitychange', scheduleUpdate);
     return () => {
       ro?.disconnect();
@@ -218,14 +299,15 @@ export default function EmpireCanvas() {
       window.removeEventListener('resize', scheduleUpdate);
       window.removeEventListener('hashchange', scheduleUpdate);
       window.removeEventListener('load', scheduleUpdate);
+      document.removeEventListener('astro:hydrate', scheduleUpdate, true);
       document.removeEventListener('visibilitychange', scheduleUpdate);
       if (raf) cancelAnimationFrame(raf);
     };
   }, []);
 
-  // FPS watchdog: step down one tier if sustained <22fps over 3s (never drop below MEDIUM frameloop:'always')
+  // FPS watchdog: step down tier if sustained <22fps over 2s
   useEffect(() => {
-    if (!shouldLoad || !canvasReady || tier === 'FALLBACK' || tier === 'LOW' || tier === 'MEDIUM' || !renderActive) return;
+    if (!shouldLoad || !canvasReady || tier === 'FALLBACK' || tier === 'LOW' || !renderActive) return;
     fpsRef.current.frames = 0;
     fpsRef.current.last = performance.now();
 
@@ -235,7 +317,7 @@ export default function EmpireCanvas() {
       const now = performance.now();
       const s = fpsRef.current;
       s.frames += 1;
-      if (now - s.last >= 3000) {
+      if (now - s.last >= 2000) {
         const fps = (s.frames * 1000) / (now - s.last);
         s.frames = 0;
         s.last = now;
@@ -244,6 +326,7 @@ export default function EmpireCanvas() {
           setTier((prev) => {
             if (prev === 'ULTRA') return 'HIGH';
             if (prev === 'HIGH') return 'MEDIUM';
+            if (prev === 'MEDIUM') return 'LOW';
             return prev;
           });
         }
@@ -257,6 +340,9 @@ export default function EmpireCanvas() {
   const handleContextLost = useCallback(() => {
     setCanvasReady(false);
     setTier('FALLBACK');
+  }, []);
+  const handleSoftwareRenderer = useCallback(() => {
+    setTier('LOW');
   }, []);
 
   const config = tierConfig(tier, reducedMotion);
@@ -291,6 +377,7 @@ export default function EmpireCanvas() {
                 active={renderActive}
                 onReady={handleReady}
                 onContextLost={handleContextLost}
+                onSoftwareRenderer={handleSoftwareRenderer}
               />
             </Suspense>
           </SceneErrorBoundary>

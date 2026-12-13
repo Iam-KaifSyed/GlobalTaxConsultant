@@ -122,13 +122,3 @@ export const GLOBAL_HUBS: HubNode[] = [
   { name: 'New York', lat: 40.71, lon: -74.0 },
   { name: 'San Francisco', lat: 37.77, lon: -122.42 },
 ];
-
-export const ARC_CONNECTIONS: [number, number][] = [
-  [0, 5], // New Delhi -> London
-  [1, 3], // Mumbai -> Dubai
-  [2, 4], // Bengaluru -> Singapore
-  [0, 7], // New Delhi -> Tokyo
-  [1, 9], // Mumbai -> New York
-  [2, 8], // Bengaluru -> Sydney
-  [0, 6], // New Delhi -> Frankfurt
-];

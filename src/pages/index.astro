@@ -44,8 +44,8 @@ const orgSchema = {
   <EmpireCanvas client:load />
 
   <!-- Smooth Scroll & Scroll Choreography -->
-  <SmoothScroll client:only="react" />
-  <ScrollAnimations client:only="react" />
+  <SmoothScroll client:idle />
+  <ScrollAnimations client:idle />
 
   <!-- 1. HERO: Full-Viewport Integrated 3D + Asymmetric 40/60 Editorial Composition -->
   <section
@@ -98,7 +98,7 @@ const orgSchema = {
   <TrustMarquee />
 
   <!-- 3. CINEMATIC 7-CHAPTER BUSINESS JOURNEY (Persistent WebGL Backdrop) -->
-  <BusinessJourney client:load />
+  <BusinessJourney client:visible />
 
   <!-- 4. INTERACTIVE 3D-FLIP 12-SERVICE EXPLORER -->
   <ServicesExplorer client:visible />

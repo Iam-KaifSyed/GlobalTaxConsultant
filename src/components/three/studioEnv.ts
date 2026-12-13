@@ -16,7 +16,6 @@ export function createStudioEnvironment(
   accent: SceneAccentTokens = THEMES[DEFAULT_THEME_ID].scene,
 ): THREE.WebGLRenderTarget {
   const pmrem = new THREE.PMREMGenerator(renderer);
-  pmrem.compileEquirectangularShader();
 
   const envScene = new THREE.Scene();
   envScene.background = new THREE.Color(PHYSICAL_BASELINE.envBg);

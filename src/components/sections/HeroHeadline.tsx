@@ -1,10 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowRight, Sparkles } from 'lucide-react';
 import { heroContent } from '../../lib/config/content';
-
-gsap.registerPlugin(ScrollTrigger);
 
 interface Props {
   ctaHref: string;
@@ -229,11 +226,17 @@ export default function HeroHeadline({ ctaHref, ctaExternal }: Props) {
         );
       }
 
-      // Smooth upward parallax drift as visitor scrolls past Hero
-      if (wrapRef.current) {
+      // Defer ScrollTrigger import so it doesn't block critical hero hydration
+      let parallaxCancelled = false;
+      let parallaxTween: gsap.core.Tween | undefined;
+      const bindParallax = () => {
+        if (parallaxCancelled || !wrapRef.current) return;
         const heroTrigger = wrapRef.current.closest('#hero') ?? document.getElementById('hero');
-        if (heroTrigger) {
-          gsap.to(wrapRef.current, {
+        if (!heroTrigger) return;
+        import('gsap/ScrollTrigger').then(({ ScrollTrigger }) => {
+          if (parallaxCancelled || !wrapRef.current) return;
+          gsap.registerPlugin(ScrollTrigger);
+          parallaxTween = gsap.to(wrapRef.current, {
             y: -28,
             opacity: 0.35,
             ease: 'none',
@@ -244,8 +247,28 @@ export default function HeroHeadline({ ctaHref, ctaExternal }: Props) {
               scrub: 1.2,
             },
           });
-        }
+        });
+      };
+
+      const w = window as Window & {
+        requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+        cancelIdleCallback?: (id: number) => void;
+      };
+      let idleId: number | undefined;
+      let timeoutId: number | undefined;
+      if (w.requestIdleCallback) {
+        idleId = w.requestIdleCallback(bindParallax, { timeout: 1200 });
+      } else {
+        timeoutId = window.setTimeout(bindParallax, 400);
       }
+
+      return () => {
+        parallaxCancelled = true;
+        if (idleId !== undefined && w.cancelIdleCallback) w.cancelIdleCallback(idleId);
+        if (timeoutId !== undefined) window.clearTimeout(timeoutId);
+        parallaxTween?.scrollTrigger?.kill();
+        parallaxTween?.kill();
+      };
     }, wrapRef);
 
     return () => {

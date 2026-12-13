@@ -7,6 +7,9 @@ import sitemap from '@astrojs/sitemap';
 export default defineConfig({
   site: 'https://globaltaxconsultant.in',
   output: 'static',
+  build: {
+    inlineStylesheets: 'always',
+  },
   integrations: [
     react(),
     sitemap({
@@ -27,9 +30,10 @@ export default defineConfig({
         'react/jsx-dev-runtime',
         'three',
         '@react-three/fiber',
-        '@react-three/drei',
       ],
     },
   },
-  prefetch: true,
+  prefetch: {
+    defaultStrategy: 'hover',
+  },
 });
