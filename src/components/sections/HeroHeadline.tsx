@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowRight, Sparkles } from 'lucide-react';
@@ -14,35 +14,40 @@ interface Props {
 export default function HeroHeadline({ ctaHref, ctaExternal }: Props) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const eyebrowRef = useRef<HTMLDivElement>(null);
-  const lineRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const carouselWordRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const subWordRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const underlineRef = useRef<SVGPathElement>(null);
   const copyRef = useRef<HTMLParagraphElement>(null);
   const ctasRef = useRef<HTMLDivElement>(null);
   const trustRef = useRef<HTMLUListElement>(null);
+  const [motionKey, setMotionKey] = useState(0);
 
   const supportingWords = heroContent.supportingLead.split(' ');
 
   useEffect(() => {
-    const rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onMotionChange = () => setMotionKey((k) => k + 1);
+    mediaQuery.addEventListener('change', onMotionChange);
+
+    const rm = mediaQuery.matches;
 
     const ctx = gsap.context(() => {
-      const headlineEls = lineRefs.current.filter((el): el is HTMLSpanElement => Boolean(el));
-      const complyEl = lineRefs.current[1] ?? null;
+      const carouselEls = carouselWordRefs.current.filter((el): el is HTMLSpanElement => Boolean(el));
       const subWords = subWordRefs.current.filter((el): el is HTMLSpanElement => Boolean(el));
 
       if (rm) {
-        // Reduced motion: calm opacity-only sequential reveal, static accent gradient, no parallax
+        // Reduced motion: keep BUILD. & GROW. fixed, hold COMPLY. static, calm opacity-only reveal for supporting copy
+        if (carouselEls.length) {
+          gsap.set(carouselEls[0], { autoAlpha: 1, yPercent: 0, rotateX: 0, clearProps: 'transform' });
+          if (carouselEls.length > 1) {
+            gsap.set(carouselEls.slice(1), { autoAlpha: 0, yPercent: 0, rotateX: 0, clearProps: 'transform' });
+          }
+        }
+
         const tl = gsap.timeline({ defaults: { ease: 'power1.out' } });
 
         if (eyebrowRef.current) {
           tl.fromTo(eyebrowRef.current, { opacity: 0 }, { opacity: 1, duration: 0.35 }, 0);
-        }
-        if (headlineEls.length) {
-          tl.fromTo(headlineEls, { opacity: 0 }, { opacity: 1, duration: 0.4, stagger: 0.05 }, 0.05);
-        }
-        if (complyEl) {
-          gsap.set(complyEl, { backgroundPosition: '30% 50%' });
         }
         if (subWords.length) {
           tl.fromTo(subWords, { opacity: 0 }, { opacity: 1, duration: 0.35, stagger: 0.03 }, 0.16);
@@ -72,6 +77,85 @@ export default function HeroHeadline({ ctaHref, ctaExternal }: Props) {
         return;
       }
 
+      // Continuous 3D vertical rotating word carousel on the middle accent word (every 2.5s)
+      if (carouselEls.length > 1) {
+        const wordInterval = 2.5;
+        const transitionDuration = 0.72;
+        const holdDuration = wordInterval - transitionDuration;
+
+        gsap.set(carouselEls[0], {
+          autoAlpha: 1,
+          yPercent: 0,
+          rotateX: 0,
+          transformPerspective: 900,
+          transformOrigin: '50% 50%',
+        });
+        gsap.set(carouselEls.slice(1), {
+          autoAlpha: 0,
+          yPercent: 108,
+          rotateX: -78,
+          transformPerspective: 900,
+          transformOrigin: '50% 50%',
+        });
+
+        const carouselTl = gsap.timeline({ repeat: -1 });
+
+        carouselEls.forEach((currentEl, idx) => {
+          const nextEl = carouselEls[(idx + 1) % carouselEls.length];
+          const at = idx * wordInterval + holdDuration;
+
+          carouselTl.set(
+            nextEl,
+            {
+              autoAlpha: 0,
+              yPercent: 108,
+              rotateX: -78,
+              transformPerspective: 900,
+              transformOrigin: '50% 50%',
+            },
+            at,
+          );
+          carouselTl.to(
+            currentEl,
+            {
+              yPercent: -108,
+              rotateX: 78,
+              duration: transitionDuration,
+              ease: 'power3.inOut',
+            },
+            at,
+          );
+          carouselTl.to(
+            currentEl,
+            {
+              autoAlpha: 0,
+              duration: transitionDuration * 0.72,
+              ease: 'power2.in',
+            },
+            at,
+          );
+          carouselTl.to(
+            nextEl,
+            {
+              yPercent: 0,
+              rotateX: 0,
+              duration: transitionDuration,
+              ease: 'power3.inOut',
+            },
+            at,
+          );
+          carouselTl.to(
+            nextEl,
+            {
+              autoAlpha: 1,
+              duration: transitionDuration * 0.78,
+              ease: 'power2.out',
+            },
+            at + transitionDuration * 0.18,
+          );
+        });
+      }
+
       const tl = gsap.timeline({ delay: 0.08 });
 
       if (eyebrowRef.current) {
@@ -80,54 +164,6 @@ export default function HeroHeadline({ ctaHref, ctaExternal }: Props) {
           { opacity: 0, y: 14 },
           { opacity: 1, y: 0, duration: 0.55, ease: 'power3.out' },
           0,
-        );
-      }
-
-      if (headlineEls.length) {
-        tl.fromTo(
-          headlineEls,
-          {
-            opacity: 0,
-            yPercent: 115,
-            rotateX: -14,
-            transformPerspective: 900,
-            transformOrigin: '50% 100%',
-          },
-          {
-            opacity: 1,
-            yPercent: 0,
-            rotateX: 0,
-            duration: 0.88,
-            stagger: 0.12,
-            ease: 'power4.out',
-          },
-          0.1,
-        );
-      }
-
-      // Animated accent gradient sweep on COMPLY.
-      if (complyEl) {
-        gsap.set(complyEl, { backgroundPosition: '200% 50%' });
-        tl.to(
-          complyEl,
-          {
-            backgroundPosition: '0% 50%',
-            duration: 1.35,
-            ease: 'power2.out',
-            onComplete: () => {
-              gsap.fromTo(
-                complyEl,
-                { backgroundPosition: '200% 50%' },
-                {
-                  backgroundPosition: '0% 50%',
-                  duration: 6.5,
-                  ease: 'none',
-                  repeat: -1,
-                },
-              );
-            },
-          },
-          0.32,
         );
       }
 
@@ -212,8 +248,11 @@ export default function HeroHeadline({ ctaHref, ctaExternal }: Props) {
       }
     }, wrapRef);
 
-    return () => ctx.revert();
-  }, []);
+    return () => {
+      mediaQuery.removeEventListener('change', onMotionChange);
+      ctx.revert();
+    };
+  }, [motionKey]);
 
   return (
     <div ref={wrapRef} className="relative z-10 mx-auto max-w-2xl text-center lg:mx-0 lg:max-w-none lg:text-left">
@@ -233,21 +272,41 @@ export default function HeroHeadline({ ctaHref, ctaExternal }: Props) {
 
       {/* Monumental Display Typography */}
       <h1 className="font-display font-extrabold tracking-[-0.04em] leading-[0.94] select-none">
-        {heroContent.headlineLines.map((word, idx) => (
-          <span key={word} className="block overflow-y-clip py-[0.06em]">
-            <span
-              ref={(el) => {
-                lineRefs.current[idx] = el;
-              }}
-              className={`inline-block whitespace-nowrap text-[clamp(2.35rem,10.5vw,4.35rem)] lg:text-[clamp(2.65rem,4.25vw,10.25rem)] ${
-                idx === 1 ? 'hero-accent-gradient' : idx === 2 ? 'text-ivory/95' : 'text-ivory'
-              }`}
-              style={idx === 1 ? undefined : { textShadow: 'var(--theme-hero-text-shadow)' }}
-            >
-              {word}
-            </span>
+        <span className="block py-[0.06em]">
+          <span
+            className="inline-block whitespace-nowrap text-[clamp(1.85rem,9.1vw,4.35rem)] text-ivory lg:text-[clamp(2.65rem,4.25vw,10.25rem)]"
+            style={{ textShadow: 'var(--theme-hero-text-shadow)' }}
+          >
+            {heroContent.headlinePrefix}
           </span>
-        ))}
+        </span>
+        <span className="block overflow-y-clip py-[0.06em]" aria-live="off">
+          <span className="grid justify-items-center lg:justify-items-start">
+            {heroContent.headlineAccentWords.map((word, idx) => (
+              <span
+                key={word}
+                ref={(el) => {
+                  carouselWordRefs.current[idx] = el;
+                }}
+                style={{
+                  gridArea: '1 / 1',
+                  ...(idx === 0 ? {} : { opacity: 0, visibility: 'hidden' }),
+                }}
+                className="hero-accent-gradient inline-block whitespace-nowrap text-[clamp(1.85rem,9.1vw,4.35rem)] will-change-transform lg:text-[clamp(2.65rem,4.25vw,10.25rem)]"
+              >
+                {word}
+              </span>
+            ))}
+          </span>
+        </span>
+        <span className="block py-[0.06em]">
+          <span
+            className="inline-block whitespace-nowrap text-[clamp(1.85rem,9.1vw,4.35rem)] text-ivory/95 lg:text-[clamp(2.65rem,4.25vw,10.25rem)]"
+            style={{ textShadow: 'var(--theme-hero-text-shadow)' }}
+          >
+            {heroContent.headlineSuffix}
+          </span>
+        </span>
       </h1>
 
       {/* Editorial Supporting Headline & Subcopy */}

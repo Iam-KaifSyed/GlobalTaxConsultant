@@ -9,6 +9,9 @@ export const siteSeo = {
 
 export const heroContent = {
   eyebrow: 'Advisory • Incorporation • Compliance • Digital',
+  headlinePrefix: 'BUILD.',
+  headlineAccentWords: ['COMPLY.', 'REGISTER.', 'PROTECT.', 'EXPAND.'] as const,
+  headlineSuffix: 'GROW.',
   headlineLines: ['BUILD.', 'COMPLY.', 'GROW.'] as const,
   supportingLead: 'Your Business Journey.',
   supportingAccent: 'Simplified.',
