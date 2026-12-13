@@ -81,7 +81,7 @@ export default function BusinessJourney() {
       id="journey"
       ref={sectionRef}
       aria-label="The Business Empire — Seven-Stage Journey"
-      className="relative z-10 overflow-x-clip bg-transparent py-20 md:py-28"
+      className="relative z-10 hidden overflow-x-clip bg-transparent py-20 md:py-28 lg:block"
     >
       {/* Legibility scrim: gentle vertical backdrop on mobile, left-column gradient on desktop so 3D Empire blends seamlessly right */}
       <div

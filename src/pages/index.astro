@@ -83,9 +83,19 @@ const orgSchema = {
 
     <!-- Scroll Indicator -->
     <a
+      href="#services-explorer"
+      aria-label="Scroll to confirmed services"
+      class="group relative z-10 mt-2 inline-flex flex-col items-center gap-1.5 text-muted-light transition-colors hover:text-gold-bright lg:hidden"
+    >
+      <span class="font-mono text-[10px] uppercase tracking-[0.22em]">Explore Services</span>
+      <span class="flex h-8 w-5 justify-center rounded-full border border-champagne/45 pt-1.5">
+        <span class="h-1.5 w-1 animate-bounce rounded-full bg-champagne"></span>
+      </span>
+    </a>
+    <a
       href="#journey"
       aria-label="Scroll to the 7-stage Business Empire journey"
-      class="group relative z-10 mt-2 inline-flex flex-col items-center gap-1.5 text-muted-light transition-colors hover:text-gold-bright lg:absolute lg:bottom-6 lg:left-1/2 lg:mt-0 lg:-translate-x-1/2"
+      class="group relative z-10 hidden flex-col items-center gap-1.5 text-muted-light transition-colors hover:text-gold-bright lg:absolute lg:bottom-6 lg:left-1/2 lg:inline-flex lg:-translate-x-1/2"
     >
       <span class="font-mono text-[10px] uppercase tracking-[0.22em]">Enter the Journey</span>
       <span class="flex h-8 w-5 justify-center rounded-full border border-champagne/45 pt-1.5">

@@ -233,6 +233,7 @@ export default function EmpireCanvas() {
       const isVisible = (el: HTMLElement | null) => {
         if (!el) return false;
         const r = el.getBoundingClientRect();
+        if (r.height === 0 && r.width === 0) return false;
         return r.bottom > -120 && r.top < vh + 120;
       };
 
@@ -244,7 +245,7 @@ export default function EmpireCanvas() {
         nextStage = 7;
       } else if (journeyEl) {
         const jr = journeyEl.getBoundingClientRect();
-        if (jr.top < vh * 0.65 && jr.bottom > vh * 0.25) {
+        if (jr.height > 0 && jr.top < vh * 0.65 && jr.bottom > vh * 0.25) {
           let bestIdx = 0;
           let bestDist = Infinity;
           const centerY = vh * 0.48;
