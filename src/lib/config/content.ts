@@ -15,9 +15,9 @@ export const heroContent = {
   subcopy:
     'Income tax filings, entity incorporation, statutory licences, brand protection and digital launches — architected under one dedicated desk.',
   primaryCta: { label: 'Book a Consultation', href: '/contact' },
-  secondaryCta: { label: 'Explore 12 Services', href: '#services-explorer' },
+  secondaryCta: { label: 'Explore Services', href: '#services-explorer' },
   trustPoints: [
-    '12 confirmed advisory services',
+    'Confirmed advisory services',
     'Govt. fees shown separately',
     'PAN / Aadhaar never collected here',
     'Clear updates at every stage',

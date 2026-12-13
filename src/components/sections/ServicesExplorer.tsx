@@ -49,12 +49,12 @@ export default function ServicesExplorer() {
     <section
       id="services-explorer"
       className="section-pad relative z-20 bg-surface-alt"
-      aria-label="Explore 12 confirmed services"
+      aria-label="Explore confirmed services"
     >
       <div className="container-site">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div className="max-w-2xl">
-            <p className="eyebrow">12 Confirmed Services</p>
+            <p className="eyebrow">Confirmed Services</p>
             <h2
               data-reveal-heading
               className="mt-3 font-display text-3xl font-extrabold leading-[1.08] tracking-tight text-heading sm:text-4xl md:text-5xl"
