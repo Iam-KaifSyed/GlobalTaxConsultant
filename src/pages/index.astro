@@ -52,7 +52,7 @@ const orgSchema = {
   <!-- 1. HERO: Full-Viewport Integrated 3D (Desktop) + Floating 3D-Style Document Stage (Mobile) -->
   <section
     id="hero"
-    class="relative z-10 flex min-h-[100svh] flex-col items-center justify-between overflow-hidden bg-transparent pb-6 pt-22 sm:pb-8 sm:pt-24 lg:justify-center lg:pb-14 lg:pt-20"
+    class="relative z-10 flex min-h-[100svh] flex-col items-center justify-between overflow-hidden bg-transparent pb-20 pt-22 sm:pb-20 sm:pt-24 lg:justify-center lg:pb-14 lg:pt-20"
   >
     <!-- Mobile/Tablet (<1024px) Floating 3D-Style Tax, Identity, Legal & Ashoka-Motif Backdrop -->
     <MobileHeroBackground />
@@ -72,7 +72,7 @@ const orgSchema = {
         <!-- Desktop Right 60%: Interactive 360° mouse-drag turnaround stage for the 3D Business Empire -->
         <div
           data-empire-drag-zone
-          class="hidden h-full min-h-[72vh] cursor-grab select-none items-end justify-end pb-4 active:cursor-grabbing lg:flex"
+          class="hidden h-full min-h-[78vh] cursor-grab select-none items-end justify-end pb-4 active:cursor-grabbing lg:flex"
           aria-hidden="true"
         >
           <span class="pointer-events-none inline-flex items-center gap-2 rounded-full border border-champagne/25 bg-midnight/60 px-3 py-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-muted-light backdrop-blur-md">
@@ -113,7 +113,7 @@ const orgSchema = {
   <TrustMarquee />
 
   <!-- 3. CINEMATIC 7-CHAPTER BUSINESS JOURNEY (Persistent WebGL Backdrop) -->
-  <BusinessJourney client:visible />
+  <BusinessJourney client:idle />
 
   <!-- 4. INTERACTIVE 3D-FLIP 12-SERVICE EXPLORER -->
   <ServicesExplorer client:visible />
@@ -132,7 +132,7 @@ const orgSchema = {
         </h2>
       </div>
 
-      <div data-reveal-group class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <div data-reveal-group class="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {audiences.map((a) => (
           <article
             data-reveal-item
@@ -162,13 +162,13 @@ const orgSchema = {
   <!-- 7. FOUR-STEP PROCESS & WHY CHOOSE US -->
   <section id="how-it-works" class="section-pad relative z-20 bg-surface-alt text-ink" aria-labelledby="process-heading">
     <div class="container-site">
-      <div class="grid gap-14 lg:grid-cols-12">
-        <div class="lg:col-span-7">
+      <div class="grid grid-cols-1 gap-14 lg:grid-cols-12">
+        <div class="min-w-0 lg:col-span-7">
           <p class="eyebrow">How it works</p>
           <h2 id="process-heading" data-reveal-heading class="mt-3 font-display text-3xl font-extrabold leading-tight text-heading md:text-[44px]">
             Four steps. Zero chaos.
           </h2>
-          <ol data-reveal-group class="mt-8 grid gap-4 sm:grid-cols-2">
+          <ol data-reveal-group class="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
             {processSteps.map((step) => (
               <li
                 data-reveal-item
@@ -184,9 +184,9 @@ const orgSchema = {
           </ol>
         </div>
 
-        <div class="lg:col-span-5">
+        <div class="min-w-0 lg:col-span-5">
           <p class="eyebrow">Why Global Tax Consultant</p>
-          <h2 data-reveal-heading class="mt-3 font-display text-3xl font-extrabold leading-tight text-heading">
+          <h2 data-reveal-heading class="mt-3 font-display text-[clamp(1.45rem,7.2vw,1.875rem)] font-extrabold leading-tight text-heading">
             Straightforward help, honestly priced.
           </h2>
           <ul data-reveal-group class="mt-8 space-y-4">
@@ -212,8 +212,8 @@ const orgSchema = {
 
   <!-- 8. FAQ + WHATSAPP-FIRST ENQUIRY -->
   <section class="section-pad relative z-20 bg-surface text-ink" aria-labelledby="faq-heading">
-    <div class="container-site grid gap-10 lg:grid-cols-2 lg:gap-14">
-      <div>
+    <div class="container-site grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-14">
+      <div class="min-w-0">
         <p class="eyebrow">Common questions</p>
         <h2 id="faq-heading" data-reveal-heading class="mt-3 font-display text-3xl font-extrabold leading-tight text-heading">
           Before you ask

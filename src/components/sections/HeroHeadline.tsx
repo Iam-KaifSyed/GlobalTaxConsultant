@@ -247,6 +247,7 @@ export default function HeroHeadline({ ctaHref, ctaExternal }: Props) {
               scrub: 1.2,
             },
           });
+          ScrollTrigger.refresh();
         });
       };
 

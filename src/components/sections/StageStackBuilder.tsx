@@ -162,13 +162,13 @@ export default function StageStackBuilder({ waReady, waBaseUrl }: Props) {
             <StageVisualPreview presetId={currentPreset.id} />
           </div>
 
-          <div className="mt-7 grid gap-8 lg:grid-cols-12">
+          <div className="mt-7 grid grid-cols-1 gap-8 lg:grid-cols-12">
             {/* Left: Interactive Service Toggles */}
-            <div className="lg:col-span-7">
+            <div className="min-w-0 lg:col-span-7">
               <p className="mb-3 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-champagne">
                 1. Confirm or adjust services ({selectedSlugs.length} selected)
               </p>
-              <div className="grid gap-2.5 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 {services.map((s) => {
                   const checked = selectedSlugs.includes(s.slug);
                   return (
@@ -204,7 +204,7 @@ export default function StageStackBuilder({ waReady, waBaseUrl }: Props) {
             </div>
 
             {/* Right: Live Indicative Document Readiness & Action */}
-            <div className="flex flex-col justify-between rounded-2xl border border-champagne/25 bg-midnight/85 p-6 lg:col-span-5">
+            <div className="flex min-w-0 flex-col justify-between rounded-2xl border border-champagne/25 bg-midnight/85 p-6 lg:col-span-5">
               <div>
                 <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-champagne">
                   <FileText className="h-4 w-4" aria-hidden="true" />

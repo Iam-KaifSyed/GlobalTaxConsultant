@@ -10,8 +10,8 @@ const { contact } = businessConfig;
 
 <footer class="relative z-20 border-t border-champagne/20 bg-midnight text-ivory">
   <div class="container-site py-14 md:py-20">
-    <div class="grid gap-10 md:grid-cols-2 lg:grid-cols-12">
-      <div class="lg:col-span-4">
+    <div class="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-12">
+      <div class="min-w-0 lg:col-span-4">
         <a href="/" class="flex items-center gap-3" aria-label="Global Tax Consultant — home">
           <span class="grid h-10 w-10 place-items-center rounded-xl border border-champagne/40 bg-royal-navy text-champagne" aria-hidden="true">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
@@ -47,7 +47,7 @@ const { contact } = businessConfig;
         </div>
       </div>
 
-      <nav class="lg:col-span-5" aria-label="Services">
+      <nav class="min-w-0 lg:col-span-5" aria-label="Services">
         <p class="mb-4 font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-champagne">Confirmed Services</p>
         <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
           {categories.map((cat) => (
@@ -63,7 +63,7 @@ const { contact } = businessConfig;
         </div>
       </nav>
 
-      <nav class="lg:col-span-3" aria-label="Company">
+      <nav class="min-w-0 lg:col-span-3" aria-label="Company">
         <p class="mb-4 font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-champagne">Advisory</p>
         <ul class="space-y-2.5 text-sm">
           <li class="hidden lg:block"><a href="/#journey" class="text-muted-light hover:text-champagne">Business Empire Journey</a></li>

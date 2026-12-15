@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { TierConfig } from '../../lib/tier';
+import type { StageFrame } from '../../lib/empireStage';
 import {
   PHYSICAL_BASELINE,
   useTheme,
@@ -10,6 +11,7 @@ import {
 import { createStudioEnvironment } from './studioEnv';
 import { createEmpireTextures } from './empireTextures';
 import { createGlobeTextures } from './globeTextures';
+import { normalizeModelByBounds, type NormalizedModelMetrics } from './modelBounds';
 import {
   BusinessRegistrationDiorama,
   GlassCorporateSkyline,
@@ -274,6 +276,10 @@ export interface EmpireSceneState {
   isDragging: boolean;
   /** Mobile/tablet hero stage vertical center in NDC [-1, 1], or null on desktop/other stages */
   heroStageNdcY?: number | null;
+  /** Screen-space framing derived from active drag/stage container */
+  stageFrame: StageFrame;
+  /** Increments when the scene should snap cleanly without crossfade */
+  snapCounter: number;
 }
 
 interface Props {
@@ -281,6 +287,12 @@ interface Props {
   stateRef: React.MutableRefObject<EmpireSceneState>;
   onReady?: () => void;
 }
+
+const TAN_HALF_FOV = Math.tan(THREE.MathUtils.degToRad(38 * 0.5));
+const SKYLINE_TARGET_RADIUS = 1.92;
+const JOURNEY_TARGET_RADIUS = 1.66;
+const RING_PADDING = 0.18;
+const OUTER_RING_RATIO = 1.095;
 
 export default function BusinessEmpireScene({ config, stateRef, onReady }: Props) {
   const { gl, scene, camera, size, invalidate } = useThree();
@@ -290,7 +302,12 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
   const appliedThemeIdRef = useRef(theme.id);
 
   const worldRef = useRef<THREE.Group>(null!);
+  const ring1Ref = useRef<THREE.Mesh>(null!);
+  const ring2Ref = useRef<THREE.Mesh>(null!);
+
   const skylineWrapRef = useRef<THREE.Group>(null!);
+  const skylineNormRef = useRef<THREE.Group>(null!);
+
   const stage0Ref = useRef<THREE.Group>(null!);
   const stage1Ref = useRef<THREE.Group>(null!);
   const stage2Ref = useRef<THREE.Group>(null!);
@@ -298,17 +315,41 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
   const stage4Ref = useRef<THREE.Group>(null!);
   const stage5Ref = useRef<THREE.Group>(null!);
   const stage6Ref = useRef<THREE.Group>(null!);
+
+  const norm0Ref = useRef<THREE.Group>(null!);
+  const norm1Ref = useRef<THREE.Group>(null!);
+  const norm2Ref = useRef<THREE.Group>(null!);
+  const norm3Ref = useRef<THREE.Group>(null!);
+  const norm4Ref = useRef<THREE.Group>(null!);
+  const norm5Ref = useRef<THREE.Group>(null!);
+  const norm6Ref = useRef<THREE.Group>(null!);
+
   const sweepLightRef = useRef<THREE.PointLight>(null!);
   const keySpotRef = useRef<THREE.PointLight>(null!);
+
   const readyFiredRef = useRef(false);
   const readyRafRef = useRef<number | null>(null);
   const firstFrameRef = useRef(false);
   const mountTimeRef = useRef<number | null>(null);
 
+  // Exclusive transition state (prevents two models from ever intersecting/overlapping)
+  const displayedStageRef = useRef<number>(stateRef.current.stage);
+  const phaseRef = useRef<'idle' | 'exiting' | 'entering'>('idle');
+  const phaseScaleRef = useRef<number>(1);
+  const lastSnapCounterRef = useRef<number>(-1);
+  const targetWasMountedRef = useRef<boolean>(false);
+  const ringRadiusRef = useRef<number>(
+    stateRef.current.stage >= 0 && stateRef.current.stage <= 6
+      ? JOURNEY_TARGET_RADIUS + RING_PADDING
+      : SKYLINE_TARGET_RADIUS + RING_PADDING,
+  );
+  const boundsMapRef = useRef<Record<number, NormalizedModelMetrics>>({});
+
   const isAnimated = config.frameloop === 'always';
   const motionScale = config.reducedMotion ? 0.55 : 1;
-  const isDesktop = size.width >= 1024;
-  const isTablet = size.width >= 768 && size.width < 1024;
+  const viewportW = typeof window !== 'undefined' ? window.innerWidth : size.width;
+  const isDesktop = viewportW >= 1024;
+  const isTablet = viewportW >= 768 && viewportW < 1024;
   const aspect = size.width / Math.max(1, size.height);
 
   const [mountStep, setMountStep] = useState(0);
@@ -371,22 +412,47 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
     };
   }, [gl, scene, config.enableEnv, accent, invalidate, mountStep >= 1]);
 
+  // Dynamically center and scale each model using its bounding box whenever new parts mount
+  useEffect(() => {
+    if (skylineNormRef.current) {
+      const m = normalizeModelByBounds(skylineNormRef.current, SKYLINE_TARGET_RADIUS, RING_PADDING);
+      if (m) boundsMapRef.current[-1] = m;
+    }
+    const normRefs = [
+      norm0Ref.current,
+      norm1Ref.current,
+      norm2Ref.current,
+      norm3Ref.current,
+      norm4Ref.current,
+      norm5Ref.current,
+      norm6Ref.current,
+    ];
+    normRefs.forEach((normGrp, idx) => {
+      if (!normGrp) return;
+      const m = normalizeModelByBounds(normGrp, JOURNEY_TARGET_RADIUS, RING_PADDING);
+      if (m) boundsMapRef.current[idx] = m;
+    });
+    invalidate();
+  }, [mountStep, globeTextures, isDesktop, config.tier, invalidate]);
+
   useEffect(() => {
     return () => {
       if (readyRafRef.current !== null) cancelAnimationFrame(readyRafRef.current);
     };
   }, []);
 
-  useEffect(() => {
-    if (isAnimated && stateRef.current.stage < 0) {
-      camera.position.set(0, 1.15, isDesktop ? 9.4 : 10.6);
-    }
-  }, [camera, isAnimated, isDesktop, stateRef]);
-
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
     const t = state.clock.elapsedTime;
-    const { stage, pointerX, pointerY, heroStageNdcY, isDragging } = stateRef.current;
+    const {
+      stage: targetStage,
+      pointerX,
+      pointerY,
+      heroStageNdcY,
+      isDragging,
+      stageFrame,
+      snapCounter,
+    } = stateRef.current;
 
     if (!isDragging) {
       const hasVel =
@@ -411,10 +477,53 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
 
     const { dragYaw, dragPitch } = stateRef.current;
 
+    const stageGroups = [
+      stage0Ref.current,
+      stage1Ref.current,
+      stage2Ref.current,
+      stage3Ref.current,
+      stage4Ref.current,
+      stage5Ref.current,
+      stage6Ref.current,
+    ];
+    const normGroups = [
+      norm0Ref.current,
+      norm1Ref.current,
+      norm2Ref.current,
+      norm3Ref.current,
+      norm4Ref.current,
+      norm5Ref.current,
+      norm6Ref.current,
+    ];
+
+    const getPivotGroup = (s: number) => {
+      if (s === -1 || s === 7) return skylineWrapRef.current;
+      if (s >= 0 && s <= 6) return stageGroups[s];
+      return null;
+    };
+
+    const isStageReady = (s: number) => {
+      if (s === -1 || s === 7) return Boolean(skylineWrapRef.current && mountStep >= 1);
+      if (s >= 0 && s <= 6) return Boolean(stageGroups[s] && normGroups[s]);
+      return false;
+    };
+
+    // Ensure bounds are measured if a stage mounted since last effect
+    const activeKey = targetStage === 7 ? -1 : targetStage;
+    const activeNorm = activeKey === -1 ? skylineNormRef.current : normGroups[activeKey];
+    if (activeNorm && !boundsMapRef.current[activeKey]) {
+      const m = normalizeModelByBounds(
+        activeNorm,
+        activeKey === -1 ? SKYLINE_TARGET_RADIUS : JOURNEY_TARGET_RADIUS,
+        RING_PADDING,
+      );
+      if (m) boundsMapRef.current[activeKey] = m;
+    }
+
     const isFirstFrame = !firstFrameRef.current;
     if (isFirstFrame) {
       firstFrameRef.current = true;
-      mountTimeRef.current = stage >= 0 || !isAnimated ? t - 2 : t;
+      mountTimeRef.current = targetStage >= 0 || !isAnimated ? t - 2 : t;
       readyRafRef.current = requestAnimationFrame(() => {
         readyRafRef.current = null;
         const ctx = gl.getContext();
@@ -431,157 +540,200 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
       });
     }
 
+    const targetIsReady = isStageReady(targetStage);
+    const justMountedTarget = targetIsReady && !targetWasMountedRef.current;
+    targetWasMountedRef.current = targetIsReady;
+
+    const snapRequested = snapCounter !== lastSnapCounterRef.current;
+    if (snapRequested) lastSnapCounterRef.current = snapCounter;
+
+    const snap = !isAnimated || isFirstFrame || snapRequested || justMountedTarget;
+
+    // Exclusive single-model transition state machine: never show two models at once
+    if (snap) {
+      displayedStageRef.current = targetStage;
+      phaseRef.current = 'idle';
+      phaseScaleRef.current = 1;
+    } else if (displayedStageRef.current !== targetStage) {
+      const bothSkyline =
+        (displayedStageRef.current === -1 || displayedStageRef.current === 7) &&
+        (targetStage === -1 || targetStage === 7);
+      if (bothSkyline) {
+        displayedStageRef.current = targetStage;
+        phaseRef.current = 'idle';
+        phaseScaleRef.current = 1;
+      } else if (phaseRef.current !== 'exiting') {
+        phaseRef.current = 'exiting';
+      }
+    }
+
+    if (!snap) {
+      if (phaseRef.current === 'exiting') {
+        phaseScaleRef.current = THREE.MathUtils.damp(phaseScaleRef.current, 0, 20, dt);
+        if (phaseScaleRef.current <= 0.055) {
+          const oldGrp = getPivotGroup(displayedStageRef.current);
+          if (oldGrp) {
+            oldGrp.visible = false;
+            oldGrp.scale.setScalar(0.001);
+          }
+          displayedStageRef.current = targetStage;
+          phaseRef.current = 'entering';
+          phaseScaleRef.current = 0.14;
+          const newGrp = getPivotGroup(targetStage);
+          if (newGrp) {
+            newGrp.rotation.set(0, 0, 0);
+            newGrp.position.set(0, -0.1, 0);
+          }
+        }
+      } else if (phaseRef.current === 'entering') {
+        if (isStageReady(displayedStageRef.current)) {
+          phaseScaleRef.current = THREE.MathUtils.damp(phaseScaleRef.current, 1, 13, dt);
+          if (phaseScaleRef.current >= 0.994) {
+            phaseScaleRef.current = 1;
+            phaseRef.current = 'idle';
+          }
+        }
+      } else {
+        phaseScaleRef.current = 1;
+      }
+    }
+
+    const activeStage = displayedStageRef.current;
+    const isJourneyStage = activeStage >= 0 && activeStage <= 6;
+    const metricsKey = activeStage === 7 || activeStage === -1 ? -1 : activeStage;
+    const activeMetrics = boundsMapRef.current[metricsKey];
+    const targetInnerRing =
+      activeMetrics?.innerRingRadius ??
+      (isJourneyStage ? JOURNEY_TARGET_RADIUS + RING_PADDING : SKYLINE_TARGET_RADIUS + RING_PADDING);
+
     const elapsedSinceMount = mountTimeRef.current !== null ? t - mountTimeRef.current : 2;
-    const introEase = !isAnimated || stage >= 0 ? 1 : Math.min(1, elapsedSinceMount / 1.7);
-    const snap = !isAnimated || (isFirstFrame && stage >= 0);
+    const introEase = !isAnimated || targetStage >= 0 ? 1 : Math.min(1, elapsedSinceMount / 1.7);
     const step = (curr: number, target: number, lambda: number) =>
       snap ? target : THREE.MathUtils.damp(curr, target, lambda, dt);
 
-    const activeWorldScale =
-      stage < 0
-        ? isDesktop
-          ? 0.94
-          : isTablet
-            ? 0.78
-            : 0.66
-        : isDesktop
-          ? 0.96
-          : isTablet
-            ? 0.84
-            : 0.72;
-
-    let targetWorldX = 0;
-    let targetWorldY = -0.32;
-    let targetWorldRotY = isAnimated ? Math.sin(t * 0.2) * 0.14 : 0.1;
-    const targetCamX = 0;
-    let targetCamY = 0.22;
-    let targetCamZ = isDesktop ? 6.85 : isTablet ? 8.3 : 9.4;
-
-    if (stage < 0) {
-      if (isDesktop) {
-        // Desktop Hero: frame entire 3D Empire cleanly within the right 60% (centered at 70%, ndcX = +0.40)
-        const heroCamZ = Math.max(6.85, Math.min(8.2, 10.2 / Math.max(1.15, aspect)));
-        const heroHalfW = aspect * heroCamZ * 0.34433;
-        targetCamZ = heroCamZ;
-        targetWorldX = (0.4 * heroHalfW) / 0.92;
-        targetWorldY = -0.32;
-        targetCamY = 0.22;
-      } else {
-        // Mobile / Tablet Hero: position 3D Empire below stacked content in [data-hero-stage]
-        const mobileHalfH = targetCamZ * 0.34433;
-        const desiredNdcY = heroStageNdcY ?? -0.42;
-        targetWorldX = 0;
-        targetCamY = 0.14;
-        targetWorldY = (desiredNdcY * mobileHalfH - 0.55 * activeWorldScale) / 0.85;
-      }
-    } else if (stage >= 0 && stage <= 6) {
-      targetWorldX = isDesktop ? Math.min(1.66, Math.max(1.22, aspect * 1.02)) : 0;
-      targetWorldY = isDesktop ? -0.26 : -0.06;
-      targetCamZ = isDesktop ? 6.45 : isTablet ? 7.4 : 8.2;
-
-      const stageAngles = [0.1, 0.08, -0.1, -0.08, 0.12, -0.06, 0.02];
-      const stageCamY = [0.28, 0.2, 0.18, 0.22, 0.26, 0.18, 0.24];
-      targetWorldRotY = stageAngles[stage] + (isAnimated ? Math.sin(t * 0.3) * 0.04 : 0);
-      targetCamY = stageCamY[stage];
-    } else if (stage === 7) {
-      targetWorldX = 0;
-      targetWorldY = -0.34;
-      targetCamY = 0.08;
-      targetCamZ = isDesktop ? 6.5 : isTablet ? 7.45 : 8.2;
-      targetWorldRotY = isAnimated ? Math.sin(t * 0.26) * 0.22 : 0.14;
+    // Smoothly fit orbital rings around the currently displayed model's bounding box
+    ringRadiusRef.current = step(ringRadiusRef.current, targetInnerRing, 10);
+    if (ring1Ref.current) {
+      ring1Ref.current.scale.setScalar(ringRadiusRef.current);
+    }
+    if (ring2Ref.current) {
+      ring2Ref.current.scale.setScalar(ringRadiusRef.current * OUTER_RING_RATIO);
     }
 
-    const pX = isAnimated ? pointerX * (isDesktop ? 0.3 : 0.12) * motionScale : 0;
-    const pY = isAnimated ? pointerY * (isDesktop ? 0.18 : 0.08) * motionScale : 0;
+    const liveViewportW = typeof window !== 'undefined' ? window.innerWidth : size.width;
+    const liveIsDesktop = liveViewportW >= 1024;
+    const liveIsTablet = liveViewportW >= 768 && liveViewportW < 1024;
+    const activeWorldScale = liveIsDesktop ? 1.04 : liveIsTablet ? 0.88 : 0.76;
+    let targetWorldX = 0;
+    let targetWorldY = 0;
+    let targetWorldRotY = isAnimated ? Math.sin(t * 0.2) * 0.1 : 0.08;
+    const targetCamX = 0;
+    let targetCamY = 0;
+    let targetCamZ = liveIsDesktop ? 8.2 : liveIsTablet ? 9.0 : 9.8;
 
-    const startZ = isDesktop ? 8.6 : 10.6;
+    if (liveIsDesktop) {
+      const fitW = stageFrame.ndcHalfW * aspect;
+      const fitH = stageFrame.ndcHalfH;
+      const outerCamZ =
+        (targetInnerRing * OUTER_RING_RATIO * activeWorldScale) /
+        (0.96 * TAN_HALF_FOV * Math.max(0.26, fitW));
+      const innerCamZ =
+        (targetInnerRing * activeWorldScale) /
+        (0.94 * TAN_HALF_FOV * Math.max(0.26, fitH));
+      targetCamZ = THREE.MathUtils.clamp(Math.max(outerCamZ, innerCamZ), 5.6, 11.4);
+
+      const halfH = targetCamZ * TAN_HALF_FOV;
+      const halfW = aspect * halfH;
+      targetWorldX = stageFrame.ndcCenterX * halfW;
+      targetWorldY = stageFrame.ndcCenterY * halfH;
+    } else if (activeStage < 0) {
+      const mobileHalfH = targetCamZ * TAN_HALF_FOV;
+      const desiredNdcY = heroStageNdcY ?? -0.42;
+      targetWorldX = 0;
+      targetCamY = 0;
+      targetWorldY = desiredNdcY * mobileHalfH;
+    }
+
+    if (isJourneyStage) {
+      const stageAngles = [0.08, 0.06, -0.08, -0.06, 0.1, -0.05, 0.02];
+      targetWorldRotY = stageAngles[activeStage] + (isAnimated ? Math.sin(t * 0.3) * 0.04 : 0);
+    } else if (activeStage === 7) {
+      targetWorldRotY = isAnimated ? Math.sin(t * 0.26) * 0.18 : 0.12;
+    }
+
+    const pX = isAnimated ? pointerX * (liveIsDesktop ? 0.26 : 0.12) * motionScale : 0;
+    const pY = isAnimated ? pointerY * (liveIsDesktop ? 0.16 : 0.08) * motionScale : 0;
+
+    const startZ = liveIsDesktop ? targetCamZ + 1.2 : 10.6;
     const desiredCamZ = THREE.MathUtils.lerp(startZ, targetCamZ, 1 - Math.pow(1 - introEase, 3));
 
-    camera.position.x = step(camera.position.x, targetCamX + pX * 0.55, 3.8);
-    camera.position.y = step(camera.position.y, targetCamY - pY * 0.36, 3.8);
-    camera.position.z = step(camera.position.z, desiredCamZ, 3.8);
-    camera.lookAt(targetWorldX * 0.08, targetWorldY * 0.15, 0);
+    camera.position.x = step(camera.position.x, targetCamX + pX * 0.45, 5.2);
+    camera.position.y = step(camera.position.y, targetCamY - pY * 0.3, 5.2);
+    camera.position.z = step(camera.position.z, desiredCamZ, 5.2);
+    camera.lookAt(0, 0, 0);
 
     if (worldRef.current) {
-      if (isFirstFrame && stage < 0) {
-        worldRef.current.position.x = targetWorldX;
-        worldRef.current.position.y = targetWorldY;
-        worldRef.current.scale.setScalar(activeWorldScale);
-      } else {
-        worldRef.current.position.x = step(worldRef.current.position.x, targetWorldX, 3.6);
-        worldRef.current.position.y = step(
-          worldRef.current.position.y,
-          targetWorldY + (isAnimated ? Math.sin(t * 0.65) * 0.035 : 0),
-          3.6,
-        );
-        worldRef.current.scale.setScalar(step(worldRef.current.scale.x, activeWorldScale, 3.8));
-      }
+      const bobY = isAnimated ? Math.sin(t * 0.65) * 0.028 : 0;
+      worldRef.current.position.x = step(worldRef.current.position.x, targetWorldX, 7.5);
+      worldRef.current.position.y = step(worldRef.current.position.y, targetWorldY + bobY, 7.5);
+      worldRef.current.scale.setScalar(step(worldRef.current.scale.x, activeWorldScale, 6.5));
       worldRef.current.rotation.y = step(
         worldRef.current.rotation.y,
-        targetWorldRotY + pX * 0.18,
-        3.2,
+        targetWorldRotY + pX * 0.15,
+        4.2,
       );
-      worldRef.current.rotation.x = step(worldRef.current.rotation.x, -pY * 0.08, 3.5);
+      worldRef.current.rotation.x = step(worldRef.current.rotation.x, -pY * 0.07, 4.2);
     }
 
-    const isJourneyStage = stage >= 0 && stage <= 6;
-
-    // Generic building skyline belongs ONLY to Hero (-1) & Final CTA (7) — never reused per Journey stage
+    // Apply exclusive visibility & transforms to Skyline (-1 / 7)
     if (skylineWrapRef.current) {
-      const skyTargetScale = isJourneyStage ? 0.001 : 1.04;
-      const skyTargetY = isJourneyStage ? -0.9 : 0;
-      const nextSkyScale = snap
-        ? skyTargetScale
-        : THREE.MathUtils.damp(skylineWrapRef.current.scale.x, skyTargetScale, 5.2, dt);
-      skylineWrapRef.current.scale.setScalar(nextSkyScale);
-      skylineWrapRef.current.position.y = step(skylineWrapRef.current.position.y, skyTargetY, 5.2);
-      skylineWrapRef.current.visible = nextSkyScale > 0.025;
-
-      const skyTargetRotY = !isJourneyStage ? dragYaw : 0;
-      const skyTargetRotX = !isJourneyStage ? dragPitch : 0;
-      skylineWrapRef.current.rotation.y = step(
-        skylineWrapRef.current.rotation.y,
-        skyTargetRotY,
-        isDragging ? 22 : 11,
-      );
-      skylineWrapRef.current.rotation.x = step(
-        skylineWrapRef.current.rotation.x,
-        skyTargetRotX,
-        isDragging ? 22 : 11,
-      );
+      const showSkyline = !isJourneyStage;
+      skylineWrapRef.current.visible = showSkyline;
+      if (showSkyline) {
+        const s = phaseScaleRef.current;
+        skylineWrapRef.current.scale.setScalar(s);
+        const entryY = phaseRef.current === 'entering' ? 0 : phaseRef.current === 'exiting' ? -0.14 : 0;
+        skylineWrapRef.current.position.y = step(skylineWrapRef.current.position.y, entryY, 12);
+        skylineWrapRef.current.rotation.y = step(
+          skylineWrapRef.current.rotation.y,
+          dragYaw,
+          isDragging ? 22 : 11,
+        );
+        skylineWrapRef.current.rotation.x = step(
+          skylineWrapRef.current.rotation.x,
+          dragPitch,
+          isDragging ? 22 : 11,
+        );
+      } else {
+        skylineWrapRef.current.scale.setScalar(0.001);
+      }
     }
 
-    const stageRefs = [
-      stage0Ref.current,
-      stage1Ref.current,
-      stage2Ref.current,
-      stage3Ref.current,
-      stage4Ref.current,
-      stage5Ref.current,
-      stage6Ref.current,
-    ];
+    // Apply exclusive visibility & transforms to active Journey stage (0..6)
     const stageBaseRotY = [-0.08, 0.06, -0.05, 0.06, -0.06, 0.04, -0.08];
-
-    stageRefs.forEach((grp, idx) => {
+    stageGroups.forEach((grp, idx) => {
       if (!grp) return;
-      const active = stage === idx;
-      const targetS = active ? 1.26 : 0.001;
-      const nextS = snap ? targetS : THREE.MathUtils.damp(grp.scale.x, targetS, 5.6, dt);
-      grp.scale.setScalar(nextS);
-      grp.visible = nextS > 0.025;
+      const isActive = activeStage === idx;
+      grp.visible = isActive;
+      if (!isActive) {
+        grp.scale.setScalar(0.001);
+        return;
+      }
 
-      const floatY = active && isAnimated ? Math.sin(t * 0.95 + idx * 0.9) * 0.045 : 0;
-      const targetY = (active ? 0.08 : -0.45) + floatY;
-      const targetZ = active ? 0.72 : -0.35;
-      const idleRotY = active && isAnimated && !isDragging ? Math.sin(t * 0.42 + idx) * 0.04 : 0;
-      const targetRotY = (active ? stageBaseRotY[idx] + dragYaw : 0) + idleRotY;
-      const targetRotX = active ? dragPitch : 0;
+      const s = phaseScaleRef.current;
+      grp.scale.setScalar(s);
 
-      grp.position.x = step(grp.position.x, 0, 5.4);
-      grp.position.y = step(grp.position.y, targetY, 5.4);
-      grp.position.z = step(grp.position.z, targetZ, 5.4);
-      grp.rotation.y = step(grp.rotation.y, targetRotY, active && isDragging ? 22 : 9.5);
-      grp.rotation.x = step(grp.rotation.x, targetRotX, active && isDragging ? 22 : 9.5);
+      const floatY = isAnimated ? Math.sin(t * 0.95 + idx * 0.9) * 0.032 : 0;
+      const offsetY = phaseRef.current === 'exiting' ? -0.14 : floatY;
+      const idleRotY = isAnimated && !isDragging ? Math.sin(t * 0.42 + idx) * 0.04 : 0;
+      const targetRotY = stageBaseRotY[idx] + dragYaw + idleRotY;
+      const targetRotX = dragPitch;
+
+      grp.position.x = step(grp.position.x, 0, 10);
+      grp.position.y = step(grp.position.y, offsetY, 10);
+      grp.position.z = step(grp.position.z, 0, 10);
+      grp.rotation.y = step(grp.rotation.y, targetRotY, isDragging ? 22 : 10);
+      grp.rotation.x = step(grp.rotation.x, targetRotX, isDragging ? 22 : 10);
     });
 
     if (sweepLightRef.current && isAnimated) {
@@ -592,11 +744,11 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
       );
     }
     if (keySpotRef.current) {
-      keySpotRef.current.position.set(targetWorldX + 1.2, 1.4, 4.2);
+      keySpotRef.current.position.set(targetWorldX + 1.2, targetWorldY + 1.4, 4.2);
     }
   });
 
-  const worldScale = isDesktop ? 0.96 : isTablet ? 0.84 : 0.72;
+  const worldScale = isDesktop ? 1.04 : isTablet ? 0.88 : 0.76;
 
   return (
     <>
@@ -613,96 +765,112 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
       )}
 
       <group ref={worldRef} scale={worldScale}>
-        {/* Architectural Backdrop Meridian Halo (Selective Orbital Rings) */}
-        <mesh position={[0, 0.22, -0.52]} rotation={[0.16, 0, 0]}>
-          <torusGeometry args={[1.76, 0.007, 8, 72]} />
+        {/* Dynamically Fitted Orbital Meridian Rings centered at (0,0,0) */}
+        <mesh ref={ring1Ref} position={[0, 0, -0.05]} rotation={[0.16, 0, 0]} scale={SKYLINE_TARGET_RADIUS + RING_PADDING}>
+          <torusGeometry args={[1, 0.004, 10, 80]} />
           <meshStandardMaterial color={accent.ringPrimary} metalness={0.92} roughness={0.2} transparent opacity={0.42} />
         </mesh>
-        <mesh position={[0, 0.22, -0.52]} rotation={[1.42, 0.28, 0]}>
-          <torusGeometry args={[1.98, 0.0045, 8, 72]} />
+        <mesh ref={ring2Ref} position={[0, 0, 0]} rotation={[1.42, 0.28, 0]} scale={(SKYLINE_TARGET_RADIUS + RING_PADDING) * OUTER_RING_RATIO}>
+          <torusGeometry args={[1, 0.0028, 10, 80]} />
           <meshStandardMaterial color={accent.ringSecondary} metalness={0.82} roughness={0.24} transparent opacity={0.28} />
         </mesh>
 
         {/* Centerpiece (Hero & Final CTA only): Realistic Glass Corporate Skyline + Orbiting Service Satellites */}
         <group ref={skylineWrapRef}>
-          <GlassCorporateSkyline
-            textures={textures}
-            animated={isAnimated}
-            accent={accent}
-            highDetail={config.highDetail}
-            showMullions={config.tier !== 'LOW'}
-          />
-          <GrowthTrajectory animated={isAnimated} accent={accent} />
-          {mountStep >= 1 && (
-            <HeroServiceOrbit
+          <group ref={skylineNormRef}>
+            <GlassCorporateSkyline
               textures={textures}
-              globeTextures={globeTextures}
               animated={isAnimated}
-              compact={!isDesktop || config.tier === 'LOW'}
               accent={accent}
-              pointerRef={stateRef}
               highDetail={config.highDetail}
+              showMullions={config.tier !== 'LOW'}
             />
-          )}
+            <GrowthTrajectory animated={isAnimated} accent={accent} />
+            {mountStep >= 1 && (
+              <HeroServiceOrbit
+                textures={textures}
+                globeTextures={globeTextures}
+                animated={isAnimated}
+                compact={!isDesktop || config.tier === 'LOW'}
+                accent={accent}
+                pointerRef={stateRef}
+                highDetail={config.highDetail}
+              />
+            )}
+          </group>
         </group>
 
-        {/* Stage 01: Business Registration — Shop / Storefront & Office Registration */}
+        {/* Stage 01: Business Registration */}
         {mountStep >= 1 && (
           <group ref={stage0Ref} scale={0.001} visible={false}>
-            <BusinessRegistrationDiorama textures={textures} animated={isAnimated} accent={accent} />
+            <group ref={norm0Ref}>
+              <BusinessRegistrationDiorama textures={textures} animated={isAnimated} accent={accent} />
+            </group>
           </group>
         )}
 
-        {/* Stage 02: GST & Taxation — Prominent GST Symbol, Invoices, Calculator & Compliance */}
+        {/* Stage 02: GST & Taxation */}
         {mountStep >= 1 && (
           <group ref={stage1Ref} scale={0.001} visible={false}>
-            <GstTaxationDiorama textures={textures} animated={isAnimated} accent={accent} />
+            <group ref={norm1Ref}>
+              <GstTaxationDiorama textures={textures} animated={isAnimated} accent={accent} />
+            </group>
           </group>
         )}
 
-        {/* Stage 03: Licences & Permits — Licence Papers, Permit Docs & Approval Stamp */}
+        {/* Stage 03: Licences & Permits */}
         {mountStep >= 1 && (
           <group ref={stage2Ref} scale={0.001} visible={false}>
-            <LicencesPermitsDiorama textures={textures} animated={isAnimated} accent={accent} />
+            <group ref={norm2Ref}>
+              <LicencesPermitsDiorama textures={textures} animated={isAnimated} accent={accent} />
+            </group>
           </group>
         )}
 
-        {/* Stage 04: Trademark — ™ / ® Symbol, Shield, Seal & Certificate */}
+        {/* Stage 04: Trademark */}
         {mountStep >= 2 && (
           <group ref={stage3Ref} scale={0.001} visible={false}>
-            <TrademarkDiorama
-              textures={textures}
-              animated={isAnimated}
-              accent={accent}
-              highDetail={config.highDetail}
-            />
+            <group ref={norm3Ref}>
+              <TrademarkDiorama
+                textures={textures}
+                animated={isAnimated}
+                accent={accent}
+                highDetail={config.highDetail}
+              />
+            </group>
           </group>
         )}
 
-        {/* Stage 05: Import Export — Globe, Cargo Box, Shipping Container & Directional Arrows */}
+        {/* Stage 05: Import Export */}
         {mountStep >= 2 && globeTextures && (
           <group ref={stage4Ref} scale={0.001} visible={false}>
-            <ImportExportDiorama
-              textures={textures}
-              globeTextures={globeTextures}
-              animated={isAnimated}
-              accent={accent}
-              sphereSegments={config.sphereSegments}
-            />
+            <group ref={norm4Ref}>
+              <ImportExportDiorama
+                textures={textures}
+                globeTextures={globeTextures}
+                animated={isAnimated}
+                accent={accent}
+                sphereSegments={config.sphereSegments}
+              />
+            </group>
           </group>
         )}
 
-        {/* Stage 06: Swiggy & Zomato Onboarding — Floating App Icons & Mobile Onboarding UI */}
+        {/* Stage 06: Swiggy & Zomato Onboarding */}
         {mountStep >= 2 && (
           <group ref={stage5Ref} scale={0.001} visible={false}>
-            <SwiggyZomatoDiorama textures={textures} animated={isAnimated} accent={accent} />
+            <group ref={norm5Ref}>
+              <SwiggyZomatoDiorama textures={textures} animated={isAnimated} accent={accent} />
+            </group>
           </group>
         )}
 
-        {/* Stage 07: Website & Digital — Laptop, Website UI & Mobile Screen */}
+        {/* Stage 07: Website & Digital */}
         {mountStep >= 3 && (
           <group ref={stage6Ref} scale={0.001} visible={false}>
-            <WebsiteDigitalDiorama textures={textures} animated={isAnimated} accent={accent} />
+            <group ref={norm6Ref}>
+              <WebsiteDigitalDiorama textures={textures} animated={isAnimated} accent={accent} />
+            </group>
           </group>
         )}
       </group>

@@ -1,5 +1,12 @@
 import { Component, Suspense, lazy, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { detectTier, isReducedMotionPreferred, tierConfig, type Tier } from '../../lib/tier';
+import {
+  ensureEmpireStageWatchers,
+  getEmpireStageSnapshot,
+  recalculateEmpireStage,
+  subscribeEmpireStage,
+  type EmpireStageSnapshot,
+} from '../../lib/empireStage';
 import type { EmpireSceneState } from './BusinessEmpireScene';
 import { EmpirePosterFallback } from './PosterFallback';
 
@@ -49,7 +56,7 @@ const LazySceneCanvas = lazy(async () => {
       return (
         <Canvas
           dpr={[1, config.dpr]}
-          camera={{ position: [0, 1.35, 9.2], fov: 38 }}
+          camera={{ position: [0, 0.22, 8.2], fov: 38 }}
           gl={{ antialias: config.antialias, alpha: true, powerPreference: 'high-performance' }}
           frameloop={active ? config.frameloop : 'never'}
           style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
@@ -95,7 +102,7 @@ const LazySceneCanvas = lazy(async () => {
 
 /**
  * Single persistent WebGL canvas spanning Hero -> 7-Chapter Business Journey -> Final CTA.
- * Automatically pauses rendering when covered by opaque middle sections or hidden tab.
+ * Driven by the single-source-of-truth stage controller in `src/lib/empireStage.ts`.
  */
 export default function EmpireCanvas() {
   const [tier, setTier] = useState<Tier>('FALLBACK');
@@ -104,9 +111,10 @@ export default function EmpireCanvas() {
   const [canvasReady, setCanvasReady] = useState(false);
   const [renderActive, setRenderActive] = useState(true);
 
+  const initialSnap = typeof window !== 'undefined' ? getEmpireStageSnapshot() : null;
   const stateRef = useRef<EmpireSceneState>({
-    stage: -1,
-    scrollRatio: 0,
+    stage: initialSnap?.stage ?? -1,
+    scrollRatio: initialSnap?.scrollRatio ?? 0,
     pointerX: 0,
     pointerY: 0,
     dragYaw: 0,
@@ -114,7 +122,14 @@ export default function EmpireCanvas() {
     dragVelX: 0,
     dragVelY: 0,
     isDragging: false,
-    heroStageNdcY: null,
+    heroStageNdcY: initialSnap?.heroStageNdcY ?? null,
+    stageFrame: initialSnap?.stageFrame ?? {
+      ndcCenterX: 0.4,
+      ndcCenterY: 0,
+      ndcHalfW: 0.48,
+      ndcHalfH: 0.72,
+    },
+    snapCounter: initialSnap?.snapCounter ?? 0,
   });
   const invalidateRef = useRef<(() => void) | null>(null);
 
@@ -136,7 +151,9 @@ export default function EmpireCanvas() {
     if (!window.WebGLRenderingContext) return;
     if (!window.matchMedia('(min-width: 1024px)').matches) return;
 
-    // Progressive WebGL loading: render instant poster first; detect tier & hydrate 3D scene on interaction or idle
+    // Progressive WebGL loading:
+    // - At top of page (Hero LCP), load on interaction or idle after 5.5s.
+    // - When refreshed mid-page/bottom (scrollY > 100), hydrate immediately after idle so the active stage 3D model appears right away.
     let cancelled = false;
     let timerId: number | undefined;
     let idleId: number | undefined;
@@ -166,6 +183,8 @@ export default function EmpireCanvas() {
 
     const scheduleAuto = () => {
       if (cancelled || loaded) return;
+      const scrolledDown = window.scrollY > 100;
+      const delayMs = scrolledDown ? 50 : 5500;
       timerId = window.setTimeout(() => {
         if (cancelled || loaded) return;
         const w = window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number };
@@ -174,7 +193,7 @@ export default function EmpireCanvas() {
         } else {
           triggerLoad();
         }
-      }, 5500);
+      }, delayMs);
     };
 
     interactionEvents.forEach((ev) => window.addEventListener(ev, onInteract, { passive: true, once: true }));
@@ -292,115 +311,37 @@ export default function EmpireCanvas() {
     };
   }, []);
 
-  // Track active stage (-1 hero, 0..6 journey chapters, 7 final CTA) & canvas visibility
+  // Subscribe to the single-source-of-truth stage controller
   useEffect(() => {
-    let raf = 0;
-    const heroEl = document.getElementById('hero');
-    const ctaEl = document.getElementById('final-cta');
-    const heroStageEl = document.querySelector<HTMLElement>('[data-hero-stage]');
-    let journeyEl = document.getElementById('journey');
-    let cards: HTMLElement[] = journeyEl
-      ? Array.from(journeyEl.querySelectorAll<HTMLElement>('[data-journey-chapter]'))
-      : [];
+    ensureEmpireStageWatchers();
 
-    const refreshJourneyCache = () => {
-      if (!journeyEl || cards.length === 0) {
-        journeyEl = document.getElementById('journey');
-        cards = journeyEl
-          ? Array.from(journeyEl.querySelectorAll<HTMLElement>('[data-journey-chapter]'))
-          : [];
-      }
-    };
-
-    const updateStage = () => {
-      raf = 0;
-      refreshJourneyCache();
+    const applySnapshot = (snap: EmpireStageSnapshot) => {
       const prevStage = stateRef.current.stage;
-      const scrollY = window.scrollY;
-      const docMax = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      stateRef.current.scrollRatio = Math.min(1, Math.max(0, scrollY / docMax));
+      stateRef.current.stage = snap.stage;
+      stateRef.current.scrollRatio = snap.scrollRatio;
+      stateRef.current.heroStageNdcY = snap.heroStageNdcY;
+      stateRef.current.stageFrame = snap.stageFrame;
+      stateRef.current.snapCounter = snap.snapCounter;
 
-      const vh = window.innerHeight;
-
-      const isVisible = (el: HTMLElement | null) => {
-        if (!el) return false;
-        const r = el.getBoundingClientRect();
-        if (r.height === 0 && r.width === 0) return false;
-        return r.bottom > -120 && r.top < vh + 120;
-      };
-
-      const anyStageVisible = isVisible(heroEl) || isVisible(journeyEl) || isVisible(ctaEl);
-      setRenderActive(!document.hidden && anyStageVisible && window.innerWidth >= 1024);
-
-      let nextStage = -1;
-      if (isVisible(ctaEl)) {
-        nextStage = 7;
-      } else if (journeyEl) {
-        const jr = journeyEl.getBoundingClientRect();
-        if (jr.height > 0 && jr.top < vh * 0.65 && jr.bottom > vh * 0.25) {
-          let bestIdx = 0;
-          let bestDist = Infinity;
-          const centerY = vh * 0.48;
-          for (let idx = 0; idx < cards.length; idx++) {
-            const cr = cards[idx].getBoundingClientRect();
-            const mid = (cr.top + cr.bottom) * 0.5;
-            const dist = Math.abs(mid - centerY);
-            if (dist < bestDist) {
-              bestDist = dist;
-              bestIdx = idx;
-            }
-          }
-          nextStage = bestIdx;
-        }
-      }
-
-      stateRef.current.stage = nextStage;
-      if (nextStage !== prevStage) {
+      if (snap.stage !== prevStage) {
         stateRef.current.dragYaw = 0;
         stateRef.current.dragPitch = 0;
         stateRef.current.dragVelX = 0;
         stateRef.current.dragVelY = 0;
       }
-      if (nextStage === -1 && window.innerWidth < 1024) {
-        if (heroStageEl) {
-          const sr = heroStageEl.getBoundingClientRect();
-          const centerY = (sr.top + sr.bottom) * 0.5;
-          const rawNdcY = 1 - (2 * centerY) / Math.max(1, vh);
-          stateRef.current.heroStageNdcY = Math.max(-0.56, Math.min(0.14, rawNdcY));
-        } else {
-          stateRef.current.heroStageNdcY = -0.38;
-        }
-      } else {
-        stateRef.current.heroStageNdcY = null;
-      }
 
-      if (nextStage !== prevStage || anyStageVisible) {
+      setRenderActive((prev) => (prev === snap.canvasVisible ? prev : snap.canvasVisible));
+
+      if (snap.stage !== prevStage || snap.canvasVisible) {
         invalidateRef.current?.();
       }
     };
 
-    const scheduleUpdate = () => {
-      if (!raf) raf = requestAnimationFrame(updateStage);
-    };
+    const unsub = subscribeEmpireStage(applySnapshot);
+    applySnapshot(recalculateEmpireStage({ forceSnap: true }));
 
-    updateStage();
-    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(scheduleUpdate) : null;
-    ro?.observe(document.body);
-    window.addEventListener('scroll', scheduleUpdate, { passive: true });
-    window.addEventListener('resize', scheduleUpdate, { passive: true });
-    window.addEventListener('hashchange', scheduleUpdate);
-    window.addEventListener('load', scheduleUpdate);
-    document.addEventListener('astro:hydrate', scheduleUpdate, true);
-    document.addEventListener('visibilitychange', scheduleUpdate);
     return () => {
-      ro?.disconnect();
-      window.removeEventListener('scroll', scheduleUpdate);
-      window.removeEventListener('resize', scheduleUpdate);
-      window.removeEventListener('hashchange', scheduleUpdate);
-      window.removeEventListener('load', scheduleUpdate);
-      document.removeEventListener('astro:hydrate', scheduleUpdate, true);
-      document.removeEventListener('visibilitychange', scheduleUpdate);
-      if (raf) cancelAnimationFrame(raf);
+      unsub();
     };
   }, []);
 
@@ -435,11 +376,17 @@ export default function EmpireCanvas() {
     return () => cancelAnimationFrame(rafId);
   }, [shouldLoad, canvasReady, tier, renderActive]);
 
-  const handleReady = useCallback(() => setCanvasReady(true), []);
+  const handleReady = useCallback(() => {
+    setCanvasReady(true);
+    recalculateEmpireStage({ forceSnap: true });
+    invalidateRef.current?.();
+  }, []);
+
   const handleContextLost = useCallback(() => {
     setCanvasReady(false);
     setTier('FALLBACK');
   }, []);
+
   const handleSoftwareRenderer = useCallback(() => {
     setTier('LOW');
   }, []);

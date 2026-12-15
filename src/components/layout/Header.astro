@@ -16,8 +16,8 @@ const themeMeta = THEME_LIST.map((t) => ({
 ---
 
 <header id="site-header" class="fixed inset-x-0 top-0 z-50 transition-all duration-300">
-  <div class="container-site">
-    <div class="flex h-16 items-center justify-between gap-4 md:h-[76px]">
+  <div class="container-site lg:px-8 xl:px-16">
+    <div class="flex h-16 items-center justify-between gap-2 sm:gap-4 md:h-[76px]">
       <a href="/" class="group flex min-w-0 items-center gap-2.5 text-ivory sm:gap-3 lg:shrink-0" aria-label="Global Tax Consultant — home">
         <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-champagne/40 bg-midnight/90 text-champagne shadow-[0_0_20px_color-mix(in_srgb,var(--color-champagne)_18%,transparent)] transition-transform duration-300 group-hover:scale-105 sm:h-10 sm:w-10" aria-hidden="true">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
@@ -28,7 +28,7 @@ const themeMeta = THEME_LIST.map((t) => ({
           </svg>
         </span>
         <span class="min-w-0 leading-tight">
-          <span class="block truncate font-display text-[13px] font-extrabold tracking-tight text-ivory sm:text-sm md:text-base lg:whitespace-nowrap">
+          <span class="block truncate font-display text-[13px] font-extrabold tracking-tight text-ivory sm:text-sm md:text-base lg:whitespace-nowrap lg:text-sm xl:text-base">
             GLOBAL TAX <span class="text-champagne">CONSULTANT</span>
           </span>
           <span class="hidden font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-muted-light sm:block">
@@ -41,7 +41,7 @@ const themeMeta = THEME_LIST.map((t) => ({
         <div class="group relative">
           <button
             type="button"
-            class="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-semibold text-ivory/90 transition-colors hover:bg-ivory/5 hover:text-champagne"
+            class="inline-flex min-h-[44px] items-center gap-1 rounded-lg px-2.5 py-2 text-[13px] font-semibold text-ivory/90 transition-colors hover:bg-ivory/5 hover:text-champagne xl:gap-1.5 xl:px-3.5 xl:text-sm"
             aria-haspopup="true"
             aria-expanded="false"
             data-menu-button
@@ -87,17 +87,17 @@ const themeMeta = THEME_LIST.map((t) => ({
             </div>
           </div>
         </div>
-        <a href="/#journey" class="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-ivory/90 transition-colors hover:bg-ivory/5 hover:text-champagne">Journey</a>
-        <a href="/#readiness" class="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-ivory/90 transition-colors hover:bg-ivory/5 hover:text-champagne">Stage Planner</a>
-        <a href="/about" class:list={['inline-flex min-h-[44px] items-center whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold transition-colors hover:bg-ivory/5 hover:text-champagne', currentPath === '/about' ? 'text-champagne' : 'text-ivory/90']}>About</a>
-        <a href="/contact" class:list={['inline-flex min-h-[44px] items-center whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold transition-colors hover:bg-ivory/5 hover:text-champagne', currentPath === '/contact' ? 'text-champagne' : 'text-ivory/90']}>Contact</a>
+        <a href="/#journey" class="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-lg px-1.5 py-2 text-[13px] font-semibold text-ivory/90 transition-colors hover:bg-ivory/5 hover:text-champagne xl:px-3 xl:text-sm">Journey</a>
+        <a href="/#readiness" class="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-lg px-1.5 py-2 text-[13px] font-semibold text-ivory/90 transition-colors hover:bg-ivory/5 hover:text-champagne xl:px-3 xl:text-sm">Stage Planner</a>
+        <a href="/about" class:list={['inline-flex min-h-[44px] items-center whitespace-nowrap rounded-lg px-1.5 py-2 text-[13px] font-semibold transition-colors hover:bg-ivory/5 hover:text-champagne xl:px-3 xl:text-sm', currentPath === '/about' ? 'text-champagne' : 'text-ivory/90']}>About</a>
+        <a href="/contact" class:list={['inline-flex min-h-[44px] items-center whitespace-nowrap rounded-lg px-1.5 py-2 text-[13px] font-semibold transition-colors hover:bg-ivory/5 hover:text-champagne xl:px-3 xl:text-sm', currentPath === '/contact' ? 'text-champagne' : 'text-ivory/90']}>Contact</a>
         <div class="ml-1 shrink-0">
           <ThemeSwitcher variant="desktop" />
         </div>
         <a
           href={waReady ? buildWhatsAppUrl() : '/contact'}
           {...(waReady ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-          class="btn-primary btn-shimmer ml-2 shrink-0 whitespace-nowrap !min-h-[42px] !rounded-xl !px-5 !py-2 text-sm"
+          class="btn-primary btn-shimmer ml-1 shrink-0 whitespace-nowrap !min-h-[42px] !rounded-xl !px-3 !py-2 text-[13px] xl:ml-2 xl:!px-5 xl:text-sm"
           data-track="whatsapp-header"
         >
           Book Consultation

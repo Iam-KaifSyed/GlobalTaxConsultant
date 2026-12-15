@@ -125,7 +125,7 @@ export default function ServicesExplorer() {
             .
           </p>
         ) : (
-          <ul className="mt-9 grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-label="Services">
+          <ul className="mt-9 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-label="Services">
             {visible.map((s) => {
               const isFlipped = !!flipped[s.slug];
               return (

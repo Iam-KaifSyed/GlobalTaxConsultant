@@ -1,21 +1,37 @@
 import { useEffect } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ensureEmpireStageWatchers, recalculateEmpireStage } from '../../lib/empireStage';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export default function ScrollAnimations() {
   useEffect(() => {
+    ensureEmpireStageWatchers();
     const rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const bound = new WeakSet<Element>();
+    const tweens: Array<{ el: HTMLElement; threshold: number; tween: gsap.core.Tween }> = [];
+
+    const syncPassedReveals = () => {
+      const vh = window.innerHeight;
+      for (let i = 0; i < tweens.length; i++) {
+        const entry = tweens[i];
+        if (!entry.el.isConnected) continue;
+        if (entry.el.getBoundingClientRect().top <= vh * entry.threshold && entry.tween.progress() < 1) {
+          entry.tween.progress(1);
+        }
+      }
+    };
 
     const ctx = gsap.context(() => {
       const bindElements = () => {
+        const vh = window.innerHeight;
+
         gsap.utils.toArray<HTMLElement>('[data-reveal-heading]').forEach((el) => {
           // Wait until Astro client:visible islands finish hydrating so inline styles don't cause hydration mismatches
           if (bound.has(el) || el.closest('astro-island[ssr]')) return;
           bound.add(el);
-          gsap.fromTo(
+          const tween = gsap.fromTo(
             el,
             rm ? { opacity: 0.4, y: 16 } : { opacity: 0.25, y: 36 },
             {
@@ -26,10 +42,14 @@ export default function ScrollAnimations() {
               scrollTrigger: {
                 trigger: el,
                 start: 'top 86%',
-                toggleActions: 'play none none reverse',
+                toggleActions: 'play none play reverse',
               },
             },
           );
+          if (el.getBoundingClientRect().top <= vh * 0.86) {
+            tween.progress(1);
+          }
+          tweens.push({ el, threshold: 0.86, tween });
         });
 
         gsap.utils.toArray<HTMLElement>('[data-reveal-group]').forEach((group) => {
@@ -37,7 +57,7 @@ export default function ScrollAnimations() {
           const items = group.querySelectorAll<HTMLElement>('[data-reveal-item]');
           if (items.length === 0) return;
           bound.add(group);
-          gsap.fromTo(
+          const tween = gsap.fromTo(
             items,
             rm ? { opacity: 0, y: 16 } : { opacity: 0, y: 32, scale: 0.97 },
             {
@@ -50,24 +70,48 @@ export default function ScrollAnimations() {
               scrollTrigger: {
                 trigger: group,
                 start: 'top 82%',
-                toggleActions: 'play none none reverse',
+                toggleActions: 'play none play reverse',
               },
             },
           );
+          if (group.getBoundingClientRect().top <= vh * 0.82) {
+            tween.progress(1);
+          }
+          tweens.push({ el: group, threshold: 0.82, tween });
         });
       };
 
       bindElements();
-      const onHydrate = () => {
-        requestAnimationFrame(() => {
+
+      let refreshRaf = 0;
+      const scheduleRefresh = () => {
+        if (refreshRaf) return;
+        refreshRaf = requestAnimationFrame(() => {
+          refreshRaf = 0;
           bindElements();
           ScrollTrigger.refresh();
+          syncPassedReveals();
+          recalculateEmpireStage();
         });
       };
-      document.addEventListener('astro:hydrate', onHydrate, true);
+
+      const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(scheduleRefresh) : null;
+      ro?.observe(document.body);
+      window.addEventListener('resize', scheduleRefresh, { passive: true });
+      window.addEventListener('load', scheduleRefresh);
+      document.addEventListener('astro:hydrate', scheduleRefresh, true);
+      document.fonts?.ready.then(scheduleRefresh).catch(() => {});
+      document.fonts?.addEventListener?.('loadingdone', scheduleRefresh);
+
+      scheduleRefresh();
 
       return () => {
-        document.removeEventListener('astro:hydrate', onHydrate, true);
+        if (refreshRaf) cancelAnimationFrame(refreshRaf);
+        ro?.disconnect();
+        window.removeEventListener('resize', scheduleRefresh);
+        window.removeEventListener('load', scheduleRefresh);
+        document.removeEventListener('astro:hydrate', scheduleRefresh, true);
+        document.fonts?.removeEventListener?.('loadingdone', scheduleRefresh);
       };
     });
 
