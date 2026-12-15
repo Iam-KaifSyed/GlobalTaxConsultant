@@ -13,7 +13,15 @@ import type { GlobeTextureSet } from './globeTextures';
 const DEFAULT_ACCENT: SceneAccentTokens = THEMES[DEFAULT_THEME_ID].scene;
 
 /** Creates a precision-chamfered rounded rectangle ExtrudeGeometry */
-export function createRoundedBoxGeo(w: number, h: number, d: number, r = 0.02, bevel = 0.004) {
+export function createRoundedBoxGeo(
+  w: number,
+  h: number,
+  d: number,
+  r = 0.02,
+  bevel = 0.004,
+  bevelSegments = 2,
+  curveSegments = 8,
+) {
   const bw = Math.max(0.002, w - bevel * 2);
   const bh = Math.max(0.002, h - bevel * 2);
   const bd = Math.max(0.001, d - bevel * 2);
@@ -37,8 +45,8 @@ export function createRoundedBoxGeo(w: number, h: number, d: number, r = 0.02, b
     bevelEnabled: true,
     bevelThickness: bevel,
     bevelSize: bevel,
-    bevelSegments: 2,
-    curveSegments: 8,
+    bevelSegments,
+    curveSegments,
   });
   geo.center();
   return geo;
@@ -509,10 +517,10 @@ export function PaperCharterCertificate({ textures }: { textures: EmpireTextures
   );
 }
 
-/** Realistic Brushed-Aluminum Financial Calculator + Thin Tax Ledger Sheet */
+/** Realistic Graphite-Grey Financial Calculator + Ivory Tax Ledger Sheet */
 export function FinancialCalculatorAndLedger({
   textures,
-  accent = DEFAULT_ACCENT,
+  accent: _accent = DEFAULT_ACCENT,
 }: {
   textures: EmpireTextures;
   accent?: SceneAccentTokens;
@@ -521,11 +529,11 @@ export function FinancialCalculatorAndLedger({
   const accentKeysRef = useRef<THREE.InstancedMesh>(null!);
 
   const geos = useMemo(() => {
-    const body = createRoundedBoxGeo(0.36, 0.54, 0.026, 0.018, 0.004);
-    const bezelTrim = createRoundedBoxGeo(0.366, 0.546, 0.014, 0.02, 0.003);
-    const lcdFrame = createRoundedBoxGeo(0.3, 0.132, 0.01, 0.008, 0.002);
-    const keycap = createRoundedBoxGeo(0.06, 0.042, 0.01, 0.005, 0.0018);
-    const ledgerSheet = createRoundedBoxGeo(0.42, 0.525, 0.0045, 0.004, 0.0012);
+    const body = createRoundedBoxGeo(0.36, 0.54, 0.026, 0.024, 0.007, 4, 12);
+    const bezelTrim = createRoundedBoxGeo(0.368, 0.548, 0.016, 0.028, 0.005, 4, 12);
+    const lcdFrame = createRoundedBoxGeo(0.304, 0.136, 0.012, 0.012, 0.0035, 3, 10);
+    const keycap = createRoundedBoxGeo(0.06, 0.042, 0.012, 0.008, 0.003, 3, 8);
+    const ledgerSheet = createRoundedBoxGeo(0.42, 0.525, 0.0055, 0.008, 0.0018, 3, 8);
     return { body, bezelTrim, lcdFrame, keycap, ledgerSheet };
   }, []);
 
@@ -533,6 +541,7 @@ export function FinancialCalculatorAndLedger({
 
   useEffect(() => {
     const dummy = new THREE.Object3D();
+    const keyColor = new THREE.Color();
     const cols = 4;
     const rows = 5;
     const startX = -0.108;
@@ -549,10 +558,28 @@ export function FinancialCalculatorAndLedger({
           dummy.rotation.set(0, 0, 0);
           dummy.scale.set(1, 1, 1);
           dummy.updateMatrix();
-          keysRef.current.setMatrixAt(idx++, dummy.matrix);
+          keysRef.current.setMatrixAt(idx, dummy.matrix);
+
+          if (c === 3) {
+            // Right operator column: vibrant saffron-orange
+            keyColor.set('#F28622');
+          } else if (r === 0) {
+            // Top function keys: vibrant emerald-teal
+            keyColor.set('#1FA977');
+          } else if (r === 4 && c === 2) {
+            // Decimal key: cool slate-blue
+            keyColor.set('#8E9CB0');
+          } else {
+            // Numeric keys: crisp ivory-pearl grey
+            keyColor.set('#E4E9F0');
+          }
+          keysRef.current.setColorAt(idx, keyColor);
+          idx++;
         }
       }
       keysRef.current.instanceMatrix.needsUpdate = true;
+      if (keysRef.current.instanceColor) keysRef.current.instanceColor.needsUpdate = true;
+      if (!Array.isArray(keysRef.current.material)) keysRef.current.material.needsUpdate = true;
     }
 
     if (accentKeysRef.current) {
@@ -560,88 +587,96 @@ export function FinancialCalculatorAndLedger({
       dummy.scale.set(1, 1, 1);
       dummy.updateMatrix();
       accentKeysRef.current.setMatrixAt(0, dummy.matrix);
+      // AC key: vibrant coral-red
+      accentKeysRef.current.setColorAt(0, keyColor.set('#E2493D'));
 
       dummy.position.set(startX + 3 * stepX, startY + 3.5 * stepY, 0.017);
       dummy.scale.set(1, 2.15, 1);
       dummy.updateMatrix();
       accentKeysRef.current.setMatrixAt(1, dummy.matrix);
+      // Tall '=' key: vibrant cobalt-blue
+      accentKeysRef.current.setColorAt(1, keyColor.set('#1E68DE'));
+
       accentKeysRef.current.instanceMatrix.needsUpdate = true;
+      if (accentKeysRef.current.instanceColor) accentKeysRef.current.instanceColor.needsUpdate = true;
+      if (!Array.isArray(accentKeysRef.current.material)) accentKeysRef.current.material.needsUpdate = true;
     }
   }, []);
 
   return (
     <group>
-      {/* Crisp Thin Tax Computation Ledger behind-right */}
+      {/* Crisp Ivory-White Tax Computation Ledger behind-right */}
       <group position={[0.24, 0.04, -0.08]} rotation={[0.04, -0.22, -0.06]}>
         <mesh geometry={geos.ledgerSheet}>
-          <meshStandardMaterial color="#F5EFE2" roughness={0.82} metalness={0.02} />
+          <meshStandardMaterial color="#FAF6EC" roughness={0.86} metalness={0.01} envMapIntensity={0.9} />
         </mesh>
-        <mesh position={[0, 0, 0.0032]}>
+        <mesh position={[0, 0, 0.0036]}>
           <planeGeometry args={[0.408, 0.512]} />
           <meshStandardMaterial
             map={textures.taxLedgerMap}
-            bumpMap={textures.certificateBump}
-            bumpScale={0.003}
-            roughness={0.82}
-            metalness={0.02}
+            bumpMap={textures.paperFiberBump}
+            bumpScale={0.0032}
+            roughness={0.85}
+            metalness={0.01}
+            envMapIntensity={0.92}
           />
         </mesh>
-        <mesh position={[0, 0, -0.0032]} rotation={[0, Math.PI, 0]}>
+        <mesh position={[0, 0, -0.0036]} rotation={[0, Math.PI, 0]}>
           <planeGeometry args={[0.408, 0.512]} />
-          <meshStandardMaterial color="#EFE9D8" roughness={0.85} />
+          <meshStandardMaterial color="#F2ECE0" roughness={0.86} metalness={0.01} />
         </mesh>
       </group>
 
-      {/* Precision Anodized Titanium Financial Calculator front-left */}
+      {/* Precision Satin Graphite-Grey Financial Calculator front-left */}
       <group position={[-0.14, -0.02, 0.08]} rotation={[-0.16, 0.22, 0.04]}>
         <mesh geometry={geos.bezelTrim} position={[0, 0, -0.003]}>
           <meshStandardMaterial
-            color={accent.ringPrimary}
-            metalness={0.94}
-            roughness={0.2}
+            color="#383E48"
+            metalness={0.72}
+            roughness={0.24}
             roughnessMap={textures.metalBrushRoughness}
-            envMapIntensity={1.6}
+            envMapIntensity={1.5}
           />
         </mesh>
         <mesh geometry={geos.body}>
           <meshStandardMaterial
-            color={PHYSICAL_BASELINE.calcBody}
-            metalness={0.86}
-            roughness={0.28}
+            color="#555D6A"
+            metalness={0.38}
+            roughness={0.3}
             roughnessMap={textures.metalBrushRoughness}
-            envMapIntensity={1.45}
+            envMapIntensity={1.4}
           />
         </mesh>
 
         <mesh geometry={geos.lcdFrame} position={[0, 0.162, 0.011]}>
-          <meshStandardMaterial color={PHYSICAL_BASELINE.calcBezel} metalness={0.55} roughness={0.24} />
+          <meshStandardMaterial color="#232830" metalness={0.35} roughness={0.28} envMapIntensity={1.2} />
         </mesh>
-        <mesh position={[0, 0.162, 0.0168]}>
+        <mesh position={[0, 0.162, 0.0172]}>
           <planeGeometry args={[0.278, 0.112]} />
           <meshStandardMaterial
             map={textures.calcScreenMap}
-            emissive="#FFFFFF"
+            emissive="#72B578"
             emissiveMap={textures.calcScreenMap}
-            emissiveIntensity={0.68}
+            emissiveIntensity={0.36}
             roughness={0.14}
-            metalness={0.05}
+            metalness={0.04}
           />
         </mesh>
-        {/* Subtle Glass Cover Reflection Layer over LCD */}
-        <mesh position={[0, 0.162, 0.0178]}>
+        {/* Subtle Glass Cover Reflection Layer over Green LCD */}
+        <mesh position={[0, 0.162, 0.0182]}>
           <planeGeometry args={[0.284, 0.116]} />
-          <meshStandardMaterial color="#FFFFFF" transparent opacity={0.06} roughness={0.05} metalness={0.2} envMapIntensity={2.0} />
+          <meshStandardMaterial color="#FFFFFF" transparent opacity={0.08} roughness={0.04} metalness={0.22} envMapIntensity={2.2} />
         </mesh>
-        <mesh position={[0.075, 0.242, 0.0145]}>
+        <mesh position={[0.075, 0.242, 0.0148]}>
           <boxGeometry args={[0.13, 0.022, 0.004]} />
-          <meshStandardMaterial color={PHYSICAL_BASELINE.calcSolar} metalness={0.78} roughness={0.14} />
+          <meshStandardMaterial color="#2A201C" metalness={0.68} roughness={0.14} envMapIntensity={1.6} />
         </mesh>
 
         <instancedMesh ref={keysRef} args={[geos.keycap, undefined, 17]}>
-          <meshStandardMaterial color={PHYSICAL_BASELINE.calcKeys} metalness={0.35} roughness={0.38} />
+          <meshStandardMaterial color="#FFFFFF" metalness={0.12} roughness={0.32} envMapIntensity={1.25} />
         </instancedMesh>
         <instancedMesh ref={accentKeysRef} args={[geos.keycap, undefined, 2]}>
-          <meshStandardMaterial color={accent.ringPrimary} metalness={0.92} roughness={0.2} envMapIntensity={1.5} />
+          <meshStandardMaterial color="#FFFFFF" metalness={0.14} roughness={0.28} envMapIntensity={1.35} />
         </instancedMesh>
       </group>
     </group>
@@ -1062,7 +1097,13 @@ export function ExecutiveDigitalDevices({
 
 type LetterGlyph = 'G' | 'S' | 'T' | 'M' | 'R';
 
-function createLetterGeo(letter: LetterGlyph, depth = 0.045, scale = 0.2): THREE.ExtrudeGeometry {
+function createLetterGeo(
+  letter: LetterGlyph,
+  depth = 0.045,
+  scale = 0.2,
+  bevelScale = 1,
+  bevelSegments = 3,
+): THREE.ExtrudeGeometry {
   const s = new THREE.Shape();
   const x = (v: number) => v * scale;
   const y = (v: number) => v * scale;
@@ -1153,9 +1194,9 @@ function createLetterGeo(letter: LetterGlyph, depth = 0.045, scale = 0.2): THREE
   const geo = new THREE.ExtrudeGeometry(s, {
     depth,
     bevelEnabled: true,
-    bevelThickness: depth * 0.14,
-    bevelSize: scale * 0.024,
-    bevelSegments: 3,
+    bevelThickness: depth * 0.14 * bevelScale,
+    bevelSize: scale * 0.024 * bevelScale,
+    bevelSegments,
     curveSegments: 16,
   });
   geo.center();
@@ -1642,12 +1683,12 @@ export function BusinessRegistrationDiorama({
 }
 
 /**
- * Stage 02: GST & Taxation — Sculpted Brass GST Desk Plaque + Invoices + Titanium Calculator
+ * Stage 02: GST & Taxation — Rich Blue GST Signboard with White Letters & Saffron Accents, Ivory Invoices, Graphite Calculator & Emerald Checkmark
  */
 export function GstTaxationDiorama({
   textures,
   animated,
-  accent = DEFAULT_ACCENT,
+  accent: _accent = DEFAULT_ACCENT,
 }: {
   textures: EmpireTextures;
   animated: boolean;
@@ -1657,12 +1698,13 @@ export function GstTaxationDiorama({
   const checkSealRef = useRef<THREE.Group>(null!);
 
   const geos = useMemo(() => {
-    const gGeo = createLetterGeo('G', 0.042, 0.21);
-    const sGeo = createLetterGeo('S', 0.042, 0.21);
-    const tGeo = createLetterGeo('T', 0.042, 0.21);
-    const badgeBack = createRoundedBoxGeo(0.92, 0.36, 0.032, 0.035, 0.006);
-    const badgeRim = createRoundedBoxGeo(0.95, 0.39, 0.02, 0.04, 0.004);
-    const invoiceSheet = createRoundedBoxGeo(0.56, 0.7, 0.006, 0.006, 0.0015);
+    const gGeo = createLetterGeo('G', 0.044, 0.21, 1.25, 4);
+    const sGeo = createLetterGeo('S', 0.044, 0.21, 1.25, 4);
+    const tGeo = createLetterGeo('T', 0.044, 0.21, 1.25, 4);
+    const badgeBack = createRoundedBoxGeo(0.92, 0.36, 0.032, 0.046, 0.009, 4, 12);
+    const badgeRim = createRoundedBoxGeo(0.96, 0.4, 0.022, 0.052, 0.007, 4, 12);
+    const badgeAccentBar = createRoundedBoxGeo(0.56, 0.015, 0.008, 0.006, 0.0025, 3, 8);
+    const invoiceSheet = createRoundedBoxGeo(0.56, 0.7, 0.007, 0.01, 0.002, 3, 8);
     const chk = new THREE.Shape();
     chk.moveTo(-0.075, 0.01);
     chk.lineTo(-0.052, 0.032);
@@ -1674,12 +1716,12 @@ export function GstTaxationDiorama({
     const checkGeo = new THREE.ExtrudeGeometry(chk, {
       depth: 0.012,
       bevelEnabled: true,
-      bevelThickness: 0.003,
-      bevelSize: 0.003,
-      bevelSegments: 2,
+      bevelThickness: 0.0045,
+      bevelSize: 0.004,
+      bevelSegments: 4,
     });
     checkGeo.center();
-    return { gGeo, sGeo, tGeo, badgeBack, badgeRim, invoiceSheet, checkGeo };
+    return { gGeo, sGeo, tGeo, badgeBack, badgeRim, badgeAccentBar, invoiceSheet, checkGeo };
   }, []);
 
   useEffect(() => () => Object.values(geos).forEach((g) => g.dispose()), [geos]);
@@ -1699,59 +1741,113 @@ export function GstTaxationDiorama({
 
   return (
     <group position={[0, -0.06, 0]}>
-      {/* Sculpted Honed-Slate & Brushed-Brass "GST" Plaque */}
+      {/* Balanced Neutral Studio Lighting local to GST Stage (preserves true object colours across all themes) */}
+      <pointLight position={[-0.65, 0.85, 1.45]} intensity={1.35} distance={3.8} color="#FFFBF2" />
+      <pointLight position={[0.95, -0.35, 1.25]} intensity={0.78} distance={3.5} color="#E6F0FF" />
+      <pointLight position={[0.1, 0.95, -0.55]} intensity={0.65} distance={3.0} color="#FFFFFF" />
+
+      {/* Rich Blue GST Signboard with Raised White Lettering & Saffron Accents */}
       <group ref={gstBadgeRef} position={[-0.02, 0.56, 0.34]}>
         <mesh geometry={geos.badgeRim} position={[0, 0, -0.006]}>
-          <meshStandardMaterial color={accent.ringPrimary} metalness={0.94} roughness={0.18} envMapIntensity={1.7} />
+          <meshStandardMaterial
+            color="#F47F16"
+            metalness={0.25}
+            roughness={0.26}
+            roughnessMap={textures.metalBrushRoughness}
+            envMapIntensity={1.45}
+          />
         </mesh>
         <mesh geometry={geos.badgeBack}>
           <meshStandardMaterial
-            color="#131820"
-            metalness={0.55}
-            roughness={0.34}
+            color="#1554B8"
+            metalness={0.22}
+            roughness={0.24}
             roughnessMap={textures.metalBrushRoughness}
-            envMapIntensity={1.5}
+            envMapIntensity={1.55}
           />
         </mesh>
-        <mesh geometry={geos.gGeo} position={[-0.25, 0, 0.034]}>
-          <meshStandardMaterial color={accent.accentBright} metalness={0.95} roughness={0.15} envMapIntensity={1.85} />
+        <mesh geometry={geos.badgeAccentBar} position={[0, -0.142, 0.017]}>
+          <meshStandardMaterial
+            color="#FF8A1E"
+            metalness={0.24}
+            roughness={0.24}
+            envMapIntensity={1.45}
+          />
         </mesh>
-        <mesh geometry={geos.sGeo} position={[0, 0, 0.034]}>
-          <meshStandardMaterial color={accent.accentBright} metalness={0.95} roughness={0.15} envMapIntensity={1.85} />
+        <mesh geometry={geos.gGeo} position={[-0.25, 0.008, 0.034]}>
+          <meshStandardMaterial
+            color="#FFFFFF"
+            metalness={0.06}
+            roughness={0.18}
+            emissive="#E8F0FF"
+            emissiveIntensity={0.08}
+            envMapIntensity={1.45}
+          />
         </mesh>
-        <mesh geometry={geos.tGeo} position={[0.25, 0, 0.034]}>
-          <meshStandardMaterial color={accent.accentBright} metalness={0.95} roughness={0.15} envMapIntensity={1.85} />
+        <mesh geometry={geos.sGeo} position={[0, 0.008, 0.034]}>
+          <meshStandardMaterial
+            color="#FFFFFF"
+            metalness={0.06}
+            roughness={0.18}
+            emissive="#E8F0FF"
+            emissiveIntensity={0.08}
+            envMapIntensity={1.45}
+          />
+        </mesh>
+        <mesh geometry={geos.tGeo} position={[0.25, 0.008, 0.034]}>
+          <meshStandardMaterial
+            color="#FFFFFF"
+            metalness={0.06}
+            roughness={0.18}
+            emissive="#E8F0FF"
+            emissiveIntensity={0.08}
+            envMapIntensity={1.45}
+          />
         </mesh>
       </group>
 
-      {/* Supporting Financial Calculator + Tax Ledger */}
+      {/* Supporting Graphite-Grey Financial Calculator + Ivory Tax Ledger */}
       <group position={[-0.2, -0.26, 0.08]} scale={0.96}>
-        <FinancialCalculatorAndLedger textures={textures} accent={accent} />
+        <FinancialCalculatorAndLedger textures={textures} />
       </group>
 
-      {/* Crisp Cotton-Paper GST Tax Invoice Sheet angled on Right */}
+      {/* Crisp Ivory-White Cotton-Paper GST Tax Invoice Sheet angled on Right */}
       <group position={[0.42, -0.14, 0.24]} rotation={[0.06, -0.26, -0.05]}>
         <mesh geometry={geos.invoiceSheet}>
-          <meshStandardMaterial color="#F7F3E9" roughness={0.85} metalness={0.02} />
+          <meshStandardMaterial color="#FAF6EC" roughness={0.86} metalness={0.01} envMapIntensity={0.9} />
         </mesh>
-        <mesh position={[0, 0, 0.0042]}>
+        <mesh position={[0, 0, 0.0046]}>
           <planeGeometry args={[0.54, 0.68]} />
-          <meshStandardMaterial map={textures.gstInvoiceMap} bumpMap={textures.certificateBump} bumpScale={0.0025} roughness={0.82} metalness={0.02} />
+          <meshStandardMaterial
+            map={textures.gstInvoiceMap}
+            bumpMap={textures.paperFiberBump}
+            bumpScale={0.0032}
+            roughness={0.84}
+            metalness={0.01}
+            envMapIntensity={0.95}
+          />
         </mesh>
       </group>
 
-      {/* Machined Brass Compliance Seal Medallion */}
+      {/* Bright Emerald-Green Approval Checkmark Seal Medallion */}
       <group ref={checkSealRef} position={[0.72, 0.22, 0.42]} rotation={[0.05, -0.22, 0]}>
         <mesh rotation={[Math.PI / 2, 0, 0]}>
-          <cylinderGeometry args={[0.135, 0.135, 0.02, 36]} />
-          <meshStandardMaterial color="#141A23" metalness={0.78} roughness={0.26} />
+          <cylinderGeometry args={[0.135, 0.135, 0.02, 48]} />
+          <meshStandardMaterial color="#F7FAF8" metalness={0.06} roughness={0.22} envMapIntensity={1.3} />
         </mesh>
         <mesh>
-          <torusGeometry args={[0.135, 0.009, 12, 42]} />
-          <meshStandardMaterial color={accent.ringPrimary} metalness={0.95} roughness={0.16} />
+          <torusGeometry args={[0.135, 0.011, 16, 48]} />
+          <meshStandardMaterial color="#11B866" metalness={0.32} roughness={0.22} envMapIntensity={1.5} />
         </mesh>
         <mesh geometry={geos.checkGeo} position={[0, 0, 0.015]}>
-          <meshStandardMaterial color={accent.accentBright} metalness={0.95} roughness={0.15} />
+          <meshStandardMaterial
+            color="#12DE76"
+            metalness={0.18}
+            roughness={0.16}
+            emissive="#099E52"
+            emissiveIntensity={0.28}
+            envMapIntensity={1.65}
+          />
         </mesh>
       </group>
     </group>

@@ -14,6 +14,7 @@ export interface EmpireTextures {
   certificateMap: THREE.CanvasTexture;
   regOfficeCertMap: THREE.CanvasTexture;
   certificateBump: THREE.CanvasTexture;
+  paperFiberBump: THREE.CanvasTexture;
   taxLedgerMap: THREE.CanvasTexture;
   calcScreenMap: THREE.CanvasTexture;
   laptopScreenMap: THREE.CanvasTexture;
@@ -58,6 +59,93 @@ function drawPaperGrain(ctx: CanvasRenderingContext2D, w: number, h: number, alp
   ctx.save();
   ctx.fillStyle = pat;
   ctx.fillRect(0, 0, w, h);
+  ctx.restore();
+}
+
+function drawIvoryPaperBase(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  h: number,
+  s: number,
+  shadowSide: 'left' | 'none' = 'none',
+) {
+  const grad = ctx.createLinearGradient(0, 0, w, h);
+  grad.addColorStop(0, '#FCF9F2');
+  grad.addColorStop(0.55, '#FAF6EC');
+  grad.addColorStop(1, '#F3EDE0');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, h);
+
+  drawPaperGrain(ctx, w, h, 0.055);
+
+  // Soft perimeter edge shading for realistic cotton-paper thickness & depth
+  const edgeGlow = ctx.createRadialGradient(w * 0.5, h * 0.5, w * 0.28, w * 0.5, h * 0.5, h * 0.72);
+  edgeGlow.addColorStop(0, 'rgba(255, 255, 255, 0)');
+  edgeGlow.addColorStop(1, 'rgba(135, 122, 98, 0.09)');
+  ctx.fillStyle = edgeGlow;
+  ctx.fillRect(0, 0, w, h);
+
+  if (shadowSide === 'left') {
+    // Soft ambient contact shadow cast by the overlapping calculator on the left
+    const castGrad = ctx.createRadialGradient(w * 0.14, h * 0.58, w * 0.04, w * 0.18, h * 0.58, w * 0.44);
+    castGrad.addColorStop(0, 'rgba(22, 32, 48, 0.16)');
+    castGrad.addColorStop(0.55, 'rgba(22, 32, 48, 0.07)');
+    castGrad.addColorStop(1, 'rgba(22, 32, 48, 0)');
+    ctx.fillStyle = castGrad;
+    ctx.fillRect(0, 0, w, h);
+  }
+
+  ctx.strokeStyle = 'rgba(22, 84, 186, 0.16)';
+  ctx.lineWidth = Math.max(1, 2 * s);
+  ctx.strokeRect(16 * s, 16 * s, w - 32 * s, h - 32 * s);
+}
+
+function drawRedStamp(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  s: number,
+  radius: number,
+  topText: string,
+  bottomText: string,
+  angleRad: number,
+) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.rotate(angleRad);
+
+  const r = radius * s;
+  // Subtle red ink wash inside stamp
+  ctx.fillStyle = 'rgba(206, 36, 44, 0.06)';
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = 'rgba(204, 32, 40, 0.86)';
+  ctx.lineWidth = 3.6 * s;
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.lineWidth = 1.6 * s;
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 0.84, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = 'rgba(196, 28, 36, 0.9)';
+  ctx.font = `700 ${Math.round((radius * 0.3) * s)}px monospace`;
+  ctx.fillText(topText, 0, -4 * s);
+  ctx.font = `700 ${Math.round((radius * 0.23) * s)}px monospace`;
+  ctx.fillText(bottomText, 0, (radius * 0.34) * s);
+
+  // Subtle paper-grain ink texture breakup for authentic rubber-stamp impression
+  ctx.fillStyle = 'rgba(250, 246, 236, 0.35)';
+  for (let i = 0; i < 18; i++) {
+    const a = i * 1.73;
+    const dist = ((i * 37) % 85) * 0.01 * r;
+    ctx.fillRect(Math.cos(a) * dist, Math.sin(a) * dist, 2.2 * s, 1.6 * s);
+  }
   ctx.restore();
 }
 
@@ -531,20 +619,46 @@ export function createEmpireTextures(
   const certificateBump = new THREE.CanvasTexture(cbCan);
   certificateBump.anisotropy = 2;
 
+  // Clean repeating cotton-rag paper fiber bump texture (no charter border embossing)
+  const pfSize = 256;
+  const [pfCan, pfCtx] = makeCanvas(pfSize, pfSize);
+  pfCtx.fillStyle = '#808080';
+  pfCtx.fillRect(0, 0, pfSize, pfSize);
+  for (let i = 0; i < 420; i++) {
+    const x = (i * 5413) % pfSize;
+    const y = (i * 3917) % pfSize;
+    const len = 3 + (i % 7);
+    const horizontal = i % 3 !== 0;
+    pfCtx.fillStyle = i % 2 === 0 ? 'rgba(168, 168, 168, 0.24)' : 'rgba(92, 92, 92, 0.24)';
+    pfCtx.fillRect(x, y, horizontal ? len : 1, horizontal ? 1 : len);
+  }
+  const paperFiberBump = new THREE.CanvasTexture(pfCan);
+  paperFiberBump.wrapS = THREE.RepeatWrapping;
+  paperFiberBump.wrapT = THREE.RepeatWrapping;
+  paperFiberBump.repeat.set(3, 4);
+
   // ---------------------------------------------------------------------------
   // 3. Taxation & Financial Computation Ledger Paper Texture
   // ---------------------------------------------------------------------------
   const [lCan, lCtx] = makeCanvas(certW, certH);
-  lCtx.fillStyle = '#F7F3E8';
-  lCtx.fillRect(0, 0, certW, certH);
-  drawPaperGrain(lCtx, certW, certH, 0.04);
+  drawIvoryPaperBase(lCtx, certW, certH, s, 'left');
 
-  lCtx.fillStyle = '#141B25';
+  // Soft drop shadow beneath blue header banner
+  lCtx.fillStyle = 'rgba(18, 52, 114, 0.14)';
+  lCtx.fillRect(58 * s, 64 * s, certW - 108 * s, 118 * s);
+
+  const lHeadGrad = lCtx.createLinearGradient(54 * s, 56 * s, certW - 54 * s, 174 * s);
+  lHeadGrad.addColorStop(0, '#144EB0');
+  lHeadGrad.addColorStop(1, '#1E66D6');
+  lCtx.fillStyle = lHeadGrad;
   lCtx.fillRect(54 * s, 56 * s, certW - 108 * s, 118 * s);
-  lCtx.fillStyle = '#E3C586';
+  lCtx.fillStyle = '#F47F16';
+  lCtx.fillRect(54 * s, 168 * s, certW - 108 * s, 6 * s);
+
+  lCtx.fillStyle = '#FFFFFF';
   lCtx.font = `700 ${Math.round(28 * s)}px Georgia, serif`;
   lCtx.fillText('TAX & GST COMPUTATION', 88 * s, 112 * s);
-  lCtx.fillStyle = '#AEB9C7';
+  lCtx.fillStyle = '#DCEAFF';
   lCtx.font = `600 ${Math.round(15 * s)}px monospace`;
   lCtx.fillText('ILLUSTRATIVE LEDGER • FY 2025-26', 88 * s, 148 * s);
 
@@ -560,10 +674,10 @@ export function createEmpireTextures(
   ledgerRows.forEach(([label, amt, highlight], idx) => {
     const y = 232 * s + idx * 105 * s;
     if (highlight) {
-      lCtx.fillStyle = 'rgba(198, 161, 91, 0.16)';
+      lCtx.fillStyle = 'rgba(22, 84, 186, 0.09)';
       lCtx.fillRect(68 * s, y - 42 * s, certW - 136 * s, 72 * s);
     }
-    lCtx.strokeStyle = 'rgba(20, 27, 37, 0.14)';
+    lCtx.strokeStyle = 'rgba(22, 84, 186, 0.14)';
     lCtx.lineWidth = 1.5 * s;
     lCtx.beginPath();
     lCtx.moveTo(68 * s, y + 30 * s);
@@ -571,47 +685,64 @@ export function createEmpireTextures(
     lCtx.stroke();
 
     lCtx.textAlign = 'left';
-    lCtx.fillStyle = highlight ? '#141B25' : '#3B4859';
+    lCtx.fillStyle = highlight ? '#123A7A' : '#2D3E56';
     lCtx.font = `${highlight ? 700 : 500} ${Math.round(22 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
     lCtx.fillText(label, 84 * s, y + 4 * s);
 
     lCtx.textAlign = 'right';
-    lCtx.fillStyle = highlight ? '#7A561E' : '#1E2A38';
+    lCtx.fillStyle = highlight ? '#1450B3' : '#1E2E46';
     lCtx.font = `700 ${Math.round(22 * s)}px monospace`;
     lCtx.fillText(amt, certW - 84 * s, y + 4 * s);
   });
 
   const barVals = [0.42, 0.58, 0.74, 0.92, 1.0];
+  const barColors = ['#7AAAEF', '#5892E3', '#3678D4', '#1A5EC2', '#F47F16'];
   barVals.forEach((v, idx) => {
     const bx = 92 * s + idx * 82 * s;
     const bh = 160 * s * v;
-    lCtx.fillStyle = idx === 4 ? '#C6A15B' : '#2D3C4E';
+    lCtx.fillStyle = barColors[idx];
     drawRoundRect(lCtx, bx, 1140 * s - bh, 52 * s, bh, 6 * s);
     lCtx.fill();
   });
   lCtx.textAlign = 'left';
-  lCtx.fillStyle = '#4F5E70';
+  lCtx.fillStyle = '#334C70';
   lCtx.font = `600 ${Math.round(16 * s)}px monospace`;
-  lCtx.fillText('COMPLIANCE READINESS: 100%', 520 * s, 1040 * s);
-  lCtx.fillText('ITR + GSTR-3B ALIGNED', 520 * s, 1076 * s);
+  lCtx.fillText('COMPLIANCE READINESS: 100%', 520 * s, 1020 * s);
+  lCtx.fillText('ITR + GSTR-3B ALIGNED', 520 * s, 1054 * s);
+
+  drawRedStamp(lCtx, certW * 0.77, certH * 0.84, s * 1.3, 62, 'TAX FILED', 'VERIFIED ✓', -0.15);
 
   const taxLedgerMap = new THREE.CanvasTexture(lCan);
   taxLedgerMap.colorSpace = THREE.SRGBColorSpace;
   taxLedgerMap.anisotropy = anisoMain;
 
   // ---------------------------------------------------------------------------
-  // 4. Financial Calculator LCD Display Texture (Realistic Slate-Amber Backlit LCD)
+  // 4. Financial Calculator LCD Display Texture (Realistic Backlit Green LCD)
   // ---------------------------------------------------------------------------
   const calcW = Math.round(512 * s);
   const calcH = Math.round(220 * s);
   const [csCan, csCtx] = makeCanvas(calcW, calcH);
   const lcdGrad = csCtx.createLinearGradient(0, 0, 0, calcH);
-  lcdGrad.addColorStop(0, '#13191D');
-  lcdGrad.addColorStop(1, '#0B0F13');
+  lcdGrad.addColorStop(0, '#96C288');
+  lcdGrad.addColorStop(0.55, '#7EAE71');
+  lcdGrad.addColorStop(1, '#6C9B60');
   csCtx.fillStyle = lcdGrad;
   csCtx.fillRect(0, 0, calcW, calcH);
 
-  csCtx.strokeStyle = 'rgba(198, 212, 224, 0.04)';
+  // Subtle top/left inner bezel shadow for recessed LCD glass depth
+  const lcdShadowTop = csCtx.createLinearGradient(0, 0, 0, 26 * s);
+  lcdShadowTop.addColorStop(0, 'rgba(12, 34, 16, 0.34)');
+  lcdShadowTop.addColorStop(1, 'rgba(12, 34, 16, 0)');
+  csCtx.fillStyle = lcdShadowTop;
+  csCtx.fillRect(0, 0, calcW, 26 * s);
+
+  const lcdShadowLeft = csCtx.createLinearGradient(0, 0, 22 * s, 0);
+  lcdShadowLeft.addColorStop(0, 'rgba(12, 34, 16, 0.25)');
+  lcdShadowLeft.addColorStop(1, 'rgba(12, 34, 16, 0)');
+  csCtx.fillStyle = lcdShadowLeft;
+  csCtx.fillRect(0, 0, 22 * s, calcH);
+
+  csCtx.strokeStyle = 'rgba(14, 40, 18, 0.05)';
   csCtx.lineWidth = 1;
   for (let y = 0; y < calcH; y += Math.max(3, Math.round(6 * s))) {
     csCtx.beginPath();
@@ -620,19 +751,29 @@ export function createEmpireTextures(
     csCtx.stroke();
   }
 
-  csCtx.fillStyle = '#90A8BE';
+  csCtx.fillStyle = '#1D3E23';
   csCtx.font = `700 ${Math.round(17 * s)}px monospace`;
   csCtx.textAlign = 'left';
   csCtx.fillText('GST 18%  •  TAX COMPUTE', 24 * s, 44 * s);
 
-  csCtx.fillStyle = '#E6D4AC';
+  csCtx.fillStyle = '#0D2111';
   csCtx.font = `700 ${Math.round(54 * s)}px monospace`;
   csCtx.textAlign = 'right';
   csCtx.fillText('18,45,000', calcW - 24 * s, 128 * s);
 
-  csCtx.fillStyle = '#B8C4D0';
-  csCtx.font = `600 ${Math.round(19 * s)}px monospace`;
+  csCtx.fillStyle = '#17341C';
+  csCtx.font = `700 ${Math.round(19 * s)}px monospace`;
   csCtx.fillText('NET TAX: 2,14,200.00', calcW - 24 * s, 182 * s);
+
+  // Subtle diagonal glass glare accent
+  csCtx.fillStyle = 'rgba(255, 255, 255, 0.09)';
+  csCtx.beginPath();
+  csCtx.moveTo(0, 0);
+  csCtx.lineTo(calcW * 0.45, 0);
+  csCtx.lineTo(calcW * 0.18, calcH);
+  csCtx.lineTo(0, calcH);
+  csCtx.closePath();
+  csCtx.fill();
 
   const calcScreenMap = new THREE.CanvasTexture(csCan);
   calcScreenMap.colorSpace = THREE.SRGBColorSpace;
@@ -994,17 +1135,25 @@ export function createEmpireTextures(
   const docW = Math.round(512 * s);
   const docH = Math.round(640 * s);
   const [giCan, giCtx] = makeCanvas(docW, docH);
-  giCtx.fillStyle = '#F7F3E9';
-  giCtx.fillRect(0, 0, docW, docH);
-  drawPaperGrain(giCtx, docW, docH, 0.045);
+  drawIvoryPaperBase(giCtx, docW, docH, s, 'none');
 
-  giCtx.fillStyle = '#141B25';
+  // Soft drop shadow beneath blue invoice heading
+  giCtx.fillStyle = 'rgba(18, 52, 114, 0.14)';
+  giCtx.fillRect(32 * s, 34 * s, docW - 56 * s, 88 * s);
+
+  const giHeadGrad = giCtx.createLinearGradient(28 * s, 28 * s, docW - 28 * s, 116 * s);
+  giHeadGrad.addColorStop(0, '#144EB0');
+  giHeadGrad.addColorStop(1, '#1E66D6');
+  giCtx.fillStyle = giHeadGrad;
   giCtx.fillRect(28 * s, 28 * s, docW - 56 * s, 88 * s);
-  giCtx.fillStyle = '#E3C586';
+  giCtx.fillStyle = '#F47F16';
+  giCtx.fillRect(28 * s, 112 * s, docW - 56 * s, 4.5 * s);
+
+  giCtx.fillStyle = '#FFFFFF';
   giCtx.textAlign = 'left';
   giCtx.font = `700 ${Math.round(26 * s)}px Georgia, serif`;
   giCtx.fillText('GST TAX INVOICE', 46 * s, 74 * s);
-  giCtx.fillStyle = '#AEB9C7';
+  giCtx.fillStyle = '#DCEAFF';
   giCtx.font = `600 ${Math.round(14 * s)}px monospace`;
   giCtx.fillText('GSTIN: 27AABCG9012K1Z5', 46 * s, 100 * s);
 
@@ -1017,35 +1166,28 @@ export function createEmpireTextures(
   gstLines.forEach(([k, v], idx) => {
     const ry = 166 * s + idx * 64 * s;
     if (idx === 3) {
-      giCtx.fillStyle = 'rgba(198, 161, 91, 0.16)';
+      giCtx.fillStyle = 'rgba(22, 84, 186, 0.10)';
       giCtx.fillRect(34 * s, ry - 28 * s, docW - 68 * s, 48 * s);
     }
+    giCtx.strokeStyle = 'rgba(22, 84, 186, 0.14)';
+    giCtx.lineWidth = 1.2 * s;
+    giCtx.beginPath();
+    giCtx.moveTo(42 * s, ry + 20 * s);
+    giCtx.lineTo(docW - 42 * s, ry + 20 * s);
+    giCtx.stroke();
+
     giCtx.textAlign = 'left';
-    giCtx.fillStyle = idx === 3 ? '#141B25' : '#3B4859';
+    giCtx.fillStyle = idx === 3 ? '#123A7A' : '#2D3E56';
     giCtx.font = `${idx === 3 ? 700 : 600} ${Math.round(18 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
     giCtx.fillText(k, 46 * s, ry + 4 * s);
     giCtx.textAlign = 'right';
-    giCtx.fillStyle = idx === 3 ? '#7A561E' : '#1E2A38';
+    giCtx.fillStyle = idx === 3 ? '#1450B3' : '#1E2E46';
     giCtx.font = `700 ${Math.round(18 * s)}px monospace`;
     giCtx.fillText(v, docW - 46 * s, ry + 4 * s);
   });
 
-  // Authentic muted ink stamp impression
-  giCtx.save();
-  giCtx.translate(docW * 0.72, docH * 0.78);
-  giCtx.rotate(-0.18);
-  giCtx.strokeStyle = 'rgba(18, 92, 82, 0.78)';
-  giCtx.lineWidth = 3.5 * s;
-  giCtx.beginPath();
-  giCtx.arc(0, 0, 54 * s, 0, Math.PI * 2);
-  giCtx.stroke();
-  giCtx.textAlign = 'center';
-  giCtx.fillStyle = 'rgba(18, 92, 82, 0.85)';
-  giCtx.font = `700 ${Math.round(17 * s)}px monospace`;
-  giCtx.fillText('GSTR FILED', 0, -4 * s);
-  giCtx.font = `700 ${Math.round(13 * s)}px monospace`;
-  giCtx.fillText('VERIFIED ✓', 0, 18 * s);
-  giCtx.restore();
+  // Authentic crimson-red rubber ink stamp impression
+  drawRedStamp(giCtx, docW * 0.72, docH * 0.78, s, 54, 'GSTR FILED', 'VERIFIED ✓', -0.18);
 
   const gstInvoiceMap = new THREE.CanvasTexture(giCan);
   gstInvoiceMap.colorSpace = THREE.SRGBColorSpace;
@@ -1368,6 +1510,7 @@ export function createEmpireTextures(
     certificateMap,
     regOfficeCertMap,
     certificateBump,
+    paperFiberBump,
     taxLedgerMap,
     calcScreenMap,
     laptopScreenMap,
@@ -1399,6 +1542,7 @@ export function createEmpireTextures(
       certificateMap.dispose();
       regOfficeCertMap.dispose();
       certificateBump.dispose();
+      paperFiberBump.dispose();
       taxLedgerMap.dispose();
       calcScreenMap.dispose();
       laptopScreenMap.dispose();
