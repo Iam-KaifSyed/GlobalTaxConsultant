@@ -1444,44 +1444,132 @@ export function createEmpireTextures(
   // 6E. Trademark Certificate Texture (Stage 04)
   // ---------------------------------------------------------------------------
   const [tmCan, tmCtx] = makeCanvas(docW, docH);
-  tmCtx.fillStyle = '#F6F1E4';
+  const tmParchGrad = tmCtx.createLinearGradient(0, 0, docW, docH);
+  tmParchGrad.addColorStop(0, '#FCF8EE');
+  tmParchGrad.addColorStop(0.5, '#F7F0DF');
+  tmParchGrad.addColorStop(1, '#EFE3CA');
+  tmCtx.fillStyle = tmParchGrad;
   tmCtx.fillRect(0, 0, docW, docH);
-  drawPaperGrain(tmCtx, docW, docH, 0.045);
+  drawPaperGrain(tmCtx, docW, docH, 0.055);
 
-  tmCtx.strokeStyle = '#B5904C';
+  const tmVig = tmCtx.createRadialGradient(docW * 0.5, docH * 0.48, docW * 0.25, docW * 0.5, docH * 0.5, docH * 0.72);
+  tmVig.addColorStop(0, 'rgba(255, 252, 244, 0)');
+  tmVig.addColorStop(1, 'rgba(156, 118, 62, 0.13)');
+  tmCtx.fillStyle = tmVig;
+  tmCtx.fillRect(0, 0, docW, docH);
+
+  // Double gold borders & corner medallions
+  tmCtx.strokeStyle = '#C49A41';
   tmCtx.lineWidth = 5 * s;
-  tmCtx.strokeRect(20 * s, 20 * s, docW - 40 * s, docH - 40 * s);
-  tmCtx.strokeStyle = '#182230';
-  tmCtx.lineWidth = 1.8 * s;
-  tmCtx.strokeRect(32 * s, 32 * s, docW - 64 * s, docH - 64 * s);
+  tmCtx.strokeRect(18 * s, 18 * s, docW - 36 * s, docH - 36 * s);
+  tmCtx.strokeStyle = '#E0BE70';
+  tmCtx.lineWidth = 2 * s;
+  tmCtx.strokeRect(27 * s, 27 * s, docW - 54 * s, docH - 54 * s);
+
+  const tmCorners: [number, number][] = [
+    [18 * s, 18 * s],
+    [docW - 18 * s, 18 * s],
+    [18 * s, docH - 18 * s],
+    [docW - 18 * s, docH - 18 * s],
+  ];
+  for (const [cx, cy] of tmCorners) {
+    tmCtx.fillStyle = '#F7F0DF';
+    tmCtx.beginPath();
+    tmCtx.arc(cx, cy, 11 * s, 0, Math.PI * 2);
+    tmCtx.fill();
+    tmCtx.strokeStyle = '#C49A41';
+    tmCtx.lineWidth = 2 * s;
+    tmCtx.stroke();
+    tmCtx.fillStyle = '#1554C8';
+    tmCtx.beginPath();
+    tmCtx.arc(cx, cy, 3.8 * s, 0, Math.PI * 2);
+    tmCtx.fill();
+  }
+
+  // Royal-blue header banner with gold trim bar
+  tmCtx.fillStyle = 'rgba(21, 84, 200, 0.14)';
+  tmCtx.fillRect(40 * s, 42 * s, docW - 72 * s, 96 * s);
+  const tmHeadGrad = tmCtx.createLinearGradient(36 * s, 36 * s, docW - 36 * s, 132 * s);
+  tmHeadGrad.addColorStop(0, '#1248AD');
+  tmHeadGrad.addColorStop(0.55, '#195CD4');
+  tmHeadGrad.addColorStop(1, '#144EB8');
+  tmCtx.fillStyle = tmHeadGrad;
+  tmCtx.fillRect(36 * s, 36 * s, docW - 72 * s, 96 * s);
+  tmCtx.fillStyle = '#DFBA62';
+  tmCtx.fillRect(36 * s, 127 * s, docW - 72 * s, 5 * s);
 
   tmCtx.textAlign = 'center';
-  tmCtx.fillStyle = '#182230';
-  tmCtx.font = `700 ${Math.round(16 * s)}px monospace`;
-  tmCtx.fillText('INTELLECTUAL PROPERTY • INDIA', docW * 0.5, 86 * s);
+  tmCtx.fillStyle = '#FFFFFF';
+  tmCtx.font = `700 ${Math.round(27 * s)}px Georgia, serif`;
+  tmCtx.fillText('TRADEMARK CERTIFICATE', docW * 0.5, 80 * s);
+  tmCtx.fillStyle = '#F6E4AC';
+  tmCtx.font = `600 ${Math.round(13.5 * s)}px monospace`;
+  tmCtx.fillText('INTELLECTUAL PROPERTY • INDIA', docW * 0.5, 110 * s);
 
-  tmCtx.fillStyle = '#111824';
-  tmCtx.font = `700 ${Math.round(32 * s)}px Georgia, serif`;
-  tmCtx.fillText('TRADEMARK', docW * 0.5, 138 * s);
-  tmCtx.fillText('CERTIFICATE', docW * 0.5, 178 * s);
-
-  tmCtx.fillStyle = '#141B25';
-  tmCtx.beginPath();
-  tmCtx.arc(docW * 0.5, 290 * s, 66 * s, 0, Math.PI * 2);
+  // Registration status pill
+  tmCtx.fillStyle = 'rgba(21, 84, 200, 0.08)';
+  drawRoundRect(tmCtx, 56 * s, 156 * s, docW - 112 * s, 40 * s, 8 * s);
   tmCtx.fill();
-  tmCtx.strokeStyle = '#D8B774';
-  tmCtx.lineWidth = 4.5 * s;
+  tmCtx.strokeStyle = 'rgba(196, 154, 65, 0.48)';
+  tmCtx.lineWidth = 1.5 * s;
   tmCtx.stroke();
-  tmCtx.fillStyle = '#E3C586';
-  tmCtx.font = `800 ${Math.round(54 * s)}px Georgia, serif`;
-  tmCtx.fillText('®', docW * 0.5, 310 * s);
+  tmCtx.fillStyle = '#1448A8';
+  tmCtx.font = `700 ${Math.round(16 * s)}px monospace`;
+  tmCtx.fillText('STATUS: REGISTERED MARK ®', docW * 0.5, 182 * s);
 
-  tmCtx.fillStyle = '#7A561E';
-  tmCtx.font = `700 ${Math.round(19 * s)}px monospace`;
-  tmCtx.fillText('BRAND NAME & LOGO PROTECTED', docW * 0.5, 412 * s);
-  tmCtx.fillStyle = '#3B4859';
-  tmCtx.font = `600 ${Math.round(16 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
-  tmCtx.fillText('CLASS 35 • CLASS 42 • TM-A FILED', docW * 0.5, 452 * s);
+  // Crisp registration details above the 3D seal zone
+  const tmItems: [string, string][] = [
+    ['Brand Name & Logo Protected', 'Exclusive Wordmark & Device Rights'],
+    ['Class 35 • Class 42 • TM-A', 'Statutory IP Protection Active'],
+  ];
+  tmItems.forEach(([label, val], idx) => {
+    const y = 246 * s + idx * 74 * s;
+    tmCtx.fillStyle = 'rgba(16, 169, 88, 0.14)';
+    tmCtx.beginPath();
+    tmCtx.arc(72 * s, y, 13 * s, 0, Math.PI * 2);
+    tmCtx.fill();
+    tmCtx.strokeStyle = '#0F9D58';
+    tmCtx.lineWidth = 2.6 * s;
+    tmCtx.beginPath();
+    tmCtx.moveTo(65 * s, y);
+    tmCtx.lineTo(70 * s, y + 5 * s);
+    tmCtx.lineTo(80 * s, y - 6 * s);
+    tmCtx.stroke();
+
+    tmCtx.textAlign = 'left';
+    tmCtx.fillStyle = '#1E2A3B';
+    tmCtx.font = `700 ${Math.round(17 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
+    tmCtx.fillText(label, 98 * s, y - 2 * s);
+    tmCtx.fillStyle = '#5D5140';
+    tmCtx.font = `500 ${Math.round(13.5 * s)}px monospace`;
+    tmCtx.fillText(val, 98 * s, y + 19 * s);
+
+    tmCtx.strokeStyle = 'rgba(196, 154, 65, 0.28)';
+    tmCtx.lineWidth = 1 * s;
+    tmCtx.beginPath();
+    tmCtx.moveTo(56 * s, y + 34 * s);
+    tmCtx.lineTo(docW - 56 * s, y + 34 * s);
+    tmCtx.stroke();
+  });
+
+  // Signature flourish on bottom-left (leaving bottom-right open for the 3D gold seal & red ribbon)
+  tmCtx.strokeStyle = '#164599';
+  tmCtx.lineWidth = 2.2 * s;
+  tmCtx.beginPath();
+  tmCtx.moveTo(60 * s, 504 * s);
+  tmCtx.bezierCurveTo(96 * s, 474 * s, 122 * s, 518 * s, 162 * s, 488 * s);
+  tmCtx.bezierCurveTo(186 * s, 472 * s, 206 * s, 506 * s, 236 * s, 492 * s);
+  tmCtx.stroke();
+  tmCtx.strokeStyle = '#8B7350';
+  tmCtx.lineWidth = 1.4 * s;
+  tmCtx.beginPath();
+  tmCtx.moveTo(58 * s, 522 * s);
+  tmCtx.lineTo(240 * s, 522 * s);
+  tmCtx.stroke();
+  tmCtx.textAlign = 'left';
+  tmCtx.fillStyle = '#5F513E';
+  tmCtx.font = `600 ${Math.round(12.5 * s)}px monospace`;
+  tmCtx.fillText('REGISTRAR • SPECIMEN', 60 * s, 546 * s);
 
   const trademarkCertMap = new THREE.CanvasTexture(tmCan);
   trademarkCertMap.colorSpace = THREE.SRGBColorSpace;

@@ -2165,12 +2165,13 @@ export function LicencesPermitsDiorama({
 }
 
 /**
- * Stage 04: Trademark — Smooth Sculpted Brass ® & ™ Medallions + Gunmetal Shield + Certificate
+ * Stage 04: Trademark — Glossy Royal-Blue ® Badge with Metallic Silver Rim, Vibrant Orange ™ Badge,
+ * Emerald-Green Protection Shield with White Checkmark & Ivory Certificate with Gold Seal and Red Ribbon
  */
 export function TrademarkDiorama({
   textures,
   animated,
-  accent = DEFAULT_ACCENT,
+  accent: _accent = DEFAULT_ACCENT,
   highDetail = true,
 }: {
   textures: EmpireTextures;
@@ -2180,94 +2181,370 @@ export function TrademarkDiorama({
 }) {
   const regMarkRef = useRef<THREE.Group>(null!);
   const tmBadgeRef = useRef<THREE.Group>(null!);
+  const shieldRef = useRef<THREE.Group>(null!);
+  const certRef = useRef<THREE.Group>(null!);
 
   const geos = useMemo(() => {
-    const rGeo = createLetterGeo('R', 0.048, 0.32);
-    const tGeo = createLetterGeo('T', 0.036, 0.13);
-    const mGeo = createLetterGeo('M', 0.036, 0.13);
-    const tmPlaque = createRoundedBoxGeo(0.42, 0.23, 0.026, 0.025, 0.005);
-    const certCard = createRoundedBoxGeo(0.56, 0.7, 0.006, 0.006, 0.0015);
-    return { rGeo, tGeo, mGeo, tmPlaque, certCard };
-  }, []);
+    const bevelSegs = highDetail ? 4 : 2;
+    const letterSegs = highDetail ? 4 : 3;
+
+    // Royal-Blue ® Badge beveled disc & raised white R
+    const regShape = new THREE.Shape();
+    regShape.absarc(0, 0, 0.345, 0, Math.PI * 2, false);
+    const regDisc = new THREE.ExtrudeGeometry(regShape, {
+      depth: 0.026,
+      bevelEnabled: true,
+      bevelThickness: 0.014,
+      bevelSize: 0.014,
+      bevelSegments: highDetail ? 5 : 3,
+      curveSegments: highDetail ? 48 : 32,
+    });
+    regDisc.center();
+    const rGeo = createLetterGeo('R', 0.042, 0.33, 1.3, letterSegs);
+
+    // Vibrant Orange ™ Badge beveled plaque, silver backing rim & raised white T / M
+    const tmBody = createRoundedBoxGeo(0.436, 0.232, 0.034, 0.052, 0.011, bevelSegs, 12);
+    const tmRim = createRoundedBoxGeo(0.472, 0.268, 0.022, 0.064, 0.008, bevelSegs, 12);
+    const tGeo = createLetterGeo('T', 0.036, 0.135, 1.25, letterSegs);
+    const mGeo = createLetterGeo('M', 0.036, 0.135, 1.25, letterSegs);
+
+    // Emerald-Green Protection Shield with Metallic Silver Rim & White Checkmark
+    const makeShield = (s: number) => {
+      const sh = new THREE.Shape();
+      sh.moveTo(0, 0.39 * s);
+      sh.lineTo(0.295 * s, 0.275 * s);
+      sh.quadraticCurveTo(0.305 * s, -0.07 * s, 0, -0.41 * s);
+      sh.quadraticCurveTo(-0.305 * s, -0.07 * s, -0.295 * s, 0.275 * s);
+      sh.closePath();
+      return sh;
+    };
+    const shieldCurveSegs = highDetail ? 14 : 8;
+    const shieldRim = new THREE.ExtrudeGeometry(makeShield(1.0), {
+      depth: 0.028,
+      bevelEnabled: true,
+      bevelThickness: 0.014,
+      bevelSize: 0.014,
+      bevelSegments: bevelSegs,
+      curveSegments: shieldCurveSegs,
+    });
+    shieldRim.center();
+
+    const shieldBody = new THREE.ExtrudeGeometry(makeShield(0.88), {
+      depth: 0.032,
+      bevelEnabled: true,
+      bevelThickness: 0.012,
+      bevelSize: 0.011,
+      bevelSegments: bevelSegs,
+      curveSegments: shieldCurveSegs,
+    });
+    shieldBody.center();
+
+    const shieldInlay = new THREE.ExtrudeGeometry(makeShield(0.75), {
+      depth: 0.026,
+      bevelEnabled: true,
+      bevelThickness: 0.008,
+      bevelSize: 0.008,
+      bevelSegments: highDetail ? 3 : 2,
+      curveSegments: shieldCurveSegs,
+    });
+    shieldInlay.center();
+
+    const chk = new THREE.Shape();
+    chk.moveTo(-0.125, 0.015);
+    chk.lineTo(-0.088, 0.052);
+    chk.lineTo(-0.028, -0.012);
+    chk.lineTo(0.108, 0.132);
+    chk.lineTo(0.144, 0.095);
+    chk.lineTo(-0.028, -0.088);
+    chk.closePath();
+    const shieldCheck = new THREE.ExtrudeGeometry(chk, {
+      depth: 0.018,
+      bevelEnabled: true,
+      bevelThickness: 0.006,
+      bevelSize: 0.0055,
+      bevelSegments: bevelSegs,
+    });
+    shieldCheck.center();
+
+    // Ivory Trademark Certificate, Scalloped Gold Seal & Twin Notched Red Ribbon Tails
+    const certCard = createRoundedBoxGeo(0.58, 0.72, 0.008, 0.012, 0.0022, highDetail ? 3 : 2, 10);
+
+    const sealShape = new THREE.Shape();
+    const teeth = 20;
+    for (let i = 0; i < teeth * 2; i++) {
+      const a = (i / (teeth * 2)) * Math.PI * 2;
+      const r = i % 2 === 0 ? 0.086 : 0.074;
+      const vx = Math.cos(a) * r;
+      const vy = Math.sin(a) * r;
+      if (i === 0) sealShape.moveTo(vx, vy);
+      else sealShape.lineTo(vx, vy);
+    }
+    sealShape.closePath();
+    const goldSeal = new THREE.ExtrudeGeometry(sealShape, {
+      depth: 0.009,
+      bevelEnabled: true,
+      bevelThickness: 0.003,
+      bevelSize: 0.0028,
+      bevelSegments: highDetail ? 3 : 2,
+    });
+    goldSeal.center();
+
+    const tailShape = new THREE.Shape();
+    tailShape.moveTo(-0.017, 0);
+    tailShape.lineTo(0.017, 0);
+    tailShape.lineTo(0.017, -0.135);
+    tailShape.lineTo(0, -0.108);
+    tailShape.lineTo(-0.017, -0.135);
+    tailShape.closePath();
+    const ribbonTail = new THREE.ExtrudeGeometry(tailShape, {
+      depth: 0.004,
+      bevelEnabled: true,
+      bevelThickness: 0.0012,
+      bevelSize: 0.0012,
+      bevelSegments: 2,
+    });
+    ribbonTail.center();
+
+    return {
+      regDisc,
+      rGeo,
+      tmBody,
+      tmRim,
+      tGeo,
+      mGeo,
+      shieldRim,
+      shieldBody,
+      shieldInlay,
+      shieldCheck,
+      certCard,
+      goldSeal,
+      ribbonTail,
+    };
+  }, [highDetail]);
 
   useEffect(() => () => Object.values(geos).forEach((g) => g.dispose()), [geos]);
 
   useFrame((state) => {
     if (!animated) return;
     const t = state.clock.elapsedTime;
+
+    // 1. Slow continuous rotation on the ® badge
     if (regMarkRef.current) {
-      regMarkRef.current.position.y = 0.12 + Math.sin(t * 1.1) * 0.032;
-      regMarkRef.current.rotation.y = Math.sin(t * 0.6) * 0.1;
+      regMarkRef.current.rotation.y = t * 0.34;
+      regMarkRef.current.rotation.x = Math.sin(t * 0.65) * 0.045;
+      regMarkRef.current.position.y = 0.1 + Math.sin(t * 1.05) * 0.02;
     }
+
+    // 2. Independently floating ™ badge
     if (tmBadgeRef.current) {
-      tmBadgeRef.current.position.y = 0.54 + Math.cos(t * 1.25) * 0.028;
-      tmBadgeRef.current.rotation.y = -0.18 + Math.sin(t * 0.7) * 0.06;
+      tmBadgeRef.current.position.y = 0.56 + Math.sin(t * 1.48 + 1.3) * 0.044;
+      tmBadgeRef.current.position.x = 0.44 + Math.cos(t * 0.88 + 0.7) * 0.018;
+      tmBadgeRef.current.rotation.y = -0.18 + Math.sin(t * 0.76 + 1.1) * 0.11;
+      tmBadgeRef.current.rotation.z = 0.04 + Math.cos(t * 1.12 + 0.5) * 0.036;
+    }
+
+    // 3. Gentle pulsing on the emerald-green protection shield
+    if (shieldRef.current) {
+      const pulse = 1 + Math.sin(t * 1.65 + 0.4) * 0.028;
+      shieldRef.current.scale.setScalar(0.98 * pulse);
+      shieldRef.current.position.y = -0.06 + Math.sin(t * 0.95 + 0.8) * 0.016;
+    }
+
+    // 4. Subtle movement on the ivory trademark certificate
+    if (certRef.current) {
+      certRef.current.position.y = -0.06 + Math.sin(t * 0.82 + 2.1) * 0.016;
+      certRef.current.rotation.y = -0.26 + Math.sin(t * 0.54 + 1.5) * 0.032;
+      certRef.current.rotation.z = -0.05 + Math.cos(t * 0.68 + 0.8) * 0.014;
     }
   });
 
   return (
     <group position={[0, -0.04, 0]}>
-      {/* Supporting Gunmetal Brand Protection Shield (left-rear) */}
-      <group position={[-0.46, -0.08, -0.18]} scale={0.96} rotation={[0, 0.24, 0.06]}>
-        <MetallicComplianceShield accent={accent} highDetail={highDetail} />
-      </group>
+      {/* Balanced Neutral Studio Lighting local to Trademark Stage (preserves natural colours across all themes) */}
+      <pointLight position={[-0.65, 0.9, 1.5]} intensity={1.35} distance={4.0} color="#FFFBF2" />
+      <pointLight position={[0.95, -0.3, 1.3]} intensity={0.8} distance={3.8} color="#E6F0FF" />
+      <pointLight position={[0.05, 1.0, -0.55]} intensity={0.68} distance={3.2} color="#FFFFFF" />
 
-      {/* Supporting Trademark Registration Certificate (right-rear) */}
-      <group position={[0.46, -0.08, -0.14]} rotation={[0.04, -0.26, -0.05]}>
-        <mesh geometry={geos.certCard}>
-          <meshStandardMaterial color="#F6F1E4" roughness={0.84} metalness={0.02} />
-        </mesh>
-        <mesh position={[0, 0, 0.0042]}>
-          <planeGeometry args={[0.538, 0.678]} />
-          <meshStandardMaterial map={textures.trademarkCertMap} bumpMap={textures.certificateBump} bumpScale={0.0025} roughness={0.82} metalness={0.02} />
-        </mesh>
-      </group>
-
-      {/* Primary Sculpted Brass & Honed-Slate ® Medallion */}
-      <group ref={regMarkRef} position={[-0.04, 0.12, 0.34]}>
-        <mesh rotation={[Math.PI / 2, 0, 0]}>
-          <cylinderGeometry args={[0.37, 0.37, 0.032, 48]} />
+      {/* Emerald-Green Protection Shield with White Checkmark (left-rear) */}
+      <group ref={shieldRef} position={[-0.46, -0.06, -0.18]} scale={0.98} rotation={[-0.04, 0.28, 0.05]}>
+        <mesh geometry={geos.shieldRim}>
           <meshStandardMaterial
-            color="#131820"
-            metalness={0.65}
-            roughness={0.32}
+            color="#DCE3EE"
+            metalness={0.92}
+            roughness={0.18}
             roughnessMap={textures.metalBrushRoughness}
-            envMapIntensity={1.6}
+            envMapIntensity={1.85}
+          />
+        </mesh>
+        <mesh geometry={geos.shieldBody} position={[0, 0, 0.012]}>
+          <meshPhysicalMaterial
+            color="#0FA958"
+            metalness={0.12}
+            roughness={0.16}
+            clearcoat={0.9}
+            clearcoatRoughness={0.12}
+            envMapIntensity={1.65}
+          />
+        </mesh>
+        <mesh geometry={geos.shieldInlay} position={[0, 0, 0.024]}>
+          <meshPhysicalMaterial
+            color="#098444"
+            metalness={0.16}
+            roughness={0.19}
+            clearcoat={0.8}
+            clearcoatRoughness={0.14}
+            envMapIntensity={1.5}
+          />
+        </mesh>
+        <mesh geometry={geos.shieldCheck} position={[0.006, 0.012, 0.052]}>
+          <meshStandardMaterial
+            color="#FFFFFF"
+            metalness={0.05}
+            roughness={0.15}
+            emissive="#E8FFF3"
+            emissiveIntensity={0.09}
+            envMapIntensity={1.45}
+          />
+        </mesh>
+      </group>
+
+      {/* Ivory Trademark Certificate with 3D Gold Seal & Red Ribbon (right-rear) */}
+      <group ref={certRef} position={[0.46, -0.06, -0.14]} rotation={[0.04, -0.26, -0.05]}>
+        <mesh geometry={geos.certCard}>
+          <meshStandardMaterial color="#F9F4E8" roughness={0.82} metalness={0.01} envMapIntensity={0.95} />
+        </mesh>
+        <mesh position={[0, 0, 0.0046]}>
+          <planeGeometry args={[0.556, 0.696]} />
+          <meshStandardMaterial
+            map={textures.trademarkCertMap}
+            bumpMap={textures.paperFiberBump}
+            bumpScale={0.0028}
+            roughness={0.8}
+            metalness={0.01}
+            envMapIntensity={0.95}
+          />
+        </mesh>
+
+        {/* Gold Seal & Red Satin Ribbon Tails */}
+        <group position={[0.105, -0.175, 0.008]}>
+          <mesh geometry={geos.ribbonTail} position={[-0.022, -0.072, 0]} rotation={[0, 0, -0.22]}>
+            <meshPhysicalMaterial
+              color="#B51926"
+              roughness={0.34}
+              metalness={0.08}
+              clearcoat={0.35}
+              clearcoatRoughness={0.3}
+              envMapIntensity={1.35}
+            />
+          </mesh>
+          <mesh geometry={geos.ribbonTail} position={[0.022, -0.072, 0.0018]} rotation={[0, 0, 0.2]}>
+            <meshPhysicalMaterial
+              color="#D62332"
+              roughness={0.3}
+              metalness={0.08}
+              clearcoat={0.4}
+              clearcoatRoughness={0.28}
+              envMapIntensity={1.4}
+            />
+          </mesh>
+          <mesh geometry={geos.goldSeal} position={[0, 0, 0.005]}>
+            <meshStandardMaterial color="#E5BC54" metalness={0.94} roughness={0.16} envMapIntensity={1.9} />
+          </mesh>
+          <mesh position={[0, 0, 0.011]} rotation={[Math.PI / 2, 0, 0]}>
+            <cylinderGeometry args={[0.056, 0.058, 0.008, highDetail ? 32 : 24]} />
+            <meshStandardMaterial color="#F5D57A" metalness={0.95} roughness={0.14} envMapIntensity={2.0} />
+          </mesh>
+          <mesh position={[0, 0, 0.015]}>
+            <torusGeometry args={[0.054, 0.0045, 12, highDetail ? 36 : 24]} />
+            <meshStandardMaterial color="#C99B35" metalness={0.94} roughness={0.18} envMapIntensity={1.8} />
+          </mesh>
+        </group>
+      </group>
+
+      {/* Primary Glossy Royal-Blue ® Badge with Metallic Silver Rim & Double-Sided Raised White R */}
+      <group ref={regMarkRef} position={[-0.06, 0.1, 0.34]} rotation={[0, 0.08, 0]}>
+        <mesh geometry={geos.regDisc}>
+          <meshPhysicalMaterial
+            color="#1656CC"
+            metalness={0.14}
+            roughness={0.16}
+            clearcoat={0.92}
+            clearcoatRoughness={0.11}
+            envMapIntensity={1.7}
           />
         </mesh>
         <mesh>
-          <torusGeometry args={[0.37, 0.024, 16, 56]} />
+          <torusGeometry args={[0.365, 0.028, highDetail ? 22 : 16, highDetail ? 64 : 44]} />
           <meshStandardMaterial
-            color={accent.accentBright}
-            metalness={0.96}
-            roughness={0.15}
+            color="#DCE3EE"
+            metalness={0.94}
+            roughness={0.16}
+            roughnessMap={textures.metalBrushRoughness}
             envMapIntensity={1.9}
           />
         </mesh>
-        <mesh geometry={geos.rGeo} position={[0, 0, 0.032]}>
+        <mesh geometry={geos.rGeo} position={[0, 0, 0.026]}>
           <meshStandardMaterial
-            color={accent.accentBright}
-            metalness={0.96}
-            roughness={0.14}
-            envMapIntensity={1.9}
+            color="#FFFFFF"
+            metalness={0.05}
+            roughness={0.15}
+            emissive="#E8F0FF"
+            emissiveIntensity={0.08}
+            envMapIntensity={1.45}
+          />
+        </mesh>
+        <mesh geometry={geos.rGeo} position={[0, 0, -0.026]} rotation={[0, Math.PI, 0]}>
+          <meshStandardMaterial
+            color="#FFFFFF"
+            metalness={0.05}
+            roughness={0.15}
+            emissive="#E8F0FF"
+            emissiveIntensity={0.08}
+            envMapIntensity={1.45}
           />
         </mesh>
       </group>
 
-      {/* Chamfered Brass & Gunmetal ™ Plaque */}
-      <group ref={tmBadgeRef} position={[0.42, 0.54, 0.46]} rotation={[0.06, -0.18, 0.04]}>
-        <mesh geometry={geos.tmPlaque}>
-          <meshStandardMaterial color={accent.ringPrimary} metalness={0.94} roughness={0.18} envMapIntensity={1.7} />
+      {/* Independently Floating Glossy Vibrant Orange ™ Badge with Metallic Silver Rim & Raised White T/M */}
+      <group ref={tmBadgeRef} position={[0.44, 0.56, 0.46]} rotation={[0.06, -0.18, 0.04]}>
+        <mesh geometry={geos.tmRim} position={[0, 0, -0.008]}>
+          <meshStandardMaterial
+            color="#DCE3EE"
+            metalness={0.92}
+            roughness={0.18}
+            roughnessMap={textures.metalBrushRoughness}
+            envMapIntensity={1.8}
+          />
         </mesh>
-        <mesh position={[0, 0, 0.004]}>
-          <boxGeometry args={[0.37, 0.185, 0.024]} />
-          <meshStandardMaterial color="#131820" metalness={0.72} roughness={0.28} />
+        <mesh geometry={geos.tmBody} position={[0, 0, 0.004]}>
+          <meshPhysicalMaterial
+            color="#F5630F"
+            metalness={0.1}
+            roughness={0.17}
+            clearcoat={0.9}
+            clearcoatRoughness={0.12}
+            envMapIntensity={1.65}
+          />
         </mesh>
-        <mesh geometry={geos.tGeo} position={[-0.08, 0, 0.026]}>
-          <meshStandardMaterial color={accent.accentBright} metalness={0.96} roughness={0.15} />
+        <mesh geometry={geos.tGeo} position={[-0.082, 0, 0.024]}>
+          <meshStandardMaterial
+            color="#FFFFFF"
+            metalness={0.05}
+            roughness={0.15}
+            emissive="#FFF2E8"
+            emissiveIntensity={0.08}
+            envMapIntensity={1.45}
+          />
         </mesh>
-        <mesh geometry={geos.mGeo} position={[0.08, 0, 0.026]}>
-          <meshStandardMaterial color={accent.accentBright} metalness={0.96} roughness={0.15} />
+        <mesh geometry={geos.mGeo} position={[0.082, 0, 0.024]}>
+          <meshStandardMaterial
+            color="#FFFFFF"
+            metalness={0.05}
+            roughness={0.15}
+            emissive="#FFF2E8"
+            emissiveIntensity={0.08}
+            envMapIntensity={1.45}
+          />
         </mesh>
       </group>
     </group>
