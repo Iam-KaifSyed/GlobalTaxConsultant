@@ -1855,25 +1855,27 @@ export function GstTaxationDiorama({
 }
 
 /**
- * Stage 03: Licences & Permits — Archival Leather Folio, Permit Docs & Turned Walnut Brass Stamp
+ * Stage 03: Licences & Permits — Burgundy Leather Folders, FSSAI / Trade / Labour Parchments, Red Wax Seals & Animated Walnut/Brass Approval Stamp
  */
 export function LicencesPermitsDiorama({
   textures,
   animated,
-  accent = DEFAULT_ACCENT,
+  accent: _accent = DEFAULT_ACCENT,
 }: {
   textures: EmpireTextures;
   animated: boolean;
   accent?: SceneAccentTokens;
 }) {
   const stampRef = useRef<THREE.Group>(null!);
+  const approvedMarkRef = useRef<THREE.Mesh>(null!);
+  const stampShadowRef = useRef<THREE.Mesh>(null!);
 
   const geos = useMemo(() => {
-    const folioBack = createRoundedBoxGeo(0.78, 0.96, 0.016, 0.014, 0.003);
-    const mainDoc = createRoundedBoxGeo(0.72, 0.9, 0.006, 0.006, 0.0015);
-    const backDoc = createRoundedBoxGeo(0.72, 0.9, 0.005, 0.006, 0.0015);
-    const stampBlock = createRoundedBoxGeo(0.36, 0.065, 0.2, 0.016, 0.004);
-    const stampPad = createRoundedBoxGeo(0.34, 0.018, 0.18, 0.008, 0.002);
+    const folioBack = createRoundedBoxGeo(0.84, 0.98, 0.022, 0.026, 0.006, 4, 10);
+    const folioRear = createRoundedBoxGeo(0.82, 0.96, 0.018, 0.024, 0.005, 3, 10);
+    const docSheet = createRoundedBoxGeo(0.68, 0.84, 0.006, 0.014, 0.0022, 3, 8);
+    const stampBlock = createRoundedBoxGeo(0.34, 0.064, 0.18, 0.02, 0.006, 4, 10);
+    const stampPad = createRoundedBoxGeo(0.315, 0.02, 0.158, 0.01, 0.003, 3, 8);
 
     const handlePts = [
       new THREE.Vector2(0, 0),
@@ -1885,65 +1887,277 @@ export function LicencesPermitsDiorama({
       new THREE.Vector2(0.04, 0.305),
       new THREE.Vector2(0, 0.31),
     ];
-    const handle = new THREE.LatheGeometry(handlePts, 32);
-    return { folioBack, mainDoc, backDoc, stampBlock, stampPad, handle };
+    const handle = new THREE.LatheGeometry(handlePts, 40);
+
+    const waxShape = new THREE.Shape();
+    const teeth = 16;
+    for (let i = 0; i < teeth * 2; i++) {
+      const a = (i / (teeth * 2)) * Math.PI * 2;
+      const r = i % 2 === 0 ? 0.044 : 0.037;
+      const vx = Math.cos(a) * r;
+      const vy = Math.sin(a) * r;
+      if (i === 0) waxShape.moveTo(vx, vy);
+      else waxShape.lineTo(vx, vy);
+    }
+    waxShape.closePath();
+    const waxSeal = new THREE.ExtrudeGeometry(waxShape, {
+      depth: 0.007,
+      bevelEnabled: true,
+      bevelThickness: 0.0028,
+      bevelSize: 0.0022,
+      bevelSegments: 3,
+    });
+    waxSeal.center();
+
+    const tailShape = new THREE.Shape();
+    tailShape.moveTo(-0.011, 0);
+    tailShape.lineTo(0.011, 0);
+    tailShape.lineTo(0.011, -0.068);
+    tailShape.lineTo(0, -0.054);
+    tailShape.lineTo(-0.011, -0.068);
+    tailShape.closePath();
+    const ribbonTail = new THREE.ExtrudeGeometry(tailShape, {
+      depth: 0.0025,
+      bevelEnabled: true,
+      bevelThickness: 0.0008,
+      bevelSize: 0.0008,
+      bevelSegments: 2,
+    });
+    ribbonTail.center();
+
+    const waxInnerDisc = new THREE.CylinderGeometry(0.025, 0.027, 0.004, 24);
+
+    return { folioBack, folioRear, docSheet, stampBlock, stampPad, handle, waxSeal, ribbonTail, waxInnerDisc };
   }, []);
 
   useEffect(() => () => Object.values(geos).forEach((g) => g.dispose()), [geos]);
 
   useFrame((state) => {
-    if (!animated || !stampRef.current) return;
+    if (!animated) return;
     const t = state.clock.elapsedTime;
-    stampRef.current.position.y = -0.02 + Math.sin(t * 1.2) * 0.036;
-    stampRef.current.rotation.z = -0.24 + Math.sin(t * 0.9) * 0.035;
+    const cycle = (t % 6.2) / 6.2;
+
+    const moveIn = THREE.MathUtils.smoothstep(cycle, 0.08, 0.26);
+    const moveOut = THREE.MathUtils.smoothstep(cycle, 0.44, 0.62);
+    const poise = moveIn * (1 - moveOut);
+
+    const pressDown = THREE.MathUtils.smoothstep(cycle, 0.26, 0.34);
+    const liftUp = THREE.MathUtils.smoothstep(cycle, 0.38, 0.46);
+    const press = pressDown * (1 - liftUp);
+
+    if (stampRef.current) {
+      const idleBob = Math.sin(t * 1.35) * 0.028 * (1 - poise);
+      stampRef.current.position.set(
+        THREE.MathUtils.lerp(0.38, 0.11, poise),
+        THREE.MathUtils.lerp(-0.04 + idleBob, -0.29, poise),
+        THREE.MathUtils.lerp(THREE.MathUtils.lerp(0.34, 0.21, poise), 0.065, press),
+      );
+      stampRef.current.rotation.set(
+        THREE.MathUtils.lerp(0.34, Math.PI / 2, poise),
+        THREE.MathUtils.lerp(-0.22, 0, poise),
+        THREE.MathUtils.lerp(-0.22 + Math.sin(t * 0.9) * 0.03 * (1 - poise), -0.14, poise),
+      );
+    }
+
+    if (approvedMarkRef.current) {
+      const reveal = THREE.MathUtils.smoothstep(cycle, 0.33, 0.37);
+      const resetFade = THREE.MathUtils.smoothstep(cycle, 0.86, 0.96);
+      const opacity = reveal * (1 - resetFade);
+      const mat = approvedMarkRef.current.material as THREE.MeshStandardMaterial;
+      mat.opacity = opacity;
+      approvedMarkRef.current.visible = opacity > 0.005;
+      const settle = 1.04 - 0.04 * THREE.MathUtils.smoothstep(cycle, 0.33, 0.4);
+      approvedMarkRef.current.scale.setScalar(settle);
+    }
+
+    if (stampShadowRef.current) {
+      const mat = stampShadowRef.current.material as THREE.MeshBasicMaterial;
+      mat.opacity = 0.03 + 0.11 * poise + 0.24 * press;
+      const sScale = 1.35 - 0.42 * press;
+      stampShadowRef.current.scale.set(sScale, sScale * 0.72, 1);
+    }
   });
+
+  const renderWaxSeal = (pos: [number, number, number]) => (
+    <group position={pos}>
+      <mesh geometry={geos.ribbonTail} position={[-0.011, -0.042, -0.001]} rotation={[0, 0, -0.22]}>
+        <meshStandardMaterial color="#8F1D1C" roughness={0.48} metalness={0.1} />
+      </mesh>
+      <mesh geometry={geos.ribbonTail} position={[0.011, -0.042, 0]} rotation={[0, 0, 0.2]}>
+        <meshStandardMaterial color="#AD2825" roughness={0.44} metalness={0.1} />
+      </mesh>
+      <mesh geometry={geos.waxSeal} position={[0, 0, 0.003]}>
+        <meshStandardMaterial color="#C42724" roughness={0.3} metalness={0.14} envMapIntensity={1.4} />
+      </mesh>
+      <mesh geometry={geos.waxInnerDisc} position={[0, 0, 0.0075]} rotation={[Math.PI / 2, 0, 0]}>
+        <meshStandardMaterial color="#D63632" roughness={0.26} metalness={0.16} envMapIntensity={1.4} />
+      </mesh>
+    </group>
+  );
 
   return (
     <group position={[0, -0.04, 0]} rotation={[0.08, -0.14, 0]}>
-      {/* Dark Calfskin Archival Portfolio Folder */}
-      <mesh geometry={geos.folioBack} position={[-0.16, 0.06, -0.11]} rotation={[0, 0.06, 0.08]}>
-        <meshStandardMaterial color="#181C24" roughness={0.62} metalness={0.12} />
-      </mesh>
-      {/* Stacked Cotton-Rag Permit Sheets */}
-      <mesh geometry={geos.backDoc} position={[-0.11, 0.03, -0.05]} rotation={[0, 0.03, 0.04]}>
-        <meshStandardMaterial color="#EAE5D8" roughness={0.86} metalness={0.02} />
-      </mesh>
+      {/* Balanced Neutral Studio Lighting local to Licences & Permits Stage (preserves natural colours across all themes) */}
+      <pointLight position={[-0.6, 0.85, 1.45]} intensity={1.3} distance={3.8} color="#FFFBF2" />
+      <pointLight position={[0.95, -0.35, 1.25]} intensity={0.75} distance={3.5} color="#E8F1FF" />
+      <pointLight position={[0.05, 0.95, -0.55]} intensity={0.62} distance={3.0} color="#FFFFFF" />
 
-      {/* Primary Official Licence & Permit Document */}
-      <group position={[-0.08, 0, 0.02]}>
-        <mesh geometry={geos.mainDoc}>
-          <meshStandardMaterial color="#F5F4EE" roughness={0.84} metalness={0.02} />
+      {/* Rear Burgundy Calfskin Leather Portfolio Folder */}
+      <group position={[-0.27, 0.12, -0.155]} rotation={[0, 0.075, 0.105]}>
+        <mesh geometry={geos.folioRear}>
+          <meshStandardMaterial
+            color="#54121E"
+            bumpMap={textures.paperFiberBump}
+            bumpScale={0.0022}
+            roughness={0.48}
+            metalness={0.06}
+            envMapIntensity={1.2}
+          />
         </mesh>
-        <mesh position={[0, 0, 0.0042]}>
-          <planeGeometry args={[0.696, 0.876]} />
-          <meshStandardMaterial map={textures.licencePermitMap} bumpMap={textures.certificateBump} bumpScale={0.0025} roughness={0.82} metalness={0.02} />
+        {/* Decorative Gold Folder Spine Trim */}
+        <mesh position={[-0.388, 0, 0.004]}>
+          <boxGeometry args={[0.022, 0.9, 0.02]} />
+          <meshStandardMaterial color="#D4AF5A" metalness={0.92} roughness={0.2} envMapIntensity={1.6} />
         </mesh>
       </group>
 
-      {/* Executive Turned Walnut & Brass Official Approval Stamp */}
-      <group ref={stampRef} position={[0.38, -0.02, 0.36]} rotation={[0.34, -0.22, -0.24]}>
-        {/* Turned Satin Walnut Wood Handle */}
+      {/* Primary Burgundy Leather Portfolio Folder */}
+      <group position={[-0.21, 0.06, -0.115]} rotation={[0, 0.05, 0.07]}>
+        <mesh geometry={geos.folioBack}>
+          <meshStandardMaterial
+            color="#6A1827"
+            bumpMap={textures.paperFiberBump}
+            bumpScale={0.0024}
+            roughness={0.44}
+            metalness={0.07}
+            envMapIntensity={1.28}
+          />
+        </mesh>
+        {/* Decorative Gold Corner & Spine Hardware */}
+        <mesh position={[-0.398, 0, 0.004]}>
+          <boxGeometry args={[0.024, 0.92, 0.024]} />
+          <meshStandardMaterial color="#D9B662" metalness={0.93} roughness={0.18} envMapIntensity={1.7} />
+        </mesh>
+      </group>
+
+      {/* Document 3 (Rear): LABOUR LICENCE */}
+      <group position={[-0.24, 0.17, -0.06]} rotation={[0, 0.05, 0.08]}>
+        <mesh geometry={geos.docSheet}>
+          <meshStandardMaterial color="#F7EED7" roughness={0.86} metalness={0.01} envMapIntensity={0.9} />
+        </mesh>
+        <mesh position={[0, 0, 0.004]}>
+          <planeGeometry args={[0.66, 0.82]} />
+          <meshStandardMaterial
+            map={textures.labourLicenceMap}
+            bumpMap={textures.paperFiberBump}
+            bumpScale={0.0036}
+            roughness={0.84}
+            metalness={0.01}
+            envMapIntensity={0.92}
+          />
+        </mesh>
+      </group>
+
+      {/* Document 2 (Middle): TRADE LICENCE + Red Wax Seal */}
+      <group position={[-0.15, 0.045, -0.015]} rotation={[0, 0.025, 0.04]}>
+        <mesh geometry={geos.docSheet}>
+          <meshStandardMaterial color="#F8F0DC" roughness={0.86} metalness={0.01} envMapIntensity={0.9} />
+        </mesh>
+        <mesh position={[0, 0, 0.004]}>
+          <planeGeometry args={[0.66, 0.82]} />
+          <meshStandardMaterial
+            map={textures.tradeLicenceMap}
+            bumpMap={textures.paperFiberBump}
+            bumpScale={0.0036}
+            roughness={0.84}
+            metalness={0.01}
+            envMapIntensity={0.92}
+          />
+        </mesh>
+        {renderWaxSeal([-0.27, 0.03, 0.0055])}
+      </group>
+
+      {/* Document 1 (Front Primary): FSSAI LICENCE + Red Wax Seal + Animated Green APPROVED Mark */}
+      <group position={[-0.02, -0.08, 0.03]}>
+        <mesh geometry={geos.docSheet}>
+          <meshStandardMaterial color="#FAF4E3" roughness={0.86} metalness={0.01} envMapIntensity={0.92} />
+        </mesh>
+        <mesh position={[0, 0, 0.004]}>
+          <planeGeometry args={[0.66, 0.82]} />
+          <meshStandardMaterial
+            map={textures.licencePermitMap}
+            bumpMap={textures.paperFiberBump}
+            bumpScale={0.0036}
+            roughness={0.84}
+            metalness={0.01}
+            envMapIntensity={0.95}
+          />
+        </mesh>
+        {renderWaxSeal([-0.19, -0.24, 0.0055])}
+
+        {/* Soft Contact Shadow under the Stamp Target */}
+        <mesh ref={stampShadowRef} position={[0.13, -0.21, 0.0046]}>
+          <planeGeometry args={[0.32, 0.24]} />
+          <meshBasicMaterial map={textures.stampShadowMap} transparent opacity={animated ? 0.03 : 0.08} depthWrite={false} />
+        </mesh>
+
+        {/* Vibrant Green APPROVED Ink Stamp Overlay (revealed on stamp press) */}
+        <mesh
+          ref={approvedMarkRef}
+          position={[0.13, -0.21, 0.0055]}
+          rotation={[0, 0, -0.14]}
+          visible={!animated}
+        >
+          <planeGeometry args={[0.27, 0.118]} />
+          <meshStandardMaterial
+            map={textures.approvedStampMap}
+            transparent
+            opacity={animated ? 0 : 1}
+            depthWrite={false}
+            roughness={0.78}
+            metalness={0.02}
+            polygonOffset
+            polygonOffsetFactor={-2}
+          />
+        </mesh>
+      </group>
+
+      {/* Executive Polished Walnut & Brass Official Approval Stamp with Vibrant Green Ink Pad */}
+      <group ref={stampRef} position={[0.38, -0.04, 0.34]} rotation={[0.34, -0.22, -0.22]}>
+        {/* Turned Polished Walnut Wood Handle */}
         <mesh geometry={geos.handle} position={[0, 0.065, 0]}>
-          <meshStandardMaterial map={textures.woodGrainMap} roughness={0.34} metalness={0.08} envMapIntensity={1.35} />
+          <meshStandardMaterial
+            map={textures.woodGrainMap}
+            color="#C88E68"
+            roughness={0.22}
+            metalness={0.08}
+            envMapIntensity={1.6}
+          />
         </mesh>
         {/* Machined Brass Collar Ferrule */}
         <mesh position={[0, 0.06, 0]}>
-          <cylinderGeometry args={[0.072, 0.078, 0.034, 32]} />
-          <meshStandardMaterial color={accent.accentBright} metalness={0.96} roughness={0.16} envMapIntensity={1.85} />
+          <cylinderGeometry args={[0.072, 0.078, 0.034, 36]} />
+          <meshStandardMaterial color="#E5C370" metalness={0.94} roughness={0.17} envMapIntensity={1.8} />
         </mesh>
         {/* Brushed Brass Stamp Block Base */}
         <mesh geometry={geos.stampBlock} position={[0, 0.014, 0]}>
           <meshStandardMaterial
-            color={accent.ringPrimary}
-            metalness={0.94}
+            color="#CFA54B"
+            metalness={0.93}
             roughness={0.2}
             roughnessMap={textures.metalBrushRoughness}
             envMapIntensity={1.7}
           />
         </mesh>
-        {/* Deep Forest-Teal Vulcanized Rubber Die Pad (No neon glow) */}
+        {/* Vibrant Green Approval Ink Die Pad */}
         <mesh geometry={geos.stampPad} position={[0, -0.022, 0]}>
-          <meshStandardMaterial color="#13423D" roughness={0.74} metalness={0.05} />
+          <meshStandardMaterial
+            color="#15B864"
+            roughness={0.56}
+            metalness={0.05}
+            emissive="#0B7A40"
+            emissiveIntensity={0.16}
+          />
         </mesh>
       </group>
     </group>

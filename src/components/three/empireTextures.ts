@@ -23,6 +23,10 @@ export interface EmpireTextures {
   storefrontSignMap: THREE.CanvasTexture;
   gstInvoiceMap: THREE.CanvasTexture;
   licencePermitMap: THREE.CanvasTexture;
+  tradeLicenceMap: THREE.CanvasTexture;
+  labourLicenceMap: THREE.CanvasTexture;
+  approvedStampMap: THREE.CanvasTexture;
+  stampShadowMap: THREE.CanvasTexture;
   trademarkCertMap: THREE.CanvasTexture;
   cargoLabelMap: THREE.CanvasTexture;
   swiggyTileMap: THREE.CanvasTexture;
@@ -1194,80 +1198,247 @@ export function createEmpireTextures(
   gstInvoiceMap.anisotropy = anisoMain;
 
   // ---------------------------------------------------------------------------
-  // 6D. Official Licence & Permit Document Texture (Stage 03)
+  // 6D. Official FSSAI, Trade & Labour Licence Parchment Textures (Stage 03)
   // ---------------------------------------------------------------------------
-  const [lpDocCan, lpDocCtx] = makeCanvas(docW, docH);
-  lpDocCtx.fillStyle = '#F5F4EE';
-  lpDocCtx.fillRect(0, 0, docW, docH);
-  drawPaperGrain(lpDocCtx, docW, docH, 0.04);
+  const drawLicenceParchment = (opts: {
+    heading: string;
+    subtitle: string;
+    refLabel: string;
+    items: [string, string][];
+    footerNote: string;
+    castShadowEdge?: boolean;
+  }): THREE.CanvasTexture => {
+    const [can, ctx] = makeCanvas(docW, docH);
 
-  lpDocCtx.strokeStyle = '#1B2432';
-  lpDocCtx.lineWidth = 4.5 * s;
-  lpDocCtx.strokeRect(18 * s, 18 * s, docW - 36 * s, docH - 36 * s);
-  lpDocCtx.strokeStyle = '#B89452';
-  lpDocCtx.lineWidth = 2 * s;
-  lpDocCtx.strokeRect(26 * s, 26 * s, docW - 52 * s, docH - 52 * s);
+    // Warm ivory parchment gradient
+    const parchGrad = ctx.createLinearGradient(0, 0, docW, docH);
+    parchGrad.addColorStop(0, '#FCF7E9');
+    parchGrad.addColorStop(0.5, '#F7EED7');
+    parchGrad.addColorStop(1, '#EFE1C1');
+    ctx.fillStyle = parchGrad;
+    ctx.fillRect(0, 0, docW, docH);
 
-  lpDocCtx.fillStyle = '#141B25';
-  lpDocCtx.fillRect(36 * s, 38 * s, docW - 72 * s, 96 * s);
-  lpDocCtx.fillStyle = '#C6A15B';
-  lpDocCtx.fillRect(36 * s, 128 * s, docW - 72 * s, 5 * s);
+    // Subtle organic parchment fiber grain
+    drawPaperGrain(ctx, docW, docH, 0.06);
 
-  lpDocCtx.textAlign = 'center';
-  lpDocCtx.fillStyle = '#F7F4ED';
-  lpDocCtx.font = `700 ${Math.round(25 * s)}px Georgia, serif`;
-  lpDocCtx.fillText('LICENCE & PERMIT', docW * 0.5, 82 * s);
-  lpDocCtx.fillStyle = '#E3C586';
-  lpDocCtx.font = `600 ${Math.round(14 * s)}px monospace`;
-  lpDocCtx.fillText('FSSAI • MUNICIPAL TRADE • LABOUR', docW * 0.5, 112 * s);
+    // Warm antique parchment edge vignette
+    const vig = ctx.createRadialGradient(docW * 0.5, docH * 0.48, docW * 0.25, docW * 0.5, docH * 0.5, docH * 0.72);
+    vig.addColorStop(0, 'rgba(255, 252, 244, 0)');
+    vig.addColorStop(1, 'rgba(156, 118, 62, 0.14)');
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, docW, docH);
 
-  lpDocCtx.fillStyle = '#E9E5DA';
-  drawRoundRect(lpDocCtx, 64 * s, 162 * s, docW - 128 * s, 44 * s, 8 * s);
-  lpDocCtx.fill();
-  lpDocCtx.fillStyle = '#182230';
-  lpDocCtx.font = `700 ${Math.round(17 * s)}px monospace`;
-  lpDocCtx.fillText('PERMIT NO: LIC-2026-0482', docW * 0.5, 190 * s);
+    // Decorative double gold borders & corner medallions
+    ctx.strokeStyle = '#C49A41';
+    ctx.lineWidth = 5 * s;
+    ctx.strokeRect(18 * s, 18 * s, docW - 36 * s, docH - 36 * s);
+    ctx.strokeStyle = '#E0BE70';
+    ctx.lineWidth = 2 * s;
+    ctx.strokeRect(27 * s, 27 * s, docW - 54 * s, docH - 54 * s);
 
-  [245, 305, 365].forEach((yPos, idx) => {
-    const cy = yPos * s;
-    lpDocCtx.fillStyle = 'rgba(198, 161, 91, 0.22)';
-    lpDocCtx.beginPath();
-    lpDocCtx.arc(76 * s, cy, 14 * s, 0, Math.PI * 2);
-    lpDocCtx.fill();
-    lpDocCtx.strokeStyle = '#1B2432';
-    lpDocCtx.lineWidth = 2.8 * s;
-    lpDocCtx.beginPath();
-    lpDocCtx.moveTo(69 * s, cy);
-    lpDocCtx.lineTo(74 * s, cy + 5 * s);
-    lpDocCtx.lineTo(84 * s, cy - 6 * s);
-    lpDocCtx.stroke();
+    const corners: [number, number][] = [
+      [18 * s, 18 * s],
+      [docW - 18 * s, 18 * s],
+      [18 * s, docH - 18 * s],
+      [docW - 18 * s, docH - 18 * s],
+    ];
+    for (const [cx, cy] of corners) {
+      ctx.fillStyle = '#F7EED7';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 11 * s, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#C49A41';
+      ctx.lineWidth = 2 * s;
+      ctx.stroke();
+      ctx.fillStyle = '#184FA8';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 3.8 * s, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
-    lpDocCtx.textAlign = 'left';
-    lpDocCtx.fillStyle = '#243040';
-    lpDocCtx.font = `600 ${Math.round(17 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
-    const labels = ['Premises & Safety Verified', 'Municipal Trade Clearance', 'Statutory Permit Active'];
-    lpDocCtx.fillText(labels[idx], 108 * s, cy + 6 * s);
+    // Soft drop shadow under royal-blue heading banner
+    ctx.fillStyle = 'rgba(18, 42, 92, 0.16)';
+    ctx.fillRect(40 * s, 42 * s, docW - 72 * s, 90 * s);
+
+    // Royal-blue heading banner with decorative gold trim bar
+    const headGrad = ctx.createLinearGradient(36 * s, 36 * s, docW - 36 * s, 126 * s);
+    headGrad.addColorStop(0, '#1246A0');
+    headGrad.addColorStop(0.55, '#1958C2');
+    headGrad.addColorStop(1, '#1449A6');
+    ctx.fillStyle = headGrad;
+    ctx.fillRect(36 * s, 36 * s, docW - 72 * s, 90 * s);
+
+    ctx.fillStyle = '#DFBA62';
+    ctx.fillRect(36 * s, 121 * s, docW - 72 * s, 5 * s);
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = `700 ${Math.round(25 * s)}px Georgia, serif`;
+    ctx.fillText(opts.heading, docW * 0.5, 78 * s);
+    ctx.fillStyle = '#F3DFA4';
+    ctx.font = `600 ${Math.round(13.5 * s)}px monospace`;
+    ctx.fillText(opts.subtitle, docW * 0.5, 106 * s);
+
+    // Reference pill
+    ctx.fillStyle = 'rgba(20, 72, 166, 0.08)';
+    drawRoundRect(ctx, 56 * s, 152 * s, docW - 112 * s, 40 * s, 8 * s);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(196, 154, 65, 0.45)';
+    ctx.lineWidth = 1.4 * s;
+    ctx.stroke();
+
+    ctx.fillStyle = '#153F8A';
+    ctx.font = `700 ${Math.round(16 * s)}px monospace`;
+    ctx.fillText(opts.refLabel, docW * 0.5, 178 * s);
+
+    // Verification checklist / statutory details
+    opts.items.forEach(([label, val], idx) => {
+      const y = 236 * s + idx * 66 * s;
+      ctx.fillStyle = 'rgba(22, 158, 86, 0.14)';
+      ctx.beginPath();
+      ctx.arc(72 * s, y, 13 * s, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#14944F';
+      ctx.lineWidth = 2.6 * s;
+      ctx.beginPath();
+      ctx.moveTo(65 * s, y);
+      ctx.lineTo(70 * s, y + 5 * s);
+      ctx.lineTo(80 * s, y - 6 * s);
+      ctx.stroke();
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#2A3444';
+      ctx.font = `700 ${Math.round(16.5 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
+      ctx.fillText(label, 98 * s, y - 2 * s);
+      ctx.fillStyle = '#5D5140';
+      ctx.font = `500 ${Math.round(13.5 * s)}px monospace`;
+      ctx.fillText(val, 98 * s, y + 18 * s);
+
+      ctx.strokeStyle = 'rgba(196, 154, 65, 0.25)';
+      ctx.lineWidth = 1 * s;
+      ctx.beginPath();
+      ctx.moveTo(56 * s, y + 32 * s);
+      ctx.lineTo(docW - 56 * s, y + 32 * s);
+      ctx.stroke();
+    });
+
+    // Bottom signature flourish (above wax seal / approved stamp zones)
+    ctx.strokeStyle = '#183C7A';
+    ctx.lineWidth = 2 * s;
+    ctx.beginPath();
+    ctx.moveTo(192 * s, 456 * s);
+    ctx.bezierCurveTo(220 * s, 434 * s, 246 * s, 466 * s, 276 * s, 444 * s);
+    ctx.bezierCurveTo(298 * s, 430 * s, 322 * s, 458 * s, 350 * s, 444 * s);
+    ctx.stroke();
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#6A5B47';
+    ctx.font = `600 ${Math.round(12 * s)}px monospace`;
+    ctx.fillText(opts.footerNote, docW * 0.54, 478 * s);
+
+    if (opts.castShadowEdge) {
+      // Soft ambient overlap shadow along bottom-right where front sheet overlaps
+      const shGrad = ctx.createLinearGradient(docW * 0.12, docH * 0.18, docW * 0.72, docH * 0.85);
+      shGrad.addColorStop(0, 'rgba(42, 20, 14, 0)');
+      shGrad.addColorStop(0.6, 'rgba(42, 20, 14, 0.08)');
+      shGrad.addColorStop(1, 'rgba(42, 20, 14, 0.22)');
+      ctx.fillStyle = shGrad;
+      ctx.fillRect(0, 0, docW, docH);
+    }
+
+    const tex = new THREE.CanvasTexture(can);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = anisoMain;
+    return tex;
+  };
+
+  const licencePermitMap = drawLicenceParchment({
+    heading: 'FSSAI LICENCE',
+    subtitle: 'FOOD SAFETY & STANDARDS PERMIT',
+    refLabel: 'REG NO: 11526018000412',
+    items: [
+      ['Kitchen & Hygiene Verified', 'Schedule IV Standards Compliant'],
+      ['Food Category Cleared', 'Restaurant • Cloud Kitchen • Retail'],
+      ['Statutory Inspection Status', 'Active Food Safety Registration'],
+    ],
+    footerNote: 'FOOD SAFETY OFFICER • SPECIMEN',
   });
 
-  // Realistic archival ink "APPROVED" stamp impression on Bottom-Right
-  lpDocCtx.save();
-  lpDocCtx.translate(docW * 0.68, docH * 0.79);
-  lpDocCtx.rotate(-0.2);
-  lpDocCtx.strokeStyle = 'rgba(18, 92, 82, 0.8)';
-  lpDocCtx.lineWidth = 4.5 * s;
-  drawRoundRect(lpDocCtx, -88 * s, -34 * s, 176 * s, 68 * s, 10 * s);
-  lpDocCtx.stroke();
-  lpDocCtx.fillStyle = 'rgba(18, 92, 82, 0.08)';
-  lpDocCtx.fill();
-  lpDocCtx.textAlign = 'center';
-  lpDocCtx.fillStyle = 'rgba(18, 92, 82, 0.88)';
-  lpDocCtx.font = `800 ${Math.round(24 * s)}px monospace`;
-  lpDocCtx.fillText('APPROVED', 0, 9 * s);
-  lpDocCtx.restore();
+  const tradeLicenceMap = drawLicenceParchment({
+    heading: 'TRADE LICENCE',
+    subtitle: 'MUNICIPAL CORPORATION CLEARANCE',
+    refLabel: 'PERMIT NO: TRD-2026-8841',
+    items: [
+      ['Commercial Premises Active', 'Municipal Ward & Zoning Cleared'],
+      ['Fire & Public Safety Check', 'Local Authority Norms Verified'],
+      ['Annual Renewal Validity', 'FY 2026-27 Statutory Clearance'],
+    ],
+    footerNote: 'MUNICIPAL LICENSING DESK • SPECIMEN',
+    castShadowEdge: true,
+  });
 
-  const licencePermitMap = new THREE.CanvasTexture(lpDocCan);
-  licencePermitMap.colorSpace = THREE.SRGBColorSpace;
-  licencePermitMap.anisotropy = anisoMain;
+  const labourLicenceMap = drawLicenceParchment({
+    heading: 'LABOUR LICENCE',
+    subtitle: 'SHOPS & ESTABLISHMENTS ACT',
+    refLabel: 'REG NO: LBR-2026-3190',
+    items: [
+      ['Establishment Registration', 'Workforce & Shift Records Aligned'],
+      ['Employee Welfare & Safety', 'Statutory Compliance Registers Ready'],
+      ['Labour Department Filing', 'Active Establishment Certificate'],
+    ],
+    footerNote: 'LABOUR COMMISSIONERATE • SPECIMEN',
+    castShadowEdge: true,
+  });
+
+  // Vibrant green "APPROVED" ink stamp overlay revealed when the walnut/brass stamp presses down
+  const stW = Math.round(384 * s);
+  const stH = Math.round(168 * s);
+  const [asCan, asCtx] = makeCanvas(stW, stH);
+  asCtx.clearRect(0, 0, stW, stH);
+
+  asCtx.fillStyle = 'rgba(18, 178, 84, 0.10)';
+  drawRoundRect(asCtx, 12 * s, 12 * s, stW - 24 * s, stH - 24 * s, 16 * s);
+  asCtx.fill();
+
+  asCtx.strokeStyle = 'rgba(14, 168, 76, 0.94)';
+  asCtx.lineWidth = 7 * s;
+  drawRoundRect(asCtx, 12 * s, 12 * s, stW - 24 * s, stH - 24 * s, 16 * s);
+  asCtx.stroke();
+
+  asCtx.strokeStyle = 'rgba(14, 168, 76, 0.72)';
+  asCtx.lineWidth = 2.4 * s;
+  drawRoundRect(asCtx, 24 * s, 24 * s, stW - 48 * s, stH - 48 * s, 10 * s);
+  asCtx.stroke();
+
+  asCtx.textAlign = 'center';
+  asCtx.fillStyle = 'rgba(12, 158, 70, 0.96)';
+  asCtx.font = `900 ${Math.round(52 * s)}px monospace`;
+  asCtx.fillText('APPROVED', stW * 0.5, 96 * s);
+  asCtx.font = `700 ${Math.round(18 * s)}px monospace`;
+  asCtx.fillText('VERIFIED • STATUTORY OK', stW * 0.5, 130 * s);
+
+  // Subtle rubber-stamp paper grain ink breaks
+  asCtx.globalCompositeOperation = 'destination-out';
+  for (let i = 0; i < 65; i++) {
+    const gx = (i * 7331) % stW;
+    const gy = (i * 4919) % stH;
+    asCtx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+    asCtx.fillRect(gx, gy, 2.6 * s, 2 * s);
+  }
+  asCtx.globalCompositeOperation = 'source-over';
+
+  const approvedStampMap = new THREE.CanvasTexture(asCan);
+  approvedStampMap.colorSpace = THREE.SRGBColorSpace;
+  approvedStampMap.anisotropy = anisoMain;
+
+  // Soft radial contact shadow texture for animated stamp press
+  const [ssCan, ssCtx] = makeCanvas(128, 128);
+  const ssGrad = ssCtx.createRadialGradient(64, 64, 8, 64, 64, 60);
+  ssGrad.addColorStop(0, 'rgba(32, 18, 10, 0.75)');
+  ssGrad.addColorStop(0.55, 'rgba(32, 18, 10, 0.32)');
+  ssGrad.addColorStop(1, 'rgba(32, 18, 10, 0)');
+  ssCtx.fillStyle = ssGrad;
+  ssCtx.fillRect(0, 0, 128, 128);
+  const stampShadowMap = new THREE.CanvasTexture(ssCan);
 
   // ---------------------------------------------------------------------------
   // 6E. Trademark Certificate Texture (Stage 04)
@@ -1519,6 +1690,10 @@ export function createEmpireTextures(
     storefrontSignMap,
     gstInvoiceMap,
     licencePermitMap,
+    tradeLicenceMap,
+    labourLicenceMap,
+    approvedStampMap,
+    stampShadowMap,
     trademarkCertMap,
     cargoLabelMap,
     swiggyTileMap,
@@ -1551,6 +1726,10 @@ export function createEmpireTextures(
       storefrontSignMap.dispose();
       gstInvoiceMap.dispose();
       licencePermitMap.dispose();
+      tradeLicenceMap.dispose();
+      labourLicenceMap.dispose();
+      approvedStampMap.dispose();
+      stampShadowMap.dispose();
       trademarkCertMap.dispose();
       cargoLabelMap.dispose();
       swiggyTileMap.dispose();
