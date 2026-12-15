@@ -18,8 +18,16 @@ export interface EmpireTextures {
   taxLedgerMap: THREE.CanvasTexture;
   calcScreenMap: THREE.CanvasTexture;
   laptopScreenMap: THREE.CanvasTexture;
+  laptopBrowserBarMap: THREE.CanvasTexture;
+  typingUrlMap: THREE.CanvasTexture;
   phoneScreenMap: THREE.CanvasTexture;
   digitalCardMap: THREE.CanvasTexture;
+  whatsappIconMap: THREE.CanvasTexture;
+  html5IconMap: THREE.CanvasTexture;
+  css3IconMap: THREE.CanvasTexture;
+  jsIconMap: THREE.CanvasTexture;
+  seoIconMap: THREE.CanvasTexture;
+  analyticsIconMap: THREE.CanvasTexture;
   storefrontSignMap: THREE.CanvasTexture;
   gstInvoiceMap: THREE.CanvasTexture;
   licencePermitMap: THREE.CanvasTexture;
@@ -785,233 +793,451 @@ export function createEmpireTextures(
   calcScreenMap.anisotropy = 2;
 
   // ---------------------------------------------------------------------------
-  // 5. Executive Laptop Website UI Texture (Modern Editorial Dark Slate Browser)
+  // 5. Bright Colourful Laptop Website UI, Fixed Browser Bar & Typing URL (Stage 07)
   // ---------------------------------------------------------------------------
   const lapW = size;
   const lapH = Math.round(size * 0.625);
-  const [lpCan, lpCtx] = makeCanvas(lapW, lapH);
 
-  lpCtx.fillStyle = '#0B0F16';
-  lpCtx.fillRect(0, 0, lapW, lapH);
-
-  // Browser Top Bar + Address Pill
-  lpCtx.fillStyle = '#141A24';
-  lpCtx.fillRect(0, 0, lapW, lapH * 0.125);
-  ['#C8645A', '#D6B16A', '#4B9E75'].forEach((dotColor, idx) => {
-    lpCtx.fillStyle = dotColor;
-    lpCtx.beginPath();
-    lpCtx.arc(lapW * (0.032 + idx * 0.022), lapH * 0.062, 6 * s, 0, Math.PI * 2);
-    lpCtx.fill();
+  // Fixed Browser Chrome Top Bar (macOS-style bright light bar)
+  const barH = Math.round(lapH * 0.135);
+  const [lbCan, lbCtx] = makeCanvas(lapW, barH);
+  lbCtx.fillStyle = '#E8EEF5';
+  lbCtx.fillRect(0, 0, lapW, barH);
+  lbCtx.fillStyle = '#CBD5E1';
+  lbCtx.fillRect(0, barH - Math.max(1, 2 * s), lapW, Math.max(1, 2 * s));
+  ['#EF4444', '#F59E0B', '#22C55E'].forEach((dotColor, idx) => {
+    lbCtx.fillStyle = dotColor;
+    lbCtx.beginPath();
+    lbCtx.arc(lapW * (0.034 + idx * 0.024), barH * 0.5, 6.5 * s, 0, Math.PI * 2);
+    lbCtx.fill();
   });
-  lpCtx.fillStyle = '#0B0F16';
-  drawRoundRect(lpCtx, lapW * 0.14, lapH * 0.028, lapW * 0.48, lapH * 0.068, 12 * s);
-  lpCtx.fill();
-  lpCtx.strokeStyle = 'rgba(198, 161, 91, 0.28)';
-  lpCtx.lineWidth = 1.2 * s;
-  lpCtx.stroke();
-  lpCtx.fillStyle = '#D9C28E';
-  lpCtx.font = `600 ${Math.round(14 * s)}px monospace`;
-  lpCtx.textAlign = 'left';
-  lpCtx.fillText('https://yourbusiness.in', lapW * 0.165, lapH * 0.072);
-
-  // Nav pills
+  lbCtx.fillStyle = '#FFFFFF';
+  drawRoundRect(lbCtx, lapW * 0.13, barH * 0.18, lapW * 0.52, barH * 0.64, 10 * s);
+  lbCtx.fill();
+  lbCtx.strokeStyle = '#CBD5E1';
+  lbCtx.lineWidth = Math.max(1, 1.5 * s);
+  lbCtx.stroke();
   for (let i = 0; i < 3; i++) {
-    lpCtx.fillStyle = 'rgba(176, 186, 200, 0.18)';
-    drawRoundRect(lpCtx, lapW * (0.66 + i * 0.095), lapH * 0.044, lapW * 0.075, lapH * 0.034, 6 * s);
-    lpCtx.fill();
+    lbCtx.fillStyle = i === 2 ? '#2563EB' : '#94A3B8';
+    drawRoundRect(lbCtx, lapW * (0.69 + i * 0.092), barH * 0.3, lapW * 0.072, barH * 0.4, 6 * s);
+    lbCtx.fill();
   }
+  const laptopBrowserBarMap = new THREE.CanvasTexture(lbCan);
+  laptopBrowserBarMap.colorSpace = THREE.SRGBColorSpace;
+  laptopBrowserBarMap.anisotropy = anisoMain;
 
-  // Hero Banner Section inside Website UI
-  const heroX = lapW * 0.045;
-  const heroY = lapH * 0.165;
-  const heroW = lapW * 0.91;
-  const heroH = lapH * 0.41;
+  // Monospace Typing URL Texture (revealed character-by-character in Stage 07)
+  const tuW = Math.round(320 * s);
+  const tuH = Math.round(44 * s);
+  const [tuCan, tuCtx] = makeCanvas(tuW, tuH);
+  tuCtx.fillStyle = '#FFFFFF';
+  tuCtx.fillRect(0, 0, tuW, tuH);
+  tuCtx.fillStyle = '#1E293B';
+  tuCtx.font = `700 ${Math.round(18 * s)}px monospace`;
+  tuCtx.textAlign = 'left';
+  tuCtx.textBaseline = 'middle';
+  tuCtx.fillText('https://yourbusiness.in', 6 * s, tuH * 0.52);
+  const typingUrlMap = new THREE.CanvasTexture(tuCan);
+  typingUrlMap.colorSpace = THREE.SRGBColorSpace;
+  typingUrlMap.wrapS = THREE.ClampToEdgeWrapping;
+  typingUrlMap.wrapT = THREE.ClampToEdgeWrapping;
+  typingUrlMap.anisotropy = anisoMain;
+
+  // Scrollable Tall Bright Website Viewport Texture (1.55x height for smooth UV scrolling)
+  const viewH = Math.round(lapH * 1.55);
+  const [lpCan, lpCtx] = makeCanvas(lapW, viewH);
+  lpCtx.fillStyle = '#F8FAFC';
+  lpCtx.fillRect(0, 0, lapW, viewH);
+
+  // Vibrant Blue-Indigo-Cyan Hero Banner
+  const heroX = lapW * 0.04;
+  const heroY = 20 * s;
+  const heroW = lapW * 0.92;
+  const heroH = 265 * s;
   const heroGrad = lpCtx.createLinearGradient(heroX, heroY, heroX + heroW, heroY + heroH);
-  heroGrad.addColorStop(0, '#161F2D');
-  heroGrad.addColorStop(1, '#0F151F');
+  heroGrad.addColorStop(0, '#1D4ED8');
+  heroGrad.addColorStop(0.55, '#2563EB');
+  heroGrad.addColorStop(1, '#0EA5E9');
   lpCtx.fillStyle = heroGrad;
-  drawRoundRect(lpCtx, heroX, heroY, heroW, heroH, 16 * s);
+  drawRoundRect(lpCtx, heroX, heroY, heroW, heroH, 18 * s);
   lpCtx.fill();
-  lpCtx.strokeStyle = 'rgba(198, 161, 91, 0.34)';
-  lpCtx.lineWidth = 1.5 * s;
-  lpCtx.stroke();
 
-  lpCtx.fillStyle = '#D9C28E';
-  lpCtx.font = `700 ${Math.round(13 * s)}px monospace`;
-  lpCtx.fillText('DIGITAL FLAGSHIP • LIVE', heroX + 26 * s, heroY + 38 * s);
-
-  lpCtx.fillStyle = '#F6F3EC';
-  lpCtx.font = `700 ${Math.round(32 * s)}px Georgia, serif`;
-  lpCtx.fillText('Grow Your Brand Online', heroX + 26 * s, heroY + 84 * s);
-
-  lpCtx.fillStyle = '#A8B3C2';
-  lpCtx.font = `400 ${Math.round(16 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
-  lpCtx.fillText('Fast mobile-first storefront, SEO & instant WhatsApp leads', heroX + 26 * s, heroY + 118 * s);
-
-  // Brushed Brass CTA Button
-  lpCtx.fillStyle = '#C6A15B';
-  drawRoundRect(lpCtx, heroX + 26 * s, heroY + 140 * s, 210 * s, 40 * s, 10 * s);
+  lpCtx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+  drawRoundRect(lpCtx, heroX + 26 * s, heroY + 22 * s, 192 * s, 26 * s, 13 * s);
   lpCtx.fill();
-  lpCtx.fillStyle = '#0B0F16';
-  lpCtx.font = `700 ${Math.round(15 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
-  lpCtx.fillText('BOOK CONSULTATION', heroX + 46 * s, heroY + 165 * s);
+  lpCtx.fillStyle = '#FFFFFF';
+  lpCtx.font = `700 ${Math.round(12.5 * s)}px monospace`;
+  lpCtx.textAlign = 'left';
+  lpCtx.fillText('MODERN WEB PRESENCE', heroX + 40 * s, heroY + 40 * s);
 
-  // Right Hero Mini Graphic Preview Box
-  lpCtx.fillStyle = '#0D121B';
-  drawRoundRect(lpCtx, heroX + heroW * 0.64, heroY + 24 * s, heroW * 0.32, heroH - 48 * s, 12 * s);
+  lpCtx.font = `800 ${Math.round(33 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
+  lpCtx.fillText('Grow Your Brand Online', heroX + 26 * s, heroY + 94 * s);
+
+  lpCtx.fillStyle = '#E0F2FE';
+  lpCtx.font = `500 ${Math.round(16 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
+  lpCtx.fillText('Mobile-first website, SEO structure & WhatsApp leads', heroX + 26 * s, heroY + 128 * s);
+
+  // Bright Emerald CTA Button
+  lpCtx.fillStyle = '#16B864';
+  drawRoundRect(lpCtx, heroX + 26 * s, heroY + 158 * s, 214 * s, 44 * s, 12 * s);
   lpCtx.fill();
-  lpCtx.strokeStyle = 'rgba(198, 161, 91, 0.36)';
-  lpCtx.stroke();
-  const uiBars = [0.45, 0.68, 0.86, 1.0];
-  uiBars.forEach((v, idx) => {
-    const bx = heroX + heroW * 0.675 + idx * 46 * s;
-    const bh = 95 * s * v;
-    lpCtx.fillStyle = idx === 3 ? '#D9C28E' : '#3C5473';
-    drawRoundRect(lpCtx, bx, heroY + heroH - 42 * s - bh, 30 * s, bh, 5 * s);
+  lpCtx.fillStyle = '#FFFFFF';
+  lpCtx.font = `800 ${Math.round(15 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
+  lpCtx.fillText('BOOK CONSULTATION', heroX + 46 * s, heroY + 185 * s);
+
+  // Right Hero Mini Colourful Preview Card
+  lpCtx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+  drawRoundRect(lpCtx, heroX + heroW * 0.65, heroY + 28 * s, heroW * 0.31, heroH - 56 * s, 14 * s);
+  lpCtx.fill();
+  const lpBarColors = ['#FDE047', '#4ADE80', '#38BDF8', '#FFFFFF'];
+  [0.42, 0.66, 0.84, 1.0].forEach((v, idx) => {
+    const bx = heroX + heroW * 0.685 + idx * 44 * s;
+    const bh = 115 * s * v;
+    lpCtx.fillStyle = lpBarColors[idx];
+    drawRoundRect(lpCtx, bx, heroY + heroH - 46 * s - bh, 28 * s, bh, 6 * s);
     lpCtx.fill();
   });
 
-  // 3 Feature Cards along Bottom of Website UI
-  const uiCards = [
-    ['WEB DESIGN', 'Custom UI / UX', 'LIVE'],
-    ['MOBILE FIRST', '99 Speed Score', 'FAST'],
-    ['ENQUIRIES', 'WhatsApp Ready', '24/7'],
+  // Row 2: 3 Bright Colourful Service Cards
+  const uiCards: [string, string, string, string][] = [
+    ['WEB DESIGN', 'Custom UI / UX', 'RESPONSIVE', '#2563EB'],
+    ['SEO & SPEED', 'Clean Structure', 'OPTIMISED', '#0EA5E9'],
+    ['ENQUIRIES', 'WhatsApp Ready', 'DIRECT', '#16B864'],
   ];
-  uiCards.forEach(([tag, title, badge], i) => {
-    const kx = lapW * (0.045 + i * 0.312);
-    const ky = lapH * 0.625;
-    const kw = lapW * 0.286;
-    const kh = lapH * 0.30;
-    lpCtx.fillStyle = '#131A26';
-    drawRoundRect(lpCtx, kx, ky, kw, kh, 14 * s);
+  uiCards.forEach(([tag, title, badge, accentHex], i) => {
+    const kx = lapW * (0.04 + i * 0.313);
+    const ky = 308 * s;
+    const kw = lapW * 0.29;
+    const kh = 165 * s;
+    lpCtx.fillStyle = '#FFFFFF';
+    drawRoundRect(lpCtx, kx, ky, kw, kh, 16 * s);
     lpCtx.fill();
-    lpCtx.strokeStyle = 'rgba(198, 161, 91, 0.24)';
-    lpCtx.lineWidth = 1.4 * s;
+    lpCtx.strokeStyle = '#E2E8F0';
+    lpCtx.lineWidth = 2 * s;
     lpCtx.stroke();
 
-    lpCtx.fillStyle = '#8F9DAD';
+    lpCtx.fillStyle = accentHex;
+    drawRoundRect(lpCtx, kx + 18 * s, ky + 18 * s, 44 * s, 8 * s, 4 * s);
+    lpCtx.fill();
+
+    lpCtx.fillStyle = '#64748B';
     lpCtx.font = `700 ${Math.round(13 * s)}px monospace`;
-    lpCtx.fillText(tag, kx + 18 * s, ky + 34 * s);
+    lpCtx.fillText(tag, kx + 18 * s, ky + 50 * s);
 
-    lpCtx.fillStyle = '#F6F3EC';
-    lpCtx.font = `700 ${Math.round(22 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
-    lpCtx.fillText(title, kx + 18 * s, ky + 76 * s);
+    lpCtx.fillStyle = '#0F172A';
+    lpCtx.font = `800 ${Math.round(21 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
+    lpCtx.fillText(title, kx + 18 * s, ky + 90 * s);
 
-    lpCtx.fillStyle = '#D9C28E';
-    lpCtx.font = `700 ${Math.round(14 * s)}px monospace`;
-    lpCtx.fillText(badge, kx + 18 * s, ky + 114 * s);
+    lpCtx.fillStyle = accentHex;
+    lpCtx.font = `800 ${Math.round(13.5 * s)}px monospace`;
+    lpCtx.fillText(badge, kx + 18 * s, ky + 132 * s);
   });
+
+  // Row 3 (revealed on scroll): Bright Tech Stack & Launch Banner
+  lpCtx.fillStyle = '#FFFFFF';
+  drawRoundRect(lpCtx, heroX, 496 * s, heroW, 180 * s, 16 * s);
+  lpCtx.fill();
+  lpCtx.strokeStyle = '#E2E8F0';
+  lpCtx.stroke();
+
+  lpCtx.fillStyle = '#0F172A';
+  lpCtx.font = `800 ${Math.round(22 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
+  lpCtx.fillText('Full-Stack Launch Checklist', heroX + 24 * s, 540 * s);
+
+  const stackPills: [string, string][] = [
+    ['HTML5', '#E34F26'],
+    ['CSS3', '#1572B6'],
+    ['JS', '#EAB308'],
+    ['SEO', '#0EA5E9'],
+    ['WHATSAPP', '#25D366'],
+  ];
+  stackPills.forEach(([label, col], idx) => {
+    const px = heroX + 24 * s + idx * 142 * s;
+    lpCtx.fillStyle = col;
+    drawRoundRect(lpCtx, px, 568 * s, 126 * s, 42 * s, 10 * s);
+    lpCtx.fill();
+    lpCtx.fillStyle = idx === 2 ? '#1E293B' : '#FFFFFF';
+    lpCtx.font = `800 ${Math.round(15 * s)}px monospace`;
+    lpCtx.textAlign = 'center';
+    lpCtx.fillText(label, px + 63 * s, 595 * s);
+  });
+  lpCtx.textAlign = 'left';
+  lpCtx.fillStyle = '#64748B';
+  lpCtx.font = `600 ${Math.round(14 * s)}px monospace`;
+  lpCtx.fillText('ILLUSTRATIVE WEBSITE PREVIEW • SSL & MOBILE READY', heroX + 24 * s, 646 * s);
 
   const laptopScreenMap = new THREE.CanvasTexture(lpCan);
   laptopScreenMap.colorSpace = THREE.SRGBColorSpace;
+  laptopScreenMap.wrapS = THREE.ClampToEdgeWrapping;
+  laptopScreenMap.wrapT = THREE.ClampToEdgeWrapping;
+  laptopScreenMap.repeat.set(1, 1 / 1.55);
+  laptopScreenMap.offset.set(0, 1 - 1 / 1.55);
   laptopScreenMap.anisotropy = anisoMain;
 
   // ---------------------------------------------------------------------------
-  // 5B. Frosted Glass Responsive Preview Card Texture (Stage 07)
+  // 5B. Bright Frosted-White Analytics & Growth Card Texture (Stage 07)
   // ---------------------------------------------------------------------------
   const dcW = Math.round(460 * s);
   const dcH = Math.round(280 * s);
   const [dcCan, dcCtx] = makeCanvas(dcW, dcH);
   const dcGrad = dcCtx.createLinearGradient(0, 0, dcW, dcH);
-  dcGrad.addColorStop(0, '#161E2B');
-  dcGrad.addColorStop(1, '#0D121B');
+  dcGrad.addColorStop(0, '#FFFFFF');
+  dcGrad.addColorStop(1, '#F1F5F9');
   dcCtx.fillStyle = dcGrad;
   dcCtx.fillRect(0, 0, dcW, dcH);
-  dcCtx.strokeStyle = 'rgba(198, 161, 91, 0.42)';
+  dcCtx.strokeStyle = '#CBD5E1';
   dcCtx.lineWidth = Math.max(2, 3 * s);
   dcCtx.strokeRect(4 * s, 4 * s, dcW - 8 * s, dcH - 8 * s);
-  dcCtx.fillStyle = '#1D2737';
-  dcCtx.fillRect(16 * s, 16 * s, dcW - 32 * s, 44 * s);
-  dcCtx.fillStyle = '#D9C28E';
-  dcCtx.font = `700 ${Math.round(16 * s)}px monospace`;
+
+  dcCtx.fillStyle = '#EFF6FF';
+  dcCtx.fillRect(14 * s, 14 * s, dcW - 28 * s, 48 * s);
+  dcCtx.fillStyle = '#1D4ED8';
+  dcCtx.font = `800 ${Math.round(16 * s)}px monospace`;
   dcCtx.textAlign = 'left';
-  dcCtx.fillText('RESPONSIVE TELEMETRY', 28 * s, 44 * s);
-  dcCtx.fillStyle = '#F6F3EC';
-  dcCtx.font = `700 ${Math.round(42 * s)}px Georgia, serif`;
-  dcCtx.fillText('99 / 100', 28 * s, 128 * s);
-  dcCtx.fillStyle = '#A8B3C2';
-  dcCtx.font = `600 ${Math.round(18 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
-  dcCtx.fillText('Core Web Vitals • SSL Ready', 28 * s, 166 * s);
-  dcCtx.fillStyle = '#3B9C76';
-  drawRoundRect(dcCtx, 28 * s, 196 * s, 168 * s, 42 * s, 10 * s);
+  dcCtx.fillText('ANALYTICS • ILLUSTRATIVE', 26 * s, 44 * s);
+
+  // Subtle horizontal chart gridlines on right side for 3D animated bars
+  for (let g = 0; g < 4; g++) {
+    const gy = (96 + g * 44) * s;
+    dcCtx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+    dcCtx.lineWidth = Math.max(1, 1.5 * s);
+    dcCtx.beginPath();
+    dcCtx.moveTo(220 * s, gy);
+    dcCtx.lineTo(dcW - 26 * s, gy);
+    dcCtx.stroke();
+  }
+
+  dcCtx.fillStyle = '#0F172A';
+  dcCtx.font = `800 ${Math.round(30 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
+  dcCtx.fillText('Growth', 26 * s, 112 * s);
+  dcCtx.fillText('Trends', 26 * s, 148 * s);
+  dcCtx.fillStyle = '#64748B';
+  dcCtx.font = `600 ${Math.round(14.5 * s)}px monospace`;
+  dcCtx.fillText('SEO • CORE VITALS', 26 * s, 184 * s);
+
+  dcCtx.fillStyle = '#16B864';
+  drawRoundRect(dcCtx, 26 * s, 208 * s, 168 * s, 40 * s, 10 * s);
   dcCtx.fill();
-  dcCtx.fillStyle = '#07120E';
-  dcCtx.font = `700 ${Math.round(16 * s)}px monospace`;
-  dcCtx.fillText('LIVE DEPLOYMENT', 42 * s, 222 * s);
+  dcCtx.fillStyle = '#FFFFFF';
+  dcCtx.font = `800 ${Math.round(15 * s)}px monospace`;
+  dcCtx.fillText('SSL & MOBILE OK', 42 * s, 233 * s);
+
   const digitalCardMap = new THREE.CanvasTexture(dcCan);
   digitalCardMap.colorSpace = THREE.SRGBColorSpace;
   digitalCardMap.anisotropy = 2;
 
   // ---------------------------------------------------------------------------
-  // 6. Companion Mobile Website Screen Texture
+  // 6. Companion Bright Mobile Website Screen Texture (Scrollable)
   // ---------------------------------------------------------------------------
   const phW = Math.round(size * 0.5);
   const phH = size;
-  const [phCan, phCtx] = makeCanvas(phW, phH);
+  const phScrollH = Math.round(phH * 1.32);
+  const [phCan, phCtx] = makeCanvas(phW, phScrollH);
 
-  phCtx.fillStyle = '#0B0F16';
-  phCtx.fillRect(0, 0, phW, phH);
+  phCtx.fillStyle = '#F8FAFC';
+  phCtx.fillRect(0, 0, phW, phScrollH);
 
-  // Dynamic Island & Mobile Browser Header
-  phCtx.fillStyle = '#04060A';
-  drawRoundRect(phCtx, phW * 0.32, 22 * s, phW * 0.36, 26 * s, 13 * s);
+  // Mobile Address Pill
+  phCtx.fillStyle = '#FFFFFF';
+  drawRoundRect(phCtx, 28 * s, 68 * s, phW - 56 * s, 54 * s, 14 * s);
   phCtx.fill();
-
-  phCtx.fillStyle = '#141B27';
-  drawRoundRect(phCtx, 32 * s, 72 * s, phW - 64 * s, 54 * s, 14 * s);
-  phCtx.fill();
-  phCtx.fillStyle = '#D9C28E';
-  phCtx.font = `700 ${Math.round(18 * s)}px monospace`;
-  phCtx.textAlign = 'left';
-  phCtx.fillText('yourbusiness.in', 52 * s, 106 * s);
-
-  phCtx.fillStyle = '#161F2D';
-  drawRoundRect(phCtx, 32 * s, 148 * s, phW - 64 * s, 290 * s, 22 * s);
-  phCtx.fill();
-  phCtx.strokeStyle = 'rgba(198, 161, 91, 0.36)';
+  phCtx.strokeStyle = '#CBD5E1';
   phCtx.lineWidth = 2 * s;
   phCtx.stroke();
+  phCtx.fillStyle = '#1E293B';
+  phCtx.font = `700 ${Math.round(18 * s)}px monospace`;
+  phCtx.textAlign = 'left';
+  phCtx.fillText('yourbusiness.in', 48 * s, 102 * s);
 
-  phCtx.fillStyle = '#D9C28E';
-  phCtx.font = `700 ${Math.round(16 * s)}px monospace`;
-  phCtx.fillText('MOBILE WEB UI', 56 * s, 196 * s);
-  phCtx.fillStyle = '#F6F3EC';
-  phCtx.font = `700 ${Math.round(38 * s)}px Georgia, serif`;
-  phCtx.fillText('Brand', 56 * s, 256 * s);
-  phCtx.fillText('Storefront', 56 * s, 302 * s);
-  phCtx.fillStyle = '#A8B3C2';
-  phCtx.font = `600 ${Math.round(19 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
-  phCtx.fillText('Responsive • Fast • SEO', 56 * s, 354 * s);
+  // Vibrant Blue-Cyan Mobile Hero Card
+  const mhGrad = phCtx.createLinearGradient(28 * s, 142 * s, phW - 28 * s, 420 * s);
+  mhGrad.addColorStop(0, '#1D4ED8');
+  mhGrad.addColorStop(1, '#0EA5E9');
+  phCtx.fillStyle = mhGrad;
+  drawRoundRect(phCtx, 28 * s, 142 * s, phW - 56 * s, 284 * s, 22 * s);
+  phCtx.fill();
 
-  // Two mini UI block cards
+  phCtx.fillStyle = '#BAE6FD';
+  phCtx.font = `700 ${Math.round(15 * s)}px monospace`;
+  phCtx.fillText('MOBILE WEBSITE', 52 * s, 190 * s);
+  phCtx.fillStyle = '#FFFFFF';
+  phCtx.font = `800 ${Math.round(38 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
+  phCtx.fillText('Brand', 52 * s, 248 * s);
+  phCtx.fillText('Storefront', 52 * s, 294 * s);
+  phCtx.fillStyle = '#E0F2FE';
+  phCtx.font = `600 ${Math.round(18 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
+  phCtx.fillText('Responsive • Fast • SEO', 52 * s, 346 * s);
+
+  // Two Colourful Feature Cards
   [0, 1].forEach((col) => {
-    const bx = 32 * s + col * ((phW - 80 * s) * 0.5 + 16 * s);
-    const bw = (phW - 80 * s) * 0.5;
-    phCtx.fillStyle = '#141B27';
-    drawRoundRect(phCtx, bx, 468 * s, bw, 175 * s, 18 * s);
+    const bx = 28 * s + col * ((phW - 72 * s) * 0.5 + 16 * s);
+    const bw = (phW - 72 * s) * 0.5;
+    phCtx.fillStyle = '#FFFFFF';
+    drawRoundRect(phCtx, bx, 452 * s, bw, 175 * s, 18 * s);
     phCtx.fill();
-    phCtx.fillStyle = '#C6A15B';
-    drawRoundRect(phCtx, bx + 20 * s, 496 * s, 44 * s, 44 * s, 10 * s);
+    phCtx.strokeStyle = '#E2E8F0';
+    phCtx.lineWidth = 2 * s;
+    phCtx.stroke();
+    phCtx.fillStyle = col === 0 ? '#0EA5E9' : '#25D366';
+    drawRoundRect(phCtx, bx + 20 * s, 480 * s, 44 * s, 44 * s, 12 * s);
     phCtx.fill();
-    phCtx.fillStyle = '#F6F3EC';
-    phCtx.font = `700 ${Math.round(18 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
-    phCtx.fillText(col === 0 ? '99%' : '24/7', bx + 20 * s, 576 * s);
-    phCtx.fillStyle = '#8F9DAD';
-    phCtx.font = `600 ${Math.round(14 * s)}px monospace`;
-    phCtx.fillText(col === 0 ? 'SPEED' : 'LEADS', bx + 20 * s, 608 * s);
+    phCtx.fillStyle = '#0F172A';
+    phCtx.font = `800 ${Math.round(19 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
+    phCtx.fillText(col === 0 ? 'FAST UI' : 'DIRECT', bx + 20 * s, 560 * s);
+    phCtx.fillStyle = '#64748B';
+    phCtx.font = `700 ${Math.round(14 * s)}px monospace`;
+    phCtx.fillText(col === 0 ? 'SEO READY' : 'WHATSAPP', bx + 20 * s, 592 * s);
   });
 
-  phCtx.fillStyle = '#C6A15B';
-  drawRoundRect(phCtx, 36 * s, 825 * s, phW - 72 * s, 86 * s, 22 * s);
+  // Lower Scroll Section (Illustrative Insights & Launch CTA)
+  phCtx.fillStyle = '#FFFFFF';
+  drawRoundRect(phCtx, 28 * s, 654 * s, phW - 56 * s, 150 * s, 18 * s);
   phCtx.fill();
-  phCtx.fillStyle = '#0B0F16';
-  phCtx.font = `700 ${Math.round(22 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
+  phCtx.strokeStyle = '#E2E8F0';
+  phCtx.stroke();
+  phCtx.fillStyle = '#0F172A';
+  phCtx.font = `800 ${Math.round(18 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
+  phCtx.fillText('Illustrative Preview', 50 * s, 704 * s);
+  phCtx.fillStyle = '#64748B';
+  phCtx.font = `600 ${Math.round(15 * s)}px sans-serif`;
+  phCtx.fillText('HTML5 • CSS3 • JS • Analytics', 50 * s, 742 * s);
+
+  phCtx.fillStyle = '#16B864';
+  drawRoundRect(phCtx, 32 * s, 845 * s, phW - 64 * s, 84 * s, 22 * s);
+  phCtx.fill();
+  phCtx.fillStyle = '#FFFFFF';
+  phCtx.font = `800 ${Math.round(22 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
   phCtx.textAlign = 'center';
-  phCtx.fillText('LAUNCH WEBSITE', phW * 0.5, 876 * s);
+  phCtx.fillText('LAUNCH WEBSITE', phW * 0.5, 895 * s);
 
   const phoneScreenMap = new THREE.CanvasTexture(phCan);
   phoneScreenMap.colorSpace = THREE.SRGBColorSpace;
+  phoneScreenMap.wrapS = THREE.ClampToEdgeWrapping;
+  phoneScreenMap.wrapT = THREE.ClampToEdgeWrapping;
+  phoneScreenMap.repeat.set(1, 1 / 1.32);
+  phoneScreenMap.offset.set(0, 1 - 1 / 1.32);
   phoneScreenMap.anisotropy = 2;
+
+  // ---------------------------------------------------------------------------
+  // 6A-2. Floating Tech & Digital Marketing Icon Textures (Stage 07)
+  // ---------------------------------------------------------------------------
+  const iconSz = Math.round(192 * s);
+  const makeIconTex = (bgTop: string, bgBot: string, drawFn: (ctx: CanvasRenderingContext2D, sz: number) => void) => {
+    const [can, ctx] = makeCanvas(iconSz, iconSz);
+    const g = ctx.createLinearGradient(0, 0, iconSz, iconSz);
+    g.addColorStop(0, bgTop);
+    g.addColorStop(1, bgBot);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, iconSz, iconSz);
+    drawFn(ctx, iconSz);
+    const tex = new THREE.CanvasTexture(can);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = anisoMain;
+    return tex;
+  };
+
+  // WhatsApp (#25D366)
+  const whatsappIconMap = makeIconTex('#2CE574', '#1EB854', (ctx, sz) => {
+    const c = sz * 0.5;
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = Math.max(4, 13 * s);
+    ctx.beginPath();
+    ctx.arc(c, c * 0.96, sz * 0.27, 0.72 * Math.PI, 0.38 * Math.PI);
+    ctx.lineTo(sz * 0.24, sz * 0.76);
+    ctx.closePath();
+    ctx.stroke();
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.arc(c * 0.88, c * 0.86, sz * 0.055, 0, Math.PI * 2);
+    ctx.arc(c * 1.12, c * 1.08, sz * 0.055, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.lineWidth = Math.max(4, 12 * s);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(c * 1.08, c * 0.88, sz * 0.14, 0.55 * Math.PI, 1.18 * Math.PI);
+    ctx.stroke();
+  });
+
+  // HTML5 (#E34F26)
+  const html5IconMap = makeIconTex('#F06529', '#D6411B', (ctx, sz) => {
+    ctx.fillStyle = '#FFFFFF';
+    ctx.textAlign = 'center';
+    ctx.font = `800 ${Math.round(24 * s)}px monospace`;
+    ctx.fillText('HTML', sz * 0.5, sz * 0.27);
+    ctx.beginPath();
+    ctx.moveTo(sz * 0.24, sz * 0.34);
+    ctx.lineTo(sz * 0.76, sz * 0.34);
+    ctx.lineTo(sz * 0.71, sz * 0.76);
+    ctx.lineTo(sz * 0.5, sz * 0.86);
+    ctx.lineTo(sz * 0.29, sz * 0.76);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#E34F26';
+    ctx.font = `900 ${Math.round(62 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
+    ctx.fillText('5', sz * 0.5, sz * 0.74);
+  });
+
+  // CSS3 (#1572B6)
+  const css3IconMap = makeIconTex('#2989D8', '#1572B6', (ctx, sz) => {
+    ctx.fillStyle = '#FFFFFF';
+    ctx.textAlign = 'center';
+    ctx.font = `800 ${Math.round(24 * s)}px monospace`;
+    ctx.fillText('CSS', sz * 0.5, sz * 0.27);
+    ctx.beginPath();
+    ctx.moveTo(sz * 0.24, sz * 0.34);
+    ctx.lineTo(sz * 0.76, sz * 0.34);
+    ctx.lineTo(sz * 0.71, sz * 0.76);
+    ctx.lineTo(sz * 0.5, sz * 0.86);
+    ctx.lineTo(sz * 0.29, sz * 0.76);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#1572B6';
+    ctx.font = `900 ${Math.round(62 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
+    ctx.fillText('3', sz * 0.5, sz * 0.74);
+  });
+
+  // JavaScript (#F7DF1E)
+  const jsIconMap = makeIconTex('#FBE63B', '#ECCE14', (ctx, sz) => {
+    ctx.fillStyle = '#1E242B';
+    ctx.textAlign = 'right';
+    ctx.font = `900 ${Math.round(78 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
+    ctx.fillText('JS', sz * 0.84, sz * 0.8);
+  });
+
+  // SEO (#0EA5E9)
+  const seoIconMap = makeIconTex('#38BDF8', '#0284C7', (ctx, sz) => {
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = Math.max(3, 10 * s);
+    ctx.beginPath();
+    ctx.arc(sz * 0.44, sz * 0.42, sz * 0.17, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(sz * 0.56, sz * 0.54);
+    ctx.lineTo(sz * 0.72, sz * 0.7);
+    ctx.stroke();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.textAlign = 'center';
+    ctx.font = `900 ${Math.round(30 * s)}px monospace`;
+    ctx.fillText('SEO', sz * 0.5, sz * 0.86);
+  });
+
+  // Analytics (#F59E0B)
+  const analyticsIconMap = makeIconTex('#FBBF24', '#EA580C', (ctx, sz) => {
+    ctx.fillStyle = '#FFFFFF';
+    [
+      [0.24, 0.56, 0.14, 0.24],
+      [0.43, 0.4, 0.14, 0.4],
+      [0.62, 0.22, 0.14, 0.58],
+    ].forEach(([bx, by, bw, bh]) => {
+      drawRoundRect(ctx, sz * bx, sz * by, sz * bw, sz * bh, 6 * s);
+      ctx.fill();
+    });
+    ctx.beginPath();
+    ctx.arc(sz * 0.31, sz * 0.42, sz * 0.045, 0, Math.PI * 2);
+    ctx.fill();
+  });
 
   // ---------------------------------------------------------------------------
   // 6B. Deep Teal & Gold Registered Office Signboard Texture (Stage 01)
@@ -1920,8 +2146,16 @@ export function createEmpireTextures(
     taxLedgerMap,
     calcScreenMap,
     laptopScreenMap,
+    laptopBrowserBarMap,
+    typingUrlMap,
     phoneScreenMap,
     digitalCardMap,
+    whatsappIconMap,
+    html5IconMap,
+    css3IconMap,
+    jsIconMap,
+    seoIconMap,
+    analyticsIconMap,
     storefrontSignMap,
     gstInvoiceMap,
     licencePermitMap,
@@ -1957,8 +2191,16 @@ export function createEmpireTextures(
       taxLedgerMap.dispose();
       calcScreenMap.dispose();
       laptopScreenMap.dispose();
+      laptopBrowserBarMap.dispose();
+      typingUrlMap.dispose();
       phoneScreenMap.dispose();
       digitalCardMap.dispose();
+      whatsappIconMap.dispose();
+      html5IconMap.dispose();
+      css3IconMap.dispose();
+      jsIconMap.dispose();
+      seoIconMap.dispose();
+      analyticsIconMap.dispose();
       storefrontSignMap.dispose();
       gstInvoiceMap.dispose();
       licencePermitMap.dispose();
