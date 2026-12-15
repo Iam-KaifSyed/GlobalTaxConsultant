@@ -39,17 +39,17 @@ export function createGlobeTextures(resolution: 'hd' | 'sd' | 'xs' = 'sd'): Glob
   const cCtx = colorCanvas.getContext('2d')!;
 
   const oceanGrad = cCtx.createLinearGradient(0, 0, 0, h);
-  oceanGrad.addColorStop(0, '#071324');
-  oceanGrad.addColorStop(0.25, '#0B1D36');
-  oceanGrad.addColorStop(0.5, '#0E2442');
-  oceanGrad.addColorStop(0.75, '#0B1D36');
-  oceanGrad.addColorStop(1, '#071324');
+  oceanGrad.addColorStop(0, '#070E18');
+  oceanGrad.addColorStop(0.25, '#0B1624');
+  oceanGrad.addColorStop(0.5, '#0F1F32');
+  oceanGrad.addColorStop(0.75, '#0B1624');
+  oceanGrad.addColorStop(1, '#070E18');
   cCtx.fillStyle = oceanGrad;
   cCtx.fillRect(0, 0, w, h);
 
-  // Subtle bathymetric grid lines in ocean
-  cCtx.strokeStyle = 'rgba(127, 166, 201, 0.08)';
-  cCtx.lineWidth = Math.max(1, 1 * scale);
+  // Subtle cartographic graticule lines in ocean
+  cCtx.strokeStyle = 'rgba(148, 174, 204, 0.07)';
+  cCtx.lineWidth = Math.max(0.8, 0.9 * scale);
   for (let lat = -75; lat <= 75; lat += 15) {
     const y = ((90 - lat) / 180) * h;
     cCtx.beginPath();
@@ -65,35 +65,35 @@ export function createGlobeTextures(resolution: 'hd' | 'sd' | 'xs' = 'sd'): Glob
     cCtx.stroke();
   }
 
-  // Landmass fills + crisp champagne coastline border
+  // Landmass fills + natural mineral relief & fine champagne coastline
   for (const poly of CONTINENT_POLYGONS) {
     tracePolygon(cCtx, poly, w, h);
     const landGrad = cCtx.createLinearGradient(0, 0, 0, h);
-    landGrad.addColorStop(0, '#1B395E');
-    landGrad.addColorStop(0.5, '#224773');
-    landGrad.addColorStop(1, '#193354');
+    landGrad.addColorStop(0, '#222D3B');
+    landGrad.addColorStop(0.5, '#2C3A4B');
+    landGrad.addColorStop(1, '#1E2834');
     cCtx.fillStyle = landGrad;
     cCtx.fill();
 
-    cCtx.strokeStyle = 'rgba(201, 166, 107, 0.78)';
-    cCtx.lineWidth = Math.max(1.2, 2.2 * scale);
+    cCtx.strokeStyle = 'rgba(204, 174, 114, 0.65)';
+    cCtx.lineWidth = Math.max(1, 1.8 * scale);
     cCtx.lineJoin = 'round';
     cCtx.stroke();
   }
 
-  // Subtle dot-matrix surface texture clipped to continents (1 pattern fill instead of nested pixel loops)
+  // Subtle topographic micro-texture clipped to continents
   cCtx.save();
   for (const poly of CONTINENT_POLYGONS) {
     tracePolygon(cCtx, poly, w, h);
   }
   cCtx.globalCompositeOperation = 'source-atop';
-  const dotStep = Math.max(4, Math.round(8 * scale));
-  const dotSize = Math.max(1, Math.round(1.5 * scale));
+  const dotStep = Math.max(4, Math.round(7 * scale));
+  const dotSize = Math.max(1, Math.round(1.3 * scale));
   const patCan = document.createElement('canvas');
   patCan.width = dotStep;
   patCan.height = dotStep;
   const patCtx = patCan.getContext('2d')!;
-  patCtx.fillStyle = 'rgba(201, 166, 107, 0.08)';
+  patCtx.fillStyle = 'rgba(218, 194, 142, 0.06)';
   patCtx.fillRect(0, 0, dotSize, dotSize);
   const dotPattern = cCtx.createPattern(patCan, 'repeat');
   if (dotPattern) {
@@ -102,12 +102,12 @@ export function createGlobeTextures(resolution: 'hd' | 'sd' | 'xs' = 'sd'): Glob
   }
   cCtx.restore();
 
-  // Warm brushed-gold inlay spotlight over India
+  // Subtle brushed-brass cartographic highlight over India
   tracePolygon(cCtx, INDIA_POLYGON, w, h);
-  cCtx.fillStyle = 'rgba(196, 154, 86, 0.34)';
+  cCtx.fillStyle = 'rgba(198, 161, 91, 0.28)';
   cCtx.fill();
-  cCtx.strokeStyle = 'rgba(235, 206, 144, 0.96)';
-  cCtx.lineWidth = Math.max(1.4, 2.6 * scale);
+  cCtx.strokeStyle = 'rgba(227, 197, 134, 0.9)';
+  cCtx.lineWidth = Math.max(1.2, 2.2 * scale);
   cCtx.stroke();
 
   // 2. Bump Map
@@ -118,10 +118,10 @@ export function createGlobeTextures(resolution: 'hd' | 'sd' | 'xs' = 'sd'): Glob
   bCtx.fillStyle = '#181818';
   bCtx.fillRect(0, 0, w, h);
 
-  bCtx.strokeStyle = 'rgba(235, 235, 235, 0.45)';
-  bCtx.lineWidth = Math.max(2, 6 * scale);
+  bCtx.strokeStyle = 'rgba(225, 225, 225, 0.45)';
+  bCtx.lineWidth = Math.max(2, 5 * scale);
   bCtx.lineJoin = 'round';
-  bCtx.fillStyle = '#D8D8D8';
+  bCtx.fillStyle = '#CFCFCF';
   for (const poly of CONTINENT_POLYGONS) {
     tracePolygon(bCtx, poly, w, h);
     bCtx.stroke();
@@ -129,26 +129,26 @@ export function createGlobeTextures(resolution: 'hd' | 'sd' | 'xs' = 'sd'): Glob
   }
 
   tracePolygon(bCtx, INDIA_POLYGON, w, h);
-  bCtx.fillStyle = '#F5F5F5';
+  bCtx.fillStyle = '#EFEFEF';
   bCtx.fill();
 
-  // 3. Roughness Map
+  // 3. Roughness Map (glossy deep ocean vs matte mineral landmasses for realistic light glint)
   const roughCanvas = document.createElement('canvas');
   roughCanvas.width = w;
   roughCanvas.height = h;
   const rCtx = roughCanvas.getContext('2d')!;
-  rCtx.fillStyle = '#525252';
+  rCtx.fillStyle = '#383838';
   rCtx.fillRect(0, 0, w, h);
   for (const poly of CONTINENT_POLYGONS) {
     tracePolygon(rCtx, poly, w, h);
-    rCtx.fillStyle = '#7A7A7A';
+    rCtx.fillStyle = '#9E9E9E';
     rCtx.fill();
-    rCtx.strokeStyle = '#303030';
-    rCtx.lineWidth = Math.max(1.5, 3 * scale);
+    rCtx.strokeStyle = '#585858';
+    rCtx.lineWidth = Math.max(1.2, 2.5 * scale);
     rCtx.stroke();
   }
 
-  // 4. Emissive Map
+  // 4. Emissive Map (restrained city/hub pinpoints & hairline coastlines)
   const emissiveCanvas = document.createElement('canvas');
   emissiveCanvas.width = w;
   emissiveCanvas.height = h;
@@ -158,29 +158,29 @@ export function createGlobeTextures(resolution: 'hd' | 'sd' | 'xs' = 'sd'): Glob
 
   for (const poly of CONTINENT_POLYGONS) {
     tracePolygon(eCtx, poly, w, h);
-    eCtx.fillStyle = 'rgba(24, 52, 88, 0.25)';
+    eCtx.fillStyle = 'rgba(26, 40, 58, 0.14)';
     eCtx.fill();
-    eCtx.strokeStyle = 'rgba(201, 166, 107, 0.55)';
-    eCtx.lineWidth = Math.max(1.2, 2.0 * scale);
+    eCtx.strokeStyle = 'rgba(198, 161, 91, 0.34)';
+    eCtx.lineWidth = Math.max(1, 1.5 * scale);
     eCtx.lineJoin = 'round';
     eCtx.stroke();
   }
 
   tracePolygon(eCtx, INDIA_POLYGON, w, h);
-  eCtx.fillStyle = 'rgba(180, 138, 72, 0.22)';
+  eCtx.fillStyle = 'rgba(180, 140, 74, 0.18)';
   eCtx.fill();
-  eCtx.strokeStyle = 'rgba(232, 201, 138, 0.92)';
-  eCtx.lineWidth = Math.max(1.5, 2.5 * scale);
+  eCtx.strokeStyle = 'rgba(227, 197, 134, 0.78)';
+  eCtx.lineWidth = Math.max(1.2, 2.0 * scale);
   eCtx.stroke();
 
   for (const hub of GLOBAL_HUBS) {
     const hx = ((hub.lon + 180) / 360) * w;
     const hy = ((90 - hub.lat) / 180) * h;
-    const rad = (hub.primary ? 26 : 16) * scale;
+    const rad = (hub.primary ? 20 : 12) * scale;
     const g = eCtx.createRadialGradient(hx, hy, 0, hx, hy, rad);
-    g.addColorStop(0, hub.primary ? 'rgba(255, 232, 179, 0.95)' : 'rgba(201, 166, 107, 0.75)');
-    g.addColorStop(0.45, 'rgba(201, 166, 107, 0.32)');
-    g.addColorStop(1, 'rgba(201, 166, 107, 0)');
+    g.addColorStop(0, hub.primary ? 'rgba(255, 236, 192, 0.92)' : 'rgba(227, 197, 134, 0.68)');
+    g.addColorStop(0.45, 'rgba(198, 161, 91, 0.24)');
+    g.addColorStop(1, 'rgba(198, 161, 91, 0)');
     eCtx.fillStyle = g;
     eCtx.beginPath();
     eCtx.arc(hx, hy, rad, 0, Math.PI * 2);

@@ -109,6 +109,11 @@ export default function EmpireCanvas() {
     scrollRatio: 0,
     pointerX: 0,
     pointerY: 0,
+    dragYaw: 0,
+    dragPitch: 0,
+    dragVelX: 0,
+    dragVelY: 0,
+    isDragging: false,
     heroStageNdcY: null,
   });
   const invalidateRef = useRef<(() => void) | null>(null);
@@ -190,15 +195,101 @@ export default function EmpireCanvas() {
     if (tier === 'FALLBACK') setCanvasReady(false);
   }, [tier]);
 
-  // Track pointer parallax across the entire window (even while pointer-events-none on canvas)
+  // Track mouse-drag 360 turnaround & subtle pointer parallax across Hero, Journey & Final CTA
   useEffect(() => {
+    let activePointerId: number | null = null;
+    let lastX = 0;
+    let lastY = 0;
+    let lastTime = 0;
+    let prevUserSelect = '';
+    let prevCursor = '';
+
+    const endDrag = () => {
+      if (activePointerId === null) return;
+      activePointerId = null;
+      stateRef.current.isDragging = false;
+      document.body.style.userSelect = prevUserSelect;
+      document.body.style.cursor = prevCursor;
+    };
+
+    const onDown = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      if (window.innerWidth < 1024) return;
+      const target = e.target;
+      if (!(target instanceof Element)) return;
+      if (target.closest('a, button, input, select, textarea, label, summary, [role="button"], [role="tab"], [role="menuitem"], [data-no-3d-drag]')) {
+        return;
+      }
+
+      const inDragZone = Boolean(target.closest('[data-empire-drag-zone]'));
+      const inSceneSection = Boolean(target.closest('#hero, #journey, #final-cta'));
+      const isTextElement = Boolean(target.closest('h1, h2, h3, h4, p, li, ul, ol, form'));
+      if (!inDragZone && (!inSceneSection || isTextElement)) return;
+
+      activePointerId = e.pointerId;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      lastTime = performance.now();
+      stateRef.current.isDragging = true;
+      stateRef.current.dragVelX = 0;
+      stateRef.current.dragVelY = 0;
+      prevUserSelect = document.body.style.userSelect;
+      prevCursor = document.body.style.cursor;
+      document.body.style.userSelect = 'none';
+      document.body.style.cursor = 'grabbing';
+      invalidateRef.current?.();
+    };
+
     const onMove = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse') return;
       stateRef.current.pointerX = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
       stateRef.current.pointerY = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
+
+      if (activePointerId !== e.pointerId) return;
+      const now = performance.now();
+      const dt = Math.max(0.008, (now - lastTime) / 1000);
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      lastTime = now;
+
+      const dYaw = dx * 0.0095;
+      const dPitch = dy * 0.0065;
+      stateRef.current.dragYaw += dYaw;
+      stateRef.current.dragPitch = Math.max(-0.65, Math.min(0.72, stateRef.current.dragPitch + dPitch));
+      stateRef.current.dragVelX = Math.max(-8, Math.min(8, dYaw / dt));
+      stateRef.current.dragVelY = Math.max(-4, Math.min(4, dPitch / dt));
+      invalidateRef.current?.();
     };
+
+    const onDblClick = (e: MouseEvent) => {
+      if (window.innerWidth < 1024) return;
+      const target = e.target;
+      if (!(target instanceof Element)) return;
+      if (!target.closest('[data-empire-drag-zone]')) return;
+      stateRef.current.dragYaw = 0;
+      stateRef.current.dragPitch = 0;
+      stateRef.current.dragVelX = 0;
+      stateRef.current.dragVelY = 0;
+      invalidateRef.current?.();
+    };
+
+    window.addEventListener('pointerdown', onDown, { passive: true });
     window.addEventListener('pointermove', onMove, { passive: true });
-    return () => window.removeEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', endDrag);
+    window.addEventListener('pointercancel', endDrag);
+    window.addEventListener('blur', endDrag);
+    window.addEventListener('dblclick', onDblClick);
+    return () => {
+      endDrag();
+      window.removeEventListener('pointerdown', onDown);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', endDrag);
+      window.removeEventListener('pointercancel', endDrag);
+      window.removeEventListener('blur', endDrag);
+      window.removeEventListener('dblclick', onDblClick);
+    };
   }, []);
 
   // Track active stage (-1 hero, 0..6 journey chapters, 7 final CTA) & canvas visibility
@@ -264,6 +355,12 @@ export default function EmpireCanvas() {
       }
 
       stateRef.current.stage = nextStage;
+      if (nextStage !== prevStage) {
+        stateRef.current.dragYaw = 0;
+        stateRef.current.dragPitch = 0;
+        stateRef.current.dragVelX = 0;
+        stateRef.current.dragVelY = 0;
+      }
       if (nextStage === -1 && window.innerWidth < 1024) {
         if (heroStageEl) {
           const sr = heroStageEl.getBoundingClientRect();

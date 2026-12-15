@@ -12,8 +12,8 @@ import type { GlobeTextureSet } from './globeTextures';
 
 const DEFAULT_ACCENT: SceneAccentTokens = THEMES[DEFAULT_THEME_ID].scene;
 
-/** Creates a chamfered/beveled rounded rectangle ExtrudeGeometry */
-export function createRoundedBoxGeo(w: number, h: number, d: number, r = 0.04, bevel = 0.008) {
+/** Creates a precision-chamfered rounded rectangle ExtrudeGeometry */
+export function createRoundedBoxGeo(w: number, h: number, d: number, r = 0.02, bevel = 0.004) {
   const bw = Math.max(0.002, w - bevel * 2);
   const bh = Math.max(0.002, h - bevel * 2);
   const bd = Math.max(0.001, d - bevel * 2);
@@ -38,7 +38,7 @@ export function createRoundedBoxGeo(w: number, h: number, d: number, r = 0.04, b
     bevelThickness: bevel,
     bevelSize: bevel,
     bevelSegments: 2,
-    curveSegments: 5,
+    curveSegments: 8,
   });
   geo.center();
   return geo;
@@ -141,7 +141,7 @@ function TowerMullions({
   );
 }
 
-/** Detailed Glass Curtain-Wall Corporate Skyline on Stepped Obsidian Plinth (baseline materials + selective accent trims) */
+/** Detailed Glass Curtain-Wall Corporate Skyline on Stepped Basalt Plinth */
 export function GlassCorporateSkyline({
   textures,
   animated,
@@ -158,30 +158,30 @@ export function GlassCorporateSkyline({
   showMullions?: boolean;
 }) {
   const beaconRef = useRef<THREE.Mesh>(null!);
-  const crownRingRef = useRef<THREE.Mesh>(null!);
   const finsRef = useRef<THREE.InstancedMesh>(null!);
 
   const geos = useMemo(() => {
     const pts = [
       new THREE.Vector2(0, -0.2),
       new THREE.Vector2(1.36, -0.2),
-      new THREE.Vector2(1.3, -0.13),
+      new THREE.Vector2(1.32, -0.13),
       new THREE.Vector2(1.12, -0.13),
-      new THREE.Vector2(1.06, -0.06),
+      new THREE.Vector2(1.08, -0.06),
       new THREE.Vector2(0.88, -0.06),
-      new THREE.Vector2(0.85, 0),
+      new THREE.Vector2(0.86, 0),
       new THREE.Vector2(0, 0),
     ];
-    const plinth = new THREE.LatheGeometry(pts, highDetail ? 40 : 28);
+    const plinth = new THREE.LatheGeometry(pts, highDetail ? 48 : 32);
 
-    const podium = createRoundedBoxGeo(1.56, 0.15, 0.76, 0.04, 0.008);
-    const mainBase = createRoundedBoxGeo(0.58, 1.48, 0.58, 0.03, 0.008);
-    const mainMid = createRoundedBoxGeo(0.45, 0.52, 0.45, 0.025, 0.007);
-    const mainCrown = createRoundedBoxGeo(0.3, 0.24, 0.3, 0.02, 0.006);
-    const sideTowerA = createRoundedBoxGeo(0.44, 1.08, 0.44, 0.028, 0.007);
-    const sideTowerASetback = createRoundedBoxGeo(0.33, 0.26, 0.33, 0.02, 0.006);
-    const sideTowerB = createRoundedBoxGeo(0.4, 0.88, 0.4, 0.026, 0.007);
-    const sideTowerBSetback = createRoundedBoxGeo(0.28, 0.22, 0.28, 0.02, 0.006);
+    // Crisp architectural chamfered tower volumes (sharp real-world skyscraper proportions)
+    const podium = createRoundedBoxGeo(1.56, 0.14, 0.78, 0.015, 0.003);
+    const mainBase = createRoundedBoxGeo(0.58, 1.5, 0.58, 0.01, 0.0028);
+    const mainMid = createRoundedBoxGeo(0.45, 0.54, 0.45, 0.009, 0.0025);
+    const mainCrown = createRoundedBoxGeo(0.31, 0.22, 0.31, 0.008, 0.0022);
+    const sideTowerA = createRoundedBoxGeo(0.44, 1.08, 0.44, 0.01, 0.0026);
+    const sideTowerASetback = createRoundedBoxGeo(0.33, 0.28, 0.33, 0.008, 0.0022);
+    const sideTowerB = createRoundedBoxGeo(0.4, 0.88, 0.4, 0.01, 0.0026);
+    const sideTowerBSetback = createRoundedBoxGeo(0.28, 0.24, 0.28, 0.008, 0.0022);
 
     return {
       plinth,
@@ -200,14 +200,14 @@ export function GlassCorporateSkyline({
     return new THREE.MeshStandardMaterial({
       map: textures.facadeMap,
       bumpMap: textures.facadeBump,
-      bumpScale: 0.012,
+      bumpScale: 0.014,
       roughnessMap: textures.facadeRoughness,
       emissive: new THREE.Color('#FFFFFF'),
       emissiveMap: textures.facadeEmissive,
-      emissiveIntensity: 0.88,
-      metalness: 0.42,
-      roughness: 0.26,
-      envMapIntensity: 1.8,
+      emissiveIntensity: 0.65,
+      metalness: 0.58,
+      roughness: 0.22,
+      envMapIntensity: 2.05,
     });
   }, [textures]);
 
@@ -220,14 +220,14 @@ export function GlassCorporateSkyline({
     if (!finsRef.current) return;
     const dummy = new THREE.Object3D();
     const coords: [number, number][] = [
-      [-0.13, -0.13],
-      [0.13, -0.13],
-      [-0.13, 0.13],
-      [0.13, 0.13],
+      [-0.125, -0.125],
+      [0.125, -0.125],
+      [-0.125, 0.125],
+      [0.125, 0.125],
     ];
     coords.forEach(([fx, fz], i) => {
-      dummy.position.set(fx, 0.055, fz);
-      dummy.scale.set(0.017, 0.2, 0.017);
+      dummy.position.set(fx, 0.065, fz);
+      dummy.scale.set(0.012, 0.22, 0.012);
       dummy.updateMatrix();
       finsRef.current.setMatrixAt(i, dummy.matrix);
     });
@@ -237,138 +237,154 @@ export function GlassCorporateSkyline({
   useFrame((state) => {
     if (!animated) return;
     const t = state.clock.elapsedTime;
-    if (crownRingRef.current) {
-      crownRingRef.current.rotation.z = t * 0.38;
-      crownRingRef.current.rotation.x = Math.PI / 2 + Math.sin(t * 0.65) * 0.1;
-    }
     if (beaconRef.current) {
       const mat = beaconRef.current.material as THREE.MeshStandardMaterial;
-      mat.emissiveIntensity = 1.15 + Math.sin(t * 2.4) * 0.4;
+      // Realistic subtle architectural aviation strobe pulse
+      const pulse = Math.pow(Math.max(0, Math.sin(t * 1.8)), 4);
+      mat.emissiveIntensity = 0.45 + pulse * 1.35;
     }
   });
 
   return (
     <group position={[0, -0.78, 0]} scale={scale}>
-      {/* Stepped Obsidian Plinth + Selective Platform Accent Ring */}
+      {/* Stepped Honed Basalt Plinth + Selective Brass Inlay Ring */}
       <mesh geometry={geos.plinth}>
-        <meshStandardMaterial color={PHYSICAL_BASELINE.towerDeep} metalness={0.86} roughness={0.24} envMapIntensity={1.4} />
+        <meshStandardMaterial
+          color={PHYSICAL_BASELINE.towerDeep}
+          metalness={0.42}
+          roughness={0.46}
+          roughnessMap={textures.metalBrushRoughness}
+          envMapIntensity={1.2}
+        />
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.003, 0]}>
-        <circleGeometry args={[0.84, highDetail ? 40 : 28]} />
-        <meshStandardMaterial map={textures.plinthMap} metalness={0.62} roughness={0.34} />
+        <circleGeometry args={[0.85, highDetail ? 48 : 32]} />
+        <meshStandardMaterial map={textures.plinthMap} metalness={0.45} roughness={0.42} />
       </mesh>
       <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, -0.056, 0]}>
-        <torusGeometry args={[1.08, 0.012, 10, highDetail ? 56 : 40]} />
-        <meshStandardMaterial color={accent.ringPrimary} metalness={0.95} roughness={0.16} envMapIntensity={1.6} />
+        <torusGeometry args={[1.09, 0.0085, 10, highDetail ? 64 : 40]} />
+        <meshStandardMaterial
+          color={accent.ringPrimary}
+          metalness={0.94}
+          roughness={0.2}
+          roughnessMap={textures.metalBrushRoughness}
+          envMapIntensity={1.6}
+        />
       </mesh>
 
-      {/* Architectural Glass Lobby Podium */}
+      {/* Architectural Dark Granite Lobby Podium */}
       <group position={[0, 0.07, 0]}>
         <mesh geometry={geos.podium}>
-          <meshStandardMaterial color={PHYSICAL_BASELINE.lobbyPodium} metalness={0.4} roughness={0.16} envMapIntensity={1.6} />
+          <meshStandardMaterial color={PHYSICAL_BASELINE.lobbyPodium} metalness={0.35} roughness={0.34} envMapIntensity={1.4} />
         </mesh>
-        {/* Warm Illuminated Lobby Entrance Band */}
-        <mesh position={[0, -0.01, 0.358]}>
-          <boxGeometry args={[0.42, 0.085, 0.012]} />
+        {/* Warm Recessed Architectural Lobby Clerestory */}
+        <mesh position={[0, -0.012, 0.386]}>
+          <boxGeometry args={[0.44, 0.072, 0.008]} />
           <meshStandardMaterial
             color={PHYSICAL_BASELINE.lobbyBandGlow}
             emissive={PHYSICAL_BASELINE.lobbyBandEmissive}
-            emissiveIntensity={0.95}
-            roughness={0.2}
+            emissiveIntensity={0.72}
+            roughness={0.18}
           />
         </mesh>
-        {/* Entrance Canopy Accent Trim */}
-        <mesh position={[0, 0.045, 0.4]}>
-          <boxGeometry args={[0.52, 0.014, 0.12]} />
-          <meshStandardMaterial color={accent.ringPrimary} metalness={0.94} roughness={0.18} />
+        {/* Sleek Cantilevered Glass & Brass Entrance Canopy */}
+        <mesh position={[0, 0.042, 0.425]}>
+          <boxGeometry args={[0.52, 0.009, 0.11]} />
+          <meshStandardMaterial color={accent.ringPrimary} metalness={0.92} roughness={0.22} />
         </mesh>
       </group>
 
       {/* Central Sovereign Glass Tower */}
-      <group position={[0, 0.15, 0]}>
-        <group position={[0, 0.74, 0]}>
+      <group position={[0, 0.145, 0]}>
+        <group position={[0, 0.75, 0]}>
           <mesh geometry={geos.mainBase} material={curtainGlassMat} />
-          {showMullions && <TowerMullions width={0.58} height={1.48} depth={0.58} cols={4} floors={8} />}
+          {showMullions && <TowerMullions width={0.58} height={1.5} depth={0.58} cols={4} floors={8} />}
         </group>
 
-        {/* Setback Terrace Collar (Accent Trim) & Glass Parapet */}
-        <mesh position={[0, 1.49, 0]}>
-          <boxGeometry args={[0.62, 0.03, 0.62]} />
-          <meshStandardMaterial color={accent.ringPrimary} metalness={0.94} roughness={0.16} />
+        {/* Setback Terrace Collar & Architectural Glass Parapet */}
+        <mesh position={[0, 1.505, 0]}>
+          <boxGeometry args={[0.605, 0.022, 0.605]} />
+          <meshStandardMaterial color={accent.ringPrimary} metalness={0.92} roughness={0.2} />
         </mesh>
-        <mesh position={[0, 1.525, 0]}>
-          <boxGeometry args={[0.58, 0.042, 0.58]} />
-          <meshStandardMaterial color={PHYSICAL_BASELINE.terraceGlass} transparent opacity={0.38} roughness={0.08} metalness={0.2} />
+        <mesh position={[0, 1.538, 0]}>
+          <boxGeometry args={[0.575, 0.036, 0.575]} />
+          <meshStandardMaterial color={PHYSICAL_BASELINE.terraceGlass} transparent opacity={0.32} roughness={0.06} metalness={0.25} />
         </mesh>
 
         {/* Mid Tier */}
-        <group position={[0, 1.76, 0]}>
+        <group position={[0, 1.78, 0]}>
           <mesh geometry={geos.mainMid} material={curtainGlassMat} />
-          {showMullions && <TowerMullions width={0.45} height={0.52} depth={0.45} cols={3} floors={3} />}
+          {showMullions && <TowerMullions width={0.45} height={0.54} depth={0.45} cols={3} floors={3} />}
         </group>
 
-        <mesh position={[0, 2.03, 0]}>
-          <boxGeometry args={[0.48, 0.026, 0.48]} />
-          <meshStandardMaterial color={accent.ringPrimary} metalness={0.94} roughness={0.16} />
+        <mesh position={[0, 2.055, 0]}>
+          <boxGeometry args={[0.47, 0.02, 0.47]} />
+          <meshStandardMaterial color={accent.ringPrimary} metalness={0.92} roughness={0.2} />
         </mesh>
 
         {/* Mechanical Penthouse & Architectural Crown Fins */}
-        <group position={[0, 2.16, 0]}>
+        <group position={[0, 2.175, 0]}>
           <mesh geometry={geos.mainCrown}>
-            <meshStandardMaterial color={PHYSICAL_BASELINE.penthouse} metalness={0.82} roughness={0.18} envMapIntensity={1.5} />
+            <meshStandardMaterial
+              color={PHYSICAL_BASELINE.penthouse}
+              metalness={0.78}
+              roughness={0.26}
+              roughnessMap={textures.metalBrushRoughness}
+              envMapIntensity={1.5}
+            />
           </mesh>
           <instancedMesh ref={finsRef} args={[undefined, undefined, 4]}>
             <boxGeometry args={[1, 1, 1]} />
-            <meshStandardMaterial color={accent.accentBright} metalness={0.95} roughness={0.15} />
+            <meshStandardMaterial color={accent.accentBright} metalness={0.94} roughness={0.18} />
           </instancedMesh>
         </group>
 
-        {/* Tapered Spire, Beacon & Rotating Crown Halo */}
-        <mesh position={[0, 2.47, 0]}>
-          <cylinderGeometry args={[0.007, 0.024, 0.38, 12]} />
-          <meshStandardMaterial color={accent.accentBright} metalness={0.96} roughness={0.12} />
+        {/* Precision Tapered Architectural Communication Mast & Aviation Beacon */}
+        <mesh position={[0, 2.305, 0]}>
+          <cylinderGeometry args={[0.048, 0.072, 0.035, 24]} />
+          <meshStandardMaterial color={PHYSICAL_BASELINE.hardwareDark} metalness={0.86} roughness={0.24} />
         </mesh>
-        <mesh ref={beaconRef} position={[0, 2.68, 0]}>
-          <octahedronGeometry args={[0.048, 0]} />
-          <meshStandardMaterial color={accent.pulseColor} emissive={accent.accentBright} emissiveIntensity={1.3} metalness={0.6} roughness={0.1} />
+        <mesh position={[0, 2.52, 0]}>
+          <cylinderGeometry args={[0.0045, 0.018, 0.42, 16]} />
+          <meshStandardMaterial color={accent.accentBright} metalness={0.96} roughness={0.14} />
         </mesh>
-        <mesh ref={crownRingRef} position={[0, 2.42, 0]} rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[0.23, 0.0085, 8, 36]} />
-          <meshStandardMaterial color={accent.accentBright} emissive={accent.ringPrimary} emissiveIntensity={0.45} metalness={0.94} roughness={0.16} />
+        <mesh ref={beaconRef} position={[0, 2.74, 0]}>
+          <sphereGeometry args={[0.02, 14, 14]} />
+          <meshStandardMaterial color={accent.pulseColor} emissive={accent.accentBright} emissiveIntensity={0.8} metalness={0.4} roughness={0.1} />
         </mesh>
       </group>
 
       {/* Left Wing Corporate Tower */}
-      <group position={[-0.6, 0.15, -0.1]} rotation={[0, 0.22, 0]}>
+      <group position={[-0.6, 0.145, -0.1]} rotation={[0, 0.22, 0]}>
         <group position={[0, 0.54, 0]}>
           <mesh geometry={geos.sideTowerA} material={curtainGlassMat} />
           {showMullions && <TowerMullions width={0.44} height={1.08} depth={0.44} cols={3} floors={6} color={PHYSICAL_BASELINE.mullionSecondary} />}
         </group>
-        <mesh position={[0, 1.09, 0]}>
-          <boxGeometry args={[0.46, 0.026, 0.46]} />
-          <meshStandardMaterial color={accent.ringPrimary} metalness={0.92} roughness={0.18} />
+        <mesh position={[0, 1.088, 0]}>
+          <boxGeometry args={[0.455, 0.02, 0.455]} />
+          <meshStandardMaterial color={accent.ringPrimary} metalness={0.92} roughness={0.2} />
         </mesh>
-        <mesh geometry={geos.sideTowerASetback} position={[0, 1.23, 0]} material={curtainGlassMat} />
-        <mesh position={[0, 1.37, 0]}>
-          <boxGeometry args={[0.35, 0.02, 0.35]} />
-          <meshStandardMaterial color={accent.accentBright} metalness={0.94} roughness={0.18} />
+        <mesh geometry={geos.sideTowerASetback} position={[0, 1.24, 0]} material={curtainGlassMat} />
+        <mesh position={[0, 1.385, 0]}>
+          <boxGeometry args={[0.345, 0.016, 0.345]} />
+          <meshStandardMaterial color={accent.accentBright} metalness={0.92} roughness={0.2} />
         </mesh>
       </group>
 
       {/* Right Wing Corporate Tower */}
-      <group position={[0.59, 0.15, 0.08]} rotation={[0, -0.24, 0]}>
+      <group position={[0.59, 0.145, 0.08]} rotation={[0, -0.24, 0]}>
         <group position={[0, 0.44, 0]}>
           <mesh geometry={geos.sideTowerB} material={curtainGlassMat} />
           {showMullions && <TowerMullions width={0.4} height={0.88} depth={0.4} cols={3} floors={5} color={PHYSICAL_BASELINE.mullionSecondary} />}
         </group>
-        <mesh position={[0, 0.89, 0]}>
-          <boxGeometry args={[0.42, 0.026, 0.42]} />
-          <meshStandardMaterial color={accent.ringPrimary} metalness={0.92} roughness={0.18} />
+        <mesh position={[0, 0.888, 0]}>
+          <boxGeometry args={[0.415, 0.02, 0.415]} />
+          <meshStandardMaterial color={accent.ringPrimary} metalness={0.92} roughness={0.2} />
         </mesh>
-        <mesh geometry={geos.sideTowerBSetback} position={[0, 1.01, 0]} material={curtainGlassMat} />
-        <mesh position={[0, 1.13, 0]}>
-          <boxGeometry args={[0.3, 0.02, 0.3]} />
-          <meshStandardMaterial color={accent.accentBright} metalness={0.94} roughness={0.18} />
+        <mesh geometry={geos.sideTowerBSetback} position={[0, 1.02, 0]} material={curtainGlassMat} />
+        <mesh position={[0, 1.145, 0]}>
+          <boxGeometry args={[0.295, 0.016, 0.295]} />
+          <meshStandardMaterial color={accent.accentBright} metalness={0.92} roughness={0.2} />
         </mesh>
       </group>
     </group>
@@ -505,11 +521,11 @@ export function FinancialCalculatorAndLedger({
   const accentKeysRef = useRef<THREE.InstancedMesh>(null!);
 
   const geos = useMemo(() => {
-    const body = createRoundedBoxGeo(0.36, 0.54, 0.028, 0.024, 0.007);
-    const bezelTrim = createRoundedBoxGeo(0.368, 0.548, 0.016, 0.026, 0.004);
-    const lcdFrame = createRoundedBoxGeo(0.3, 0.132, 0.01, 0.012, 0.003);
-    const keycap = createRoundedBoxGeo(0.062, 0.044, 0.012, 0.008, 0.0025);
-    const ledgerSheet = createRoundedBoxGeo(0.42, 0.525, 0.0055, 0.008, 0.0018);
+    const body = createRoundedBoxGeo(0.36, 0.54, 0.026, 0.018, 0.004);
+    const bezelTrim = createRoundedBoxGeo(0.366, 0.546, 0.014, 0.02, 0.003);
+    const lcdFrame = createRoundedBoxGeo(0.3, 0.132, 0.01, 0.008, 0.002);
+    const keycap = createRoundedBoxGeo(0.06, 0.042, 0.01, 0.005, 0.0018);
+    const ledgerSheet = createRoundedBoxGeo(0.42, 0.525, 0.0045, 0.004, 0.0012);
     return { body, bezelTrim, lcdFrame, keycap, ledgerSheet };
   }, []);
 
@@ -576,41 +592,53 @@ export function FinancialCalculatorAndLedger({
         </mesh>
       </group>
 
-      {/* Precision Anodized Financial Calculator front-left */}
+      {/* Precision Anodized Titanium Financial Calculator front-left */}
       <group position={[-0.14, -0.02, 0.08]} rotation={[-0.16, 0.22, 0.04]}>
         <mesh geometry={geos.bezelTrim} position={[0, 0, -0.003]}>
-          <meshStandardMaterial color={accent.ringPrimary} metalness={0.94} roughness={0.18} envMapIntensity={1.6} />
+          <meshStandardMaterial
+            color={accent.ringPrimary}
+            metalness={0.94}
+            roughness={0.2}
+            roughnessMap={textures.metalBrushRoughness}
+            envMapIntensity={1.6}
+          />
         </mesh>
         <mesh geometry={geos.body}>
           <meshStandardMaterial
             color={PHYSICAL_BASELINE.calcBody}
             metalness={0.86}
-            roughness={0.24}
-            envMapIntensity={1.4}
+            roughness={0.28}
+            roughnessMap={textures.metalBrushRoughness}
+            envMapIntensity={1.45}
           />
         </mesh>
 
         <mesh geometry={geos.lcdFrame} position={[0, 0.162, 0.011]}>
-          <meshStandardMaterial color={PHYSICAL_BASELINE.calcBezel} metalness={0.6} roughness={0.22} />
+          <meshStandardMaterial color={PHYSICAL_BASELINE.calcBezel} metalness={0.55} roughness={0.24} />
         </mesh>
-        <mesh position={[0, 0.162, 0.017]}>
+        <mesh position={[0, 0.162, 0.0168]}>
           <planeGeometry args={[0.278, 0.112]} />
           <meshStandardMaterial
             map={textures.calcScreenMap}
             emissive="#FFFFFF"
             emissiveMap={textures.calcScreenMap}
-            emissiveIntensity={0.82}
-            roughness={0.12}
+            emissiveIntensity={0.68}
+            roughness={0.14}
             metalness={0.05}
           />
         </mesh>
+        {/* Subtle Glass Cover Reflection Layer over LCD */}
+        <mesh position={[0, 0.162, 0.0178]}>
+          <planeGeometry args={[0.284, 0.116]} />
+          <meshStandardMaterial color="#FFFFFF" transparent opacity={0.06} roughness={0.05} metalness={0.2} envMapIntensity={2.0} />
+        </mesh>
         <mesh position={[0.075, 0.242, 0.0145]}>
           <boxGeometry args={[0.13, 0.022, 0.004]} />
-          <meshStandardMaterial color={PHYSICAL_BASELINE.calcSolar} metalness={0.72} roughness={0.12} />
+          <meshStandardMaterial color={PHYSICAL_BASELINE.calcSolar} metalness={0.78} roughness={0.14} />
         </mesh>
 
         <instancedMesh ref={keysRef} args={[geos.keycap, undefined, 17]}>
-          <meshStandardMaterial color={PHYSICAL_BASELINE.calcKeys} metalness={0.45} roughness={0.34} />
+          <meshStandardMaterial color={PHYSICAL_BASELINE.calcKeys} metalness={0.35} roughness={0.38} />
         </instancedMesh>
         <instancedMesh ref={accentKeysRef} args={[geos.keycap, undefined, 2]}>
           <meshStandardMaterial color={accent.ringPrimary} metalness={0.92} roughness={0.2} envMapIntensity={1.5} />
@@ -720,34 +748,30 @@ export function MetallicComplianceShield({
         <meshStandardMaterial
           color={accent.shieldRim}
           metalness={0.95}
-          roughness={0.14}
-          envMapIntensity={1.9}
+          roughness={0.18}
+          envMapIntensity={1.85}
         />
       </mesh>
       <mesh geometry={geos.inner} position={[0, 0, 0.008]}>
         <meshStandardMaterial
           color={PHYSICAL_BASELINE.shieldBody}
-          metalness={0.62}
-          roughness={0.16}
-          emissive={PHYSICAL_BASELINE.shieldBodyEmissive}
-          emissiveIntensity={0.28}
-          envMapIntensity={1.85}
+          metalness={0.72}
+          roughness={0.28}
+          envMapIntensity={1.65}
         />
       </mesh>
       <mesh geometry={geos.inlay} position={[0, 0, 0.012]}>
-        <meshStandardMaterial color={PHYSICAL_BASELINE.shieldInlay} metalness={0.72} roughness={0.22} envMapIntensity={1.4} />
+        <meshStandardMaterial color={PHYSICAL_BASELINE.shieldInlay} metalness={0.78} roughness={0.24} envMapIntensity={1.4} />
       </mesh>
       <instancedMesh ref={pinsRef} args={[undefined, undefined, 4]}>
         <cylinderGeometry args={[0.01, 0.01, 0.008, 6]} />
-        <meshStandardMaterial color={accent.shieldCheck} metalness={0.96} roughness={0.14} />
+        <meshStandardMaterial color={accent.shieldCheck} metalness={0.96} roughness={0.16} />
       </instancedMesh>
       <mesh geometry={geos.checkGeo} position={[0.006, 0.012, 0.036]}>
         <meshStandardMaterial
           color={accent.shieldCheck}
-          emissive={accent.shieldRim}
-          emissiveIntensity={0.26}
           metalness={0.95}
-          roughness={0.14}
+          roughness={0.15}
           envMapIntensity={1.8}
         />
       </mesh>
@@ -755,7 +779,7 @@ export function MetallicComplianceShield({
   );
 }
 
-/** Precision Engraved Orbital Armillary Meridian + Realistic Etched Earth Globe */
+/** Precision Engraved Orbital Armillary Meridian + Realistic Etched Earth Globe with Atmospheric Fresnel */
 export function InternationalTradeArmillary({
   globeTextures,
   animated,
@@ -772,17 +796,54 @@ export function InternationalTradeArmillary({
   const globeRef = useRef<THREE.Mesh>(null!);
   const ticksRef = useRef<THREE.InstancedMesh>(null!);
 
+  const atmoMat = useMemo(() => {
+    return new THREE.ShaderMaterial({
+      uniforms: {
+        uColor: { value: new THREE.Color(accent.haloPrimary) },
+      },
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.BackSide,
+      vertexShader: /* glsl */ `
+        varying vec3 vNormal;
+        varying vec3 vViewPos;
+        void main() {
+          vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          vNormal = normalize(normalMatrix * normal);
+          vViewPos = -mv.xyz;
+          gl_Position = projectionMatrix * mv;
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        uniform vec3 uColor;
+        varying vec3 vNormal;
+        varying vec3 vViewPos;
+        void main() {
+          float fresnel = pow(1.0 - max(0.0, dot(normalize(-vNormal), normalize(vViewPos))), 2.8);
+          gl_FragColor = vec4(uColor, fresnel * 0.48);
+        }
+      `,
+    });
+  }, []);
+
+  useEffect(() => {
+    atmoMat.uniforms.uColor.value.set(accent.haloPrimary);
+  }, [accent.haloPrimary, atmoMat]);
+
+  useEffect(() => () => atmoMat.dispose(), [atmoMat]);
+
   useEffect(() => {
     if (!ticksRef.current) return;
     const dummy = new THREE.Object3D();
     const count = 36;
-    const r = 0.365;
+    const r = 0.368;
     for (let i = 0; i < count; i++) {
       const a = (i / count) * Math.PI * 2;
       const major = i % 3 === 0;
       dummy.position.set(Math.cos(a) * r, Math.sin(a) * r, 0);
       dummy.rotation.set(0, 0, a);
-      dummy.scale.set(major ? 0.024 : 0.014, 0.005, 0.022);
+      dummy.scale.set(major ? 0.02 : 0.012, 0.004, 0.018);
       dummy.updateMatrix();
       ticksRef.current.setMatrixAt(i, dummy.matrix);
     }
@@ -792,63 +853,66 @@ export function InternationalTradeArmillary({
   useFrame((_, delta) => {
     if (!animated) return;
     const dt = Math.min(delta, 0.05);
-    if (outerRingRef.current) outerRingRef.current.rotation.y += dt * 0.32;
-    if (innerRingRef.current) innerRingRef.current.rotation.x -= dt * 0.28;
-    if (globeRef.current) globeRef.current.rotation.y += dt * 0.45;
+    if (outerRingRef.current) outerRingRef.current.rotation.y += dt * 0.28;
+    if (innerRingRef.current) innerRingRef.current.rotation.x -= dt * 0.22;
+    if (globeRef.current) globeRef.current.rotation.y += dt * 0.36;
   });
 
   return (
     <group>
-      {/* Precision Outer Engraved Meridian Ring + Degree Ticks (Selective Orbital Ring Theme) */}
+      {/* Precision Outer Engraved Meridian Ring + Degree Ticks */}
       <group ref={outerRingRef} rotation={[0.32, 0.25, 0.1]}>
         <mesh>
-          <torusGeometry args={[0.38, 0.013, 10, 48]} />
+          <torusGeometry args={[0.38, 0.01, 12, 60]} />
           <meshStandardMaterial
             color={accent.ringPrimary}
             metalness={0.95}
-            roughness={0.16}
-            envMapIntensity={1.7}
+            roughness={0.18}
+            envMapIntensity={1.75}
           />
         </mesh>
         <instancedMesh ref={ticksRef} args={[undefined, undefined, 36]}>
           <boxGeometry args={[1, 1, 1]} />
-          <meshStandardMaterial color={accent.accentBright} metalness={0.96} roughness={0.14} />
+          <meshStandardMaterial color={accent.accentBright} metalness={0.96} roughness={0.15} />
         </instancedMesh>
       </group>
 
       {/* Tilted Secondary Equatorial Gimbal Ring */}
       <mesh ref={innerRingRef} rotation={[1.18, -0.35, 0.45]}>
-        <torusGeometry args={[0.3, 0.01, 10, 44]} />
-        <meshStandardMaterial color={accent.ringSecondary} metalness={0.88} roughness={0.18} envMapIntensity={1.5} />
+        <torusGeometry args={[0.3, 0.008, 12, 52]} />
+        <meshStandardMaterial color={accent.ringSecondary} metalness={0.9} roughness={0.2} envMapIntensity={1.55} />
       </mesh>
 
       {/* Fine Ecliptic Band */}
       <mesh rotation={[0.2, 0.85, 1.15]}>
-        <torusGeometry args={[0.25, 0.0065, 8, 40]} />
+        <torusGeometry args={[0.25, 0.005, 10, 48]} />
         <meshStandardMaterial color={accent.accentBright} metalness={0.94} roughness={0.18} />
       </mesh>
 
-      {/* Miniature Etched Earth Globe Core (Authentic Navy & Gold Baseline) */}
+      {/* Miniature Etched Earth Globe Core + Atmospheric Fresnel Shell */}
       <mesh ref={globeRef} rotation={[0.22, 3.2, -0.08]}>
         <sphereGeometry args={[0.19, sphereSegments[0], sphereSegments[1]]} />
         <meshStandardMaterial
           map={globeTextures.colorMap}
           bumpMap={globeTextures.bumpMap}
-          bumpScale={0.018}
+          bumpScale={0.016}
           roughnessMap={globeTextures.roughnessMap}
-          roughness={0.62}
-          metalness={0.5}
+          roughness={0.72}
+          metalness={0.38}
           emissive="#FFFFFF"
           emissiveMap={globeTextures.emissiveMap}
-          emissiveIntensity={0.65}
-          envMapIntensity={1.45}
+          emissiveIntensity={0.48}
+          envMapIntensity={1.55}
         />
+      </mesh>
+      <mesh material={atmoMat}>
+        <sphereGeometry args={[0.205, sphereSegments[0], sphereSegments[1]]} />
       </mesh>
     </group>
   );
 }
 
-/** Unibody Anodized Executive Laptop (56 Individual Backlit Keys) + Titanium Smartphone */
+/** Unibody Anodized Graphite Laptop (56 Individual Backlit Keys) + Brushed Titanium Smartphone */
 export function ExecutiveDigitalDevices({
   textures,
   accent = DEFAULT_ACCENT,
@@ -859,12 +923,12 @@ export function ExecutiveDigitalDevices({
   const keysRef = useRef<THREE.InstancedMesh>(null!);
 
   const geos = useMemo(() => {
-    const base = createRoundedBoxGeo(0.64, 0.02, 0.43, 0.024, 0.005);
-    const lid = createRoundedBoxGeo(0.64, 0.41, 0.012, 0.024, 0.004);
-    const trackpad = createRoundedBoxGeo(0.2, 0.003, 0.125, 0.01, 0.001);
-    const keycap = createRoundedBoxGeo(0.032, 0.004, 0.028, 0.003, 0.0008);
-    const phoneBody = createRoundedBoxGeo(0.195, 0.38, 0.014, 0.028, 0.004);
-    const camBump = createRoundedBoxGeo(0.068, 0.068, 0.006, 0.014, 0.002);
+    const base = createRoundedBoxGeo(0.64, 0.018, 0.43, 0.018, 0.003);
+    const lid = createRoundedBoxGeo(0.64, 0.41, 0.01, 0.018, 0.0028);
+    const trackpad = createRoundedBoxGeo(0.2, 0.0025, 0.125, 0.008, 0.0008);
+    const keycap = createRoundedBoxGeo(0.032, 0.0035, 0.028, 0.002, 0.0006);
+    const phoneBody = createRoundedBoxGeo(0.195, 0.38, 0.013, 0.024, 0.003);
+    const camBump = createRoundedBoxGeo(0.068, 0.068, 0.005, 0.012, 0.0015);
     return { base, lid, trackpad, keycap, phoneBody, camBump };
   }, []);
 
@@ -880,7 +944,7 @@ export function ExecutiveDigitalDevices({
       for (let c = 0; c < cols; c++) {
         const x = -0.247 + c * 0.038;
         const z = -0.056 + r * 0.034;
-        dummy.position.set(x, 0.011, z);
+        dummy.position.set(x, 0.01, z);
         dummy.scale.set(1, 1, 1);
         dummy.updateMatrix();
         keysRef.current.setMatrixAt(idx++, dummy.matrix);
@@ -891,36 +955,37 @@ export function ExecutiveDigitalDevices({
 
   return (
     <group rotation={[0.14, -0.24, 0.03]}>
-      {/* Laptop Unibody Base (Realistic Anodized Metal) */}
+      {/* Laptop Unibody Base (Anodized Space-Black Aluminum) */}
       <group position={[-0.06, -0.15, 0.12]}>
         <mesh geometry={geos.base}>
           <meshStandardMaterial
             color={PHYSICAL_BASELINE.hardwareDark}
-            metalness={0.9}
-            roughness={0.22}
-            envMapIntensity={1.6}
+            metalness={0.88}
+            roughness={0.28}
+            roughnessMap={textures.metalBrushRoughness}
+            envMapIntensity={1.65}
           />
         </mesh>
-        <mesh position={[0, 0.009, -0.005]}>
-          <boxGeometry args={[0.555, 0.003, 0.16]} />
-          <meshStandardMaterial color={PHYSICAL_BASELINE.hardwareWell} emissive="#4870A6" emissiveIntensity={0.22} roughness={0.5} />
+        <mesh position={[0, 0.0085, -0.005]}>
+          <boxGeometry args={[0.555, 0.0025, 0.16]} />
+          <meshStandardMaterial color={PHYSICAL_BASELINE.hardwareWell} emissive="#D8CFC0" emissiveIntensity={0.08} roughness={0.6} />
         </mesh>
         <instancedMesh ref={keysRef} args={[geos.keycap, undefined, 56]}>
-          <meshStandardMaterial color={PHYSICAL_BASELINE.hardwareKeys} roughness={0.35} metalness={0.3} />
+          <meshStandardMaterial color={PHYSICAL_BASELINE.hardwareKeys} roughness={0.42} metalness={0.18} />
         </instancedMesh>
-        <mesh geometry={geos.trackpad} position={[0, 0.01, 0.138]}>
-          <meshStandardMaterial color={PHYSICAL_BASELINE.hardwareTrackpad} metalness={0.7} roughness={0.14} />
+        <mesh geometry={geos.trackpad} position={[0, 0.0095, 0.138]}>
+          <meshStandardMaterial color={PHYSICAL_BASELINE.hardwareTrackpad} metalness={0.45} roughness={0.18} envMapIntensity={1.4} />
         </mesh>
         {/* Front Thumb-Notch Accent Trim */}
-        <mesh position={[0, 0.004, 0.214]}>
-          <boxGeometry args={[0.1, 0.006, 0.006]} />
-          <meshStandardMaterial color={accent.ringPrimary} metalness={0.92} roughness={0.2} />
+        <mesh position={[0, 0.0035, 0.214]}>
+          <boxGeometry args={[0.095, 0.0045, 0.0045]} />
+          <meshStandardMaterial color={accent.ringPrimary} metalness={0.92} roughness={0.22} />
         </mesh>
       </group>
 
       <mesh position={[-0.06, -0.14, -0.092]} rotation={[0, 0, Math.PI / 2]}>
-        <cylinderGeometry args={[0.011, 0.011, 0.44, 12]} />
-        <meshStandardMaterial color="#0D1C30" metalness={0.88} roughness={0.24} />
+        <cylinderGeometry args={[0.009, 0.009, 0.44, 14]} />
+        <meshStandardMaterial color="#111318" metalness={0.85} roughness={0.28} />
       </mesh>
 
       {/* Ultra-Thin Hinged Display Lid */}
@@ -929,59 +994,66 @@ export function ExecutiveDigitalDevices({
           <mesh geometry={geos.lid}>
             <meshStandardMaterial
               color={PHYSICAL_BASELINE.hardwareDark}
-              metalness={0.92}
-              roughness={0.2}
+              metalness={0.9}
+              roughness={0.25}
+              roughnessMap={textures.metalBrushRoughness}
               envMapIntensity={1.65}
             />
           </mesh>
           {/* Rear Brushed Accent Emblem */}
-          <mesh position={[0, 0, -0.007]} rotation={[Math.PI / 2, 0, 0]}>
-            <cylinderGeometry args={[0.024, 0.024, 0.002, 18]} />
+          <mesh position={[0, 0, -0.006]} rotation={[Math.PI / 2, 0, 0]}>
+            <cylinderGeometry args={[0.022, 0.022, 0.002, 22]} />
             <meshStandardMaterial color={accent.ringPrimary} metalness={0.95} roughness={0.16} />
           </mesh>
-          <mesh position={[0, 0, 0.0065]}>
-            <planeGeometry args={[0.606, 0.378]} />
-            <meshStandardMaterial color="#050B14" roughness={0.08} metalness={0.1} />
+          <mesh position={[0, 0, 0.0055]}>
+            <planeGeometry args={[0.608, 0.382]} />
+            <meshStandardMaterial color="#05070B" roughness={0.06} metalness={0.15} />
           </mesh>
-          <mesh position={[0, 0, 0.0075]}>
+          <mesh position={[0, 0, 0.0065]}>
             <planeGeometry args={[0.576, 0.36]} />
             <meshStandardMaterial
               map={textures.laptopScreenMap}
               emissive="#FFFFFF"
               emissiveMap={textures.laptopScreenMap}
-              emissiveIntensity={0.86}
-              roughness={0.1}
+              emissiveIntensity={0.78}
+              roughness={0.08}
             />
           </mesh>
-          <mesh position={[0, 0.184, 0.0078]}>
-            <circleGeometry args={[0.004, 10]} />
-            <meshStandardMaterial color="#274E82" metalness={0.8} roughness={0.1} />
+          {/* Protective Glass Reflection Layer */}
+          <mesh position={[0, 0, 0.0072]}>
+            <planeGeometry args={[0.606, 0.38]} />
+            <meshStandardMaterial color="#FFFFFF" transparent opacity={0.04} roughness={0.04} metalness={0.2} envMapIntensity={2.0} />
+          </mesh>
+          <mesh position={[0, 0.184, 0.0074]}>
+            <circleGeometry args={[0.0035, 12]} />
+            <meshStandardMaterial color="#2A3442" metalness={0.8} roughness={0.12} />
           </mesh>
         </group>
       </group>
 
-      {/* Companion Brushed-Titanium Smartphone */}
+      {/* Companion Natural Brushed-Titanium Smartphone */}
       <group position={[0.42, -0.02, 0.16]} rotation={[-0.1, -0.28, 0.06]}>
         <mesh geometry={geos.phoneBody}>
           <meshStandardMaterial
-            color="#C9A66B"
-            metalness={0.95}
-            roughness={0.16}
-            envMapIntensity={1.7}
+            color="#353A44"
+            metalness={0.92}
+            roughness={0.22}
+            roughnessMap={textures.metalBrushRoughness}
+            envMapIntensity={1.75}
           />
         </mesh>
-        <mesh position={[0, 0, 0.0078]}>
+        <mesh position={[0, 0, 0.0072]}>
           <planeGeometry args={[0.172, 0.352]} />
           <meshStandardMaterial
             map={textures.phoneScreenMap}
             emissive="#FFFFFF"
             emissiveMap={textures.phoneScreenMap}
-            emissiveIntensity={0.84}
-            roughness={0.08}
+            emissiveIntensity={0.76}
+            roughness={0.06}
           />
         </mesh>
-        <mesh geometry={geos.camBump} position={[-0.042, 0.125, -0.009]}>
-          <meshStandardMaterial color={PHYSICAL_BASELINE.hardwareCamera} metalness={0.82} roughness={0.22} />
+        <mesh geometry={geos.camBump} position={[-0.042, 0.125, -0.0085]}>
+          <meshStandardMaterial color={PHYSICAL_BASELINE.hardwareCamera} metalness={0.82} roughness={0.24} />
         </mesh>
       </group>
     </group>
@@ -990,96 +1062,90 @@ export function ExecutiveDigitalDevices({
 
 type LetterGlyph = 'G' | 'S' | 'T' | 'M' | 'R';
 
-function createLetterGeo(letter: LetterGlyph, depth = 0.06, scale = 0.2): THREE.ExtrudeGeometry {
+function createLetterGeo(letter: LetterGlyph, depth = 0.045, scale = 0.2): THREE.ExtrudeGeometry {
   const s = new THREE.Shape();
-  const pt = (x: number, y: number): [number, number] => [x * scale, y * scale];
-
-  const trace = (pts: [number, number][]) => {
-    s.moveTo(...pt(pts[0][0], pts[0][1]));
-    for (let i = 1; i < pts.length; i++) {
-      s.lineTo(...pt(pts[i][0], pts[i][1]));
-    }
-    s.closePath();
-  };
+  const x = (v: number) => v * scale;
+  const y = (v: number) => v * scale;
 
   if (letter === 'T') {
-    trace([
-      [-0.46, 0.6],
-      [0.46, 0.6],
-      [0.46, 0.36],
-      [0.12, 0.36],
-      [0.12, -0.6],
-      [-0.12, -0.6],
-      [-0.12, 0.36],
-      [-0.46, 0.36],
-    ]);
+    s.moveTo(x(-0.44), y(0.58));
+    s.lineTo(x(0.44), y(0.58));
+    s.lineTo(x(0.44), y(0.38));
+    s.lineTo(x(0.11), y(0.38));
+    s.lineTo(x(0.11), y(-0.58));
+    s.lineTo(x(-0.11), y(-0.58));
+    s.lineTo(x(-0.11), y(0.38));
+    s.lineTo(x(-0.44), y(0.38));
+    s.closePath();
   } else if (letter === 'M') {
-    trace([
-      [-0.52, -0.6],
-      [-0.52, 0.6],
-      [-0.28, 0.6],
-      [0, 0.08],
-      [0.28, 0.6],
-      [0.52, 0.6],
-      [0.52, -0.6],
-      [0.3, -0.6],
-      [0.3, 0.24],
-      [0.08, -0.22],
-      [-0.08, -0.22],
-      [-0.3, 0.24],
-      [-0.3, -0.6],
-    ]);
+    s.moveTo(x(-0.5), y(-0.58));
+    s.lineTo(x(-0.5), y(0.58));
+    s.lineTo(x(-0.27), y(0.58));
+    s.lineTo(x(0), y(0.06));
+    s.lineTo(x(0.27), y(0.58));
+    s.lineTo(x(0.5), y(0.58));
+    s.lineTo(x(0.5), y(-0.58));
+    s.lineTo(x(0.29), y(-0.58));
+    s.lineTo(x(0.29), y(0.24));
+    s.lineTo(x(0.08), y(-0.2));
+    s.lineTo(x(-0.08), y(-0.2));
+    s.lineTo(x(-0.29), y(0.24));
+    s.lineTo(x(-0.29), y(-0.58));
+    s.closePath();
   } else if (letter === 'G') {
-    trace([
-      [0.42, 0.6],
-      [-0.44, 0.6],
-      [-0.44, -0.6],
-      [0.44, -0.6],
-      [0.44, 0.06],
-      [0.0, 0.06],
-      [0.0, -0.15],
-      [0.22, -0.15],
-      [0.22, -0.38],
-      [-0.22, -0.38],
-      [-0.22, 0.38],
-      [0.42, 0.38],
-    ]);
+    // Smooth curved architectural G
+    s.moveTo(x(0.42), y(0.28));
+    s.bezierCurveTo(x(0.34), y(0.54), x(0.12), y(0.6), x(-0.04), y(0.6));
+    s.bezierCurveTo(x(-0.36), y(0.6), x(-0.5), y(0.32), x(-0.5), y(0));
+    s.bezierCurveTo(x(-0.5), y(-0.34), x(-0.34), y(-0.6), x(-0.02), y(-0.6));
+    s.bezierCurveTo(x(0.24), y(-0.6), x(0.42), y(-0.46), x(0.46), y(-0.24));
+    s.lineTo(x(0.46), y(0.04));
+    s.lineTo(x(0.02), y(0.04));
+    s.lineTo(x(0.02), y(-0.14));
+    s.lineTo(x(0.25), y(-0.14));
+    s.lineTo(x(0.25), y(-0.28));
+    s.bezierCurveTo(x(0.18), y(-0.38), x(0.08), y(-0.41), x(-0.02), y(-0.41));
+    s.bezierCurveTo(x(-0.2), y(-0.41), x(-0.28), y(-0.22), x(-0.28), y(0));
+    s.bezierCurveTo(x(-0.28), y(0.24), x(-0.18), y(0.41), x(0.0), y(0.41));
+    s.bezierCurveTo(x(0.14), y(0.41), x(0.23), y(0.34), x(0.27), y(0.22));
+    s.closePath();
   } else if (letter === 'S') {
-    trace([
-      [0.42, 0.6],
-      [-0.42, 0.6],
-      [-0.42, -0.1],
-      [0.2, -0.1],
-      [0.2, -0.38],
-      [-0.42, -0.38],
-      [-0.42, -0.6],
-      [0.42, -0.6],
-      [0.42, 0.11],
-      [-0.2, 0.11],
-      [-0.2, 0.38],
-      [0.42, 0.38],
-    ]);
+    // Smooth curved architectural S
+    s.moveTo(x(0.38), y(0.34));
+    s.bezierCurveTo(x(0.3), y(0.52), x(0.12), y(0.6), x(-0.04), y(0.6));
+    s.bezierCurveTo(x(-0.3), y(0.6), x(-0.44), y(0.44), x(-0.44), y(0.24));
+    s.bezierCurveTo(x(-0.44), y(0.02), x(-0.24), y(-0.06), x(0.02), y(-0.11));
+    s.bezierCurveTo(x(0.18), y(-0.14), x(0.24), y(-0.2), x(0.24), y(-0.29));
+    s.bezierCurveTo(x(0.24), y(-0.39), x(0.13), y(-0.43), x(-0.02), y(-0.43));
+    s.bezierCurveTo(x(-0.18), y(-0.43), x(-0.28), y(-0.36), x(-0.34), y(-0.24));
+    s.lineTo(x(-0.47), y(-0.38));
+    s.bezierCurveTo(x(-0.37), y(-0.54), x(-0.2), y(-0.6), x(-0.02), y(-0.6));
+    s.bezierCurveTo(x(0.28), y(-0.6), x(0.46), y(-0.45), x(0.46), y(-0.25));
+    s.bezierCurveTo(x(0.46), y(-0.04), x(0.26), y(0.05), x(0.0), y(0.1));
+    s.bezierCurveTo(x(-0.17), y(0.13), x(-0.22), y(0.18), x(-0.22), y(0.26));
+    s.bezierCurveTo(x(-0.22), y(0.36), x(-0.14), y(0.42), x(-0.02), y(0.42));
+    s.bezierCurveTo(x(0.12), y(0.42), x(0.22), y(0.36), x(0.27), y(0.24));
+    s.closePath();
   } else {
-    trace([
-      [-0.42, -0.6],
-      [-0.42, 0.6],
-      [0.18, 0.6],
-      [0.42, 0.42],
-      [0.42, 0.1],
-      [0.18, -0.06],
-      [0.44, -0.6],
-      [0.18, -0.6],
-      [-0.05, -0.1],
-      [-0.19, -0.1],
-      [-0.19, -0.6],
-    ]);
+    // Smooth curved architectural R with rounded counter hole
+    s.moveTo(x(-0.42), y(-0.58));
+    s.lineTo(x(-0.42), y(0.58));
+    s.lineTo(x(0.08), y(0.58));
+    s.bezierCurveTo(x(0.34), y(0.58), x(0.46), y(0.43), x(0.46), y(0.22));
+    s.bezierCurveTo(x(0.46), y(0.04), x(0.34), y(-0.07), x(0.18), y(-0.11));
+    s.lineTo(x(0.46), y(-0.58));
+    s.lineTo(x(0.2), y(-0.58));
+    s.lineTo(x(-0.04), y(-0.13));
+    s.lineTo(x(-0.2), y(-0.13));
+    s.lineTo(x(-0.2), y(-0.58));
+    s.closePath();
+
     const hole = new THREE.Path();
-    hole.moveTo(...pt(-0.19, 0.11));
-    hole.lineTo(...pt(0.12, 0.11));
-    hole.lineTo(...pt(0.19, 0.19));
-    hole.lineTo(...pt(0.19, 0.3));
-    hole.lineTo(...pt(0.12, 0.38));
-    hole.lineTo(...pt(-0.19, 0.38));
+    hole.moveTo(x(-0.2), y(0.07));
+    hole.lineTo(x(0.06), y(0.07));
+    hole.bezierCurveTo(x(0.19), y(0.07), x(0.24), y(0.14), x(0.24), y(0.23));
+    hole.bezierCurveTo(x(0.24), y(0.33), x(0.19), y(0.39), x(0.06), y(0.39));
+    hole.lineTo(x(-0.2), y(0.39));
     hole.closePath();
     s.holes.push(hole);
   }
@@ -1087,183 +1153,496 @@ function createLetterGeo(letter: LetterGlyph, depth = 0.06, scale = 0.2): THREE.
   const geo = new THREE.ExtrudeGeometry(s, {
     depth,
     bevelEnabled: true,
-    bevelThickness: depth * 0.18,
-    bevelSize: scale * 0.035,
-    bevelSegments: 2,
-    curveSegments: 4,
+    bevelThickness: depth * 0.14,
+    bevelSize: scale * 0.024,
+    bevelSegments: 3,
+    curveSegments: 16,
   });
   geo.center();
   return geo;
 }
 
 /**
- * Stage 01: Business Registration — Shop / Storefront & Registered Office Diorama
+ * Stage 01: Business Registration — Warm Cream & Teal Boutique Registered Office Storefront + Floating Gold/Ivory Certificate
  */
 export function BusinessRegistrationDiorama({
   textures,
   animated,
-  accent = DEFAULT_ACCENT,
+  accent: _accent = DEFAULT_ACCENT,
 }: {
   textures: EmpireTextures;
   animated: boolean;
   accent?: SceneAccentTokens;
 }) {
   const badgeRef = useRef<THREE.Group>(null!);
-  const awningRefs = useRef<THREE.InstancedMesh>(null!);
 
   const geos = useMemo(() => {
-    const plinth = createRoundedBoxGeo(1.75, 0.09, 1.18, 0.06, 0.01);
-    const step = createRoundedBoxGeo(0.76, 0.035, 0.24, 0.02, 0.005);
-    const body = createRoundedBoxGeo(1.38, 0.72, 0.84, 0.035, 0.01);
-    const parapet = createRoundedBoxGeo(1.44, 0.06, 0.9, 0.02, 0.008);
-    const upperOffice = createRoundedBoxGeo(1.16, 0.32, 0.68, 0.025, 0.008);
-    const signBox = createRoundedBoxGeo(1.24, 0.32, 0.08, 0.025, 0.006);
-    const frameBar = createRoundedBoxGeo(0.4, 0.42, 0.03, 0.015, 0.004);
-    const doorFrame = createRoundedBoxGeo(0.36, 0.48, 0.035, 0.015, 0.004);
-    const awningRib = createRoundedBoxGeo(0.12, 0.04, 0.28, 0.015, 0.004);
-    const plaque = createRoundedBoxGeo(0.34, 0.42, 0.016, 0.02, 0.004);
+    // Rich polished dark wood base platform & entrance step
+    const plinth = createRoundedBoxGeo(1.9, 0.095, 1.28, 0.045, 0.012);
+    const step = createRoundedBoxGeo(0.56, 0.036, 0.22, 0.016, 0.006);
+
+    // Warm cream / soft ivory storefront building volumes with soft bevels
+    const body = createRoundedBoxGeo(1.42, 0.74, 0.84, 0.032, 0.008);
+    const cornice = createRoundedBoxGeo(1.48, 0.052, 0.9, 0.02, 0.007);
+    const upperOffice = createRoundedBoxGeo(1.2, 0.31, 0.68, 0.026, 0.007);
+    const roofCap = createRoundedBoxGeo(1.26, 0.04, 0.74, 0.018, 0.006);
+
+    // Deep teal + gold signboard housing
+    const signFrame = createRoundedBoxGeo(1.24, 0.31, 0.046, 0.022, 0.006);
+    const signBody = createRoundedBoxGeo(1.19, 0.265, 0.052, 0.016, 0.004);
+
+    // Window (muted teal) & door (warm wood brown) frames
+    const winFrame = createRoundedBoxGeo(0.41, 0.42, 0.036, 0.016, 0.005);
+    const winSill = createRoundedBoxGeo(0.45, 0.028, 0.07, 0.01, 0.004);
+    const sideWinFrame = createRoundedBoxGeo(0.034, 0.34, 0.34, 0.014, 0.004);
+    const doorFrame = createRoundedBoxGeo(0.38, 0.5, 0.04, 0.016, 0.005);
+
+    // Coral-red & off-white striped awning ribs + scalloped valance tabs
+    const awningStripe = createRoundedBoxGeo(0.142, 0.036, 0.3, 0.014, 0.006);
+    const awningEndTrim = createRoundedBoxGeo(1.3, 0.022, 0.022, 0.008, 0.003);
+
+    // Floating certificate (gold frame + ivory paper + 3D red wax seal)
+    const certFrame = createRoundedBoxGeo(0.37, 0.46, 0.016, 0.018, 0.004);
+    const certPaper = createRoundedBoxGeo(0.325, 0.415, 0.019, 0.008, 0.002);
+
+    const waxShape = new THREE.Shape();
+    const teeth = 16;
+    for (let i = 0; i < teeth * 2; i++) {
+      const a = (i / (teeth * 2)) * Math.PI * 2;
+      const r = i % 2 === 0 ? 0.042 : 0.036;
+      const vx = Math.cos(a) * r;
+      const vy = Math.sin(a) * r;
+      if (i === 0) waxShape.moveTo(vx, vy);
+      else waxShape.lineTo(vx, vy);
+    }
+    waxShape.closePath();
+    const redSealBase = new THREE.ExtrudeGeometry(waxShape, {
+      depth: 0.007,
+      bevelEnabled: true,
+      bevelThickness: 0.0025,
+      bevelSize: 0.002,
+      bevelSegments: 2,
+    });
+    redSealBase.center();
+
+    const tailShape = new THREE.Shape();
+    tailShape.moveTo(-0.011, 0);
+    tailShape.lineTo(0.011, 0);
+    tailShape.lineTo(0.011, -0.068);
+    tailShape.lineTo(0, -0.054);
+    tailShape.lineTo(-0.011, -0.068);
+    tailShape.closePath();
+    const ribbonTail = new THREE.ExtrudeGeometry(tailShape, {
+      depth: 0.0025,
+      bevelEnabled: true,
+      bevelThickness: 0.0008,
+      bevelSize: 0.0008,
+      bevelSegments: 1,
+    });
+    ribbonTail.center();
+
     return {
       plinth,
       step,
       body,
-      parapet,
+      cornice,
       upperOffice,
-      signBox,
-      frameBar,
+      roofCap,
+      signFrame,
+      signBody,
+      winFrame,
+      winSill,
+      sideWinFrame,
       doorFrame,
-      awningRib,
-      plaque,
+      awningStripe,
+      awningEndTrim,
+      certFrame,
+      certPaper,
+      redSealBase,
+      ribbonTail,
     };
   }, []);
 
   useEffect(() => () => Object.values(geos).forEach((g) => g.dispose()), [geos]);
 
-  useEffect(() => {
-    if (!awningRefs.current) return;
-    const dummy = new THREE.Object3D();
-    for (let i = 0; i < 9; i++) {
-      const x = -0.52 + i * 0.13;
-      dummy.position.set(x, 0.145, 0.51);
-      dummy.rotation.set(0.36, 0, 0);
-      dummy.scale.set(1, 1, 1);
-      dummy.updateMatrix();
-      awningRefs.current.setMatrixAt(i, dummy.matrix);
-    }
-    awningRefs.current.instanceMatrix.needsUpdate = true;
-  }, []);
-
   useFrame((state) => {
     if (!animated || !badgeRef.current) return;
     const t = state.clock.elapsedTime;
-    badgeRef.current.position.y = 0.62 + Math.sin(t * 1.4) * 0.04;
-    badgeRef.current.rotation.y = -0.22 + Math.sin(t * 0.7) * 0.08;
+    badgeRef.current.position.y = 0.62 + Math.sin(t * 1.15) * 0.032;
+    badgeRef.current.rotation.y = -0.24 + Math.sin(t * 0.6) * 0.07;
   });
+
+  const awningIndices = useMemo(() => [-4, -3, -2, -1, 0, 1, 2, 3, 4], []);
+  const flowerOffsets: { pos: [number, number, number]; color: string; r: number }[] = useMemo(
+    () => [
+      { pos: [-0.042, 0.068, 0.034], color: '#F27D63', r: 0.013 },
+      { pos: [0.038, 0.074, 0.03], color: '#F5C95B', r: 0.012 },
+      { pos: [0.005, 0.092, -0.02], color: '#FCEAD2', r: 0.012 },
+      { pos: [-0.03, 0.084, -0.025], color: '#F27D63', r: 0.011 },
+      { pos: [0.046, 0.056, -0.018], color: '#F5C95B', r: 0.011 },
+    ],
+    [],
+  );
 
   return (
     <group position={[0, -0.18, 0]} rotation={[0.08, -0.26, 0]}>
-      {/* Sidewalk Stepped Plinth & Entrance Step */}
-      <mesh geometry={geos.plinth} position={[0, -0.39, 0.04]}>
-        <meshStandardMaterial color={PHYSICAL_BASELINE.towerDeep} metalness={0.84} roughness={0.28} />
+      {/* Local Warm Golden Accent Studio Light for Lifelike Interior & Facade Glow */}
+      <pointLight position={[0, 0.25, 0.98]} intensity={0.78} distance={2.8} color="#FFD796" />
+
+      {/* Rich Dark Wood / Polished Brown Base Platform & Step */}
+      <mesh geometry={geos.plinth} position={[0, -0.39, 0.05]}>
+        <meshStandardMaterial
+          map={textures.darkWoodPlatformMap}
+          color="#5C3824"
+          roughness={0.26}
+          metalness={0.08}
+          envMapIntensity={1.45}
+        />
       </mesh>
-      <mesh geometry={geos.step} position={[0, -0.33, 0.5]}>
-        <meshStandardMaterial color={accent.ringPrimary} metalness={0.92} roughness={0.18} />
+      <mesh geometry={geos.step} position={[0, -0.332, 0.51]}>
+        <meshStandardMaterial
+          map={textures.darkWoodPlatformMap}
+          color="#72462D"
+          roughness={0.28}
+          metalness={0.08}
+          envMapIntensity={1.35}
+        />
+      </mesh>
+      {/* Subtle Gold Step Nosing Accent */}
+      <mesh position={[0, -0.317, 0.612]}>
+        <boxGeometry args={[0.52, 0.008, 0.012]} />
+        <meshStandardMaterial color="#D9B566" metalness={0.92} roughness={0.2} />
       </mesh>
 
-      {/* Ground-Floor Storefront Body */}
-      <mesh geometry={geos.body} position={[0, 0.01, -0.02]}>
-        <meshStandardMaterial color="#122B4B" metalness={0.62} roughness={0.26} envMapIntensity={1.5} />
+      {/* Warm Cream / Soft Ivory Main Building Walls */}
+      <mesh geometry={geos.body} position={[0, 0.015, -0.02]}>
+        <meshStandardMaterial color="#F4EBE0" roughness={0.72} metalness={0.04} envMapIntensity={1.05} />
       </mesh>
 
-      {/* Left & Right Warm Illuminated Display Windows */}
+      {/* Architectural Stone/Cream Corner Pilasters for Realism & Depth */}
+      {[-0.67, 0.67].map((px) => (
+        <mesh key={px} position={[px, 0.01, 0.39]}>
+          <boxGeometry args={[0.065, 0.72, 0.032]} />
+          <meshStandardMaterial color="#EADCC8" roughness={0.7} metalness={0.04} />
+        </mesh>
+      ))}
+
+      {/* Left & Right Front Display Windows (Muted Teal Frames + Warm Golden Interior Office Lighting) */}
       {[-0.44, 0.44].map((wx) => (
-        <group key={wx} position={[wx, -0.04, 0.395]}>
-          <mesh geometry={geos.frameBar}>
-            <meshStandardMaterial color={accent.ringPrimary} metalness={0.92} roughness={0.18} />
+        <group key={wx} position={[wx, -0.035, 0.392]}>
+          {/* Muted Teal Window Frame */}
+          <mesh geometry={geos.winFrame}>
+            <meshStandardMaterial color="#2E6F75" roughness={0.34} metalness={0.18} envMapIntensity={1.25} />
           </mesh>
-          <mesh position={[0, 0, 0.018]}>
-            <planeGeometry args={[0.33, 0.35]} />
+          {/* Muted Teal Window Sill */}
+          <mesh geometry={geos.winSill} position={[0, -0.21, 0.02]}>
+            <meshStandardMaterial color="#275E63" roughness={0.32} metalness={0.18} />
+          </mesh>
+          {/* Warm Illuminated Interior Office Backdrop */}
+          <mesh position={[0, 0, 0.011]}>
+            <planeGeometry args={[0.33, 0.34]} />
             <meshStandardMaterial
-              color="#FFE5AE"
-              emissive="#D9A85B"
-              emissiveIntensity={0.92}
-              roughness={0.14}
-              metalness={0.12}
+              color="#FFE5BA"
+              emissive="#E5A952"
+              emissiveIntensity={0.72}
+              roughness={0.45}
+            />
+          </mesh>
+          {/* Warm Golden Interior Ceiling Cove Strip */}
+          <mesh position={[0, 0.14, 0.014]}>
+            <boxGeometry args={[0.3, 0.024, 0.01]} />
+            <meshStandardMaterial color="#FFF4DA" emissive="#FFD180" emissiveIntensity={1.35} />
+          </mesh>
+          {/* Miniature Interior Wood Office Desk & Bookshelf Silhouette */}
+          <mesh position={[0, -0.1, 0.013]}>
+            <boxGeometry args={[0.24, 0.075, 0.01]} />
+            <meshStandardMaterial color="#6D4127" roughness={0.5} />
+          </mesh>
+          <mesh position={[wx < 0 ? 0.08 : -0.08, -0.04, 0.013]}>
+            <boxGeometry args={[0.06, 0.055, 0.01]} />
+            <meshStandardMaterial color="#265A60" roughness={0.4} />
+          </mesh>
+          {/* Muted Teal Window Cross Mullion */}
+          <mesh position={[0, 0.04, 0.018]}>
+            <boxGeometry args={[0.335, 0.014, 0.012]} />
+            <meshStandardMaterial color="#2E6F75" roughness={0.34} metalness={0.18} />
+          </mesh>
+          {/* Clean Reflective Glass Pane */}
+          <mesh position={[0, 0, 0.02]}>
+            <planeGeometry args={[0.34, 0.35]} />
+            <meshStandardMaterial
+              color="#D9EEF5"
+              transparent
+              opacity={0.22}
+              roughness={0.04}
+              metalness={0.28}
+              envMapIntensity={2.1}
             />
           </mesh>
         </group>
       ))}
 
-      {/* Central Double Glass Entrance Doors + Brass Handles */}
-      <group position={[0, -0.07, 0.395]}>
+      {/* Side Wall Windows (Muted Teal + Warm Interior Glow for 360° Turnaround Completeness) */}
+      {[-0.705, 0.705].map((sx) => (
+        <group key={sx} position={[sx, 0.02, -0.02]} rotation={[0, sx < 0 ? -Math.PI / 2 : Math.PI / 2, 0]}>
+          <mesh geometry={geos.sideWinFrame} rotation={[0, Math.PI / 2, 0]}>
+            <meshStandardMaterial color="#2E6F75" roughness={0.34} metalness={0.18} />
+          </mesh>
+          <mesh position={[0, 0, 0.019]}>
+            <planeGeometry args={[0.26, 0.26]} />
+            <meshStandardMaterial color="#FFE2B0" emissive="#E0A148" emissiveIntensity={0.58} roughness={0.3} />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Central Warm Wood Brown Entrance Door + Glass Panes + Gold Handles */}
+      <group position={[0, -0.072, 0.394]}>
+        {/* Warm Wood Brown Outer Door Frame */}
         <mesh geometry={geos.doorFrame}>
-          <meshStandardMaterial color={accent.accentBright} metalness={0.94} roughness={0.16} />
-        </mesh>
-        <mesh position={[0, 0, 0.02]}>
-          <planeGeometry args={[0.29, 0.42]} />
           <meshStandardMaterial
-            color="#9EC5F2"
-            emissive="#4A7BB8"
-            emissiveIntensity={0.55}
-            roughness={0.1}
-            metalness={0.35}
+            map={textures.woodGrainMap}
+            color="#8A5230"
+            roughness={0.36}
+            metalness={0.08}
+            envMapIntensity={1.2}
           />
         </mesh>
-        <mesh position={[-0.024, -0.02, 0.03]}>
-          <boxGeometry args={[0.012, 0.14, 0.016]} />
-          <meshStandardMaterial color={accent.accentBright} metalness={0.96} roughness={0.14} />
+        {/* Warm Illuminated Interior Door Glass */}
+        <mesh position={[0, 0.04, 0.013]}>
+          <planeGeometry args={[0.28, 0.3]} />
+          <meshStandardMaterial
+            color="#FFE6BF"
+            emissive="#E3A54C"
+            emissiveIntensity={0.68}
+            roughness={0.3}
+          />
         </mesh>
-        <mesh position={[0.024, -0.02, 0.03]}>
-          <boxGeometry args={[0.012, 0.14, 0.016]} />
-          <meshStandardMaterial color={accent.accentBright} metalness={0.96} roughness={0.14} />
+        {/* Lower Warm Wood Door Kick Panels */}
+        <mesh position={[0, -0.145, 0.016]}>
+          <boxGeometry args={[0.295, 0.135, 0.014]} />
+          <meshStandardMaterial color="#6D3E21" roughness={0.42} metalness={0.06} />
+        </mesh>
+        {/* Center Wood Door Stile Mullion */}
+        <mesh position={[0, 0, 0.018]}>
+          <boxGeometry args={[0.022, 0.43, 0.014]} />
+          <meshStandardMaterial color="#7C492A" roughness={0.38} />
+        </mesh>
+        {/* Clean Glass Door Reflection Layer */}
+        <mesh position={[0, 0.04, 0.022]}>
+          <planeGeometry args={[0.285, 0.305]} />
+          <meshStandardMaterial color="#DDF0F6" transparent opacity={0.22} roughness={0.04} metalness={0.28} envMapIntensity={2.0} />
+        </mesh>
+        {/* Polished Gold Vertical Door Handles */}
+        {[-0.024, 0.024].map((hx) => (
+          <mesh key={hx} position={[hx, -0.02, 0.032]}>
+            <cylinderGeometry args={[0.0055, 0.0055, 0.14, 12]} />
+            <meshStandardMaterial color="#E6C577" metalness={0.95} roughness={0.16} envMapIntensity={1.7} />
+          </mesh>
+        ))}
+      </group>
+
+      {/* Warm Golden Accent Wall Sconces Flanking the Entrance */}
+      {[-0.215, 0.215].map((lx) => (
+        <group key={lx} position={[lx, 0.06, 0.415]}>
+          <mesh>
+            <cylinderGeometry args={[0.012, 0.012, 0.018, 12]} />
+            <meshStandardMaterial color="#D6B162" metalness={0.92} roughness={0.2} />
+          </mesh>
+          <mesh position={[0, -0.022, 0.014]}>
+            <sphereGeometry args={[0.017, 14, 14]} />
+            <meshStandardMaterial color="#FFF5DC" emissive="#FFCA70" emissiveIntensity={1.5} roughness={0.15} />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Coral Red + Off-White Striped Storefront Awning Canopy */}
+      <group position={[0, 0.215, 0.51]}>
+        {awningIndices.map((idx) => {
+          const isCoral = Math.abs(idx) % 2 === 0;
+          const xPos = idx * 0.14;
+          return (
+            <group key={idx} position={[xPos, 0, 0]}>
+              <mesh geometry={geos.awningStripe} rotation={[0.36, 0, 0]}>
+                <meshStandardMaterial
+                  color={isCoral ? '#DC5B4B' : '#F6EFE2'}
+                  roughness={0.56}
+                  metalness={0.04}
+                  envMapIntensity={1.05}
+                />
+              </mesh>
+              {/* Scalloped Soft Valance Front Tab */}
+              <mesh position={[0, -0.064, 0.138]} rotation={[Math.PI / 2, 0, 0]}>
+                <cylinderGeometry args={[0.068, 0.068, 0.022, 16, 1, false, 0, Math.PI]} />
+                <meshStandardMaterial
+                  color={isCoral ? '#C84B3C' : '#EAE0CF'}
+                  roughness={0.58}
+                  metalness={0.04}
+                />
+              </mesh>
+            </group>
+          );
+        })}
+        {/* Subtle Gold Canopy Rear Mounting Bar */}
+        <mesh geometry={geos.awningEndTrim} position={[0, 0.056, -0.132]}>
+          <meshStandardMaterial color="#D6B162" metalness={0.92} roughness={0.2} />
         </mesh>
       </group>
 
-      {/* Ribbed Storefront Awning Canopy */}
-      <instancedMesh ref={awningRefs} args={[geos.awningRib, undefined, 9]}>
-        <meshStandardMaterial color={accent.ringPrimary} metalness={0.86} roughness={0.22} envMapIntensity={1.5} />
-      </instancedMesh>
-
-      {/* Parapet Cornice + Upper Registered Office Mezzanine */}
-      <mesh geometry={geos.parapet} position={[0, 0.38, -0.02]}>
-        <meshStandardMaterial color={accent.ringPrimary} metalness={0.92} roughness={0.18} />
+      {/* Cream Stone Cornice Moulding + Upper Mezzanine Facade */}
+      <mesh geometry={geos.cornice} position={[0, 0.395, -0.02]}>
+        <meshStandardMaterial color="#EADCC8" roughness={0.68} metalness={0.04} />
       </mesh>
-      <mesh geometry={geos.upperOffice} position={[0, 0.56, -0.08]}>
-        <meshStandardMaterial color="#183861" metalness={0.58} roughness={0.24} />
+      <mesh geometry={geos.upperOffice} position={[0, 0.565, -0.08]}>
+        <meshStandardMaterial color="#F4EBE0" roughness={0.72} metalness={0.04} />
+      </mesh>
+      <mesh geometry={geos.roofCap} position={[0, 0.725, -0.08]}>
+        <meshStandardMaterial color="#E5D6BF" roughness={0.66} metalness={0.05} />
       </mesh>
 
-      {/* Illuminated Fascia Signboard: "REGISTERED OFFICE • FIRM • COMPANY • MSME • SHOP" */}
-      <group position={[0, 0.56, 0.28]}>
-        <mesh geometry={geos.signBox}>
-          <meshStandardMaterial color="#0A192E" metalness={0.88} roughness={0.22} />
+      {/* Deep Teal Signboard with Elegant Gold Text & Trim + Warm Accent Sign Lamps */}
+      <group position={[0, 0.565, 0.272]}>
+        <mesh geometry={geos.signFrame}>
+          <meshStandardMaterial color="#D6B162" metalness={0.94} roughness={0.18} envMapIntensity={1.7} />
         </mesh>
-        <mesh position={[0, 0, 0.043]}>
-          <planeGeometry args={[1.18, 0.28]} />
+        <mesh geometry={geos.signBody}>
+          <meshStandardMaterial color="#0A3A42" roughness={0.34} metalness={0.22} />
+        </mesh>
+        <mesh position={[0, 0, 0.027]}>
+          <planeGeometry args={[1.16, 0.25]} />
           <meshStandardMaterial
             map={textures.storefrontSignMap}
-            emissive="#FFFFFF"
+            emissive="#FFF1C8"
             emissiveMap={textures.storefrontSignMap}
-            emissiveIntensity={0.82}
-            roughness={0.2}
+            emissiveIntensity={0.26}
+            roughness={0.26}
+            metalness={0.18}
           />
         </mesh>
+        {/* Two Gold Overhead Sign Lamps with Warm Golden Glow */}
+        {[-0.36, 0.36].map((gx) => (
+          <group key={gx} position={[gx, 0.168, 0.045]}>
+            <mesh rotation={[0.45, 0, 0]}>
+              <cylinderGeometry args={[0.008, 0.008, 0.075, 10]} />
+              <meshStandardMaterial color="#D6B162" metalness={0.94} roughness={0.18} />
+            </mesh>
+            <mesh position={[0, -0.018, 0.03]}>
+              <coneGeometry args={[0.024, 0.024, 16]} />
+              <meshStandardMaterial color="#D6B162" metalness={0.94} roughness={0.18} />
+            </mesh>
+            <mesh position={[0, -0.028, 0.03]}>
+              <sphereGeometry args={[0.012, 12, 12]} />
+              <meshStandardMaterial color="#FFF4D8" emissive="#FFCA6E" emissiveIntensity={1.45} />
+            </mesh>
+          </group>
+        ))}
       </group>
 
-      {/* Floating Incorporation Plaque / Charter Mini-Badge */}
-      <group ref={badgeRef} position={[0.78, 0.62, 0.36]} rotation={[0.05, -0.22, -0.04]}>
-        <mesh geometry={geos.plaque}>
-          <meshStandardMaterial color={accent.ringPrimary} metalness={0.94} roughness={0.18} />
+      {/* Fresh Natural Green Plants with Small Warm Flowers in Terracotta Planters */}
+      {[-0.82, 0.82].map((px) => (
+        <group key={px} position={[px, -0.34, 0.44]}>
+          {/* Rounded Ceramic Terracotta Planter Pot */}
+          <mesh position={[0, 0.055, 0]}>
+            <cylinderGeometry args={[0.088, 0.068, 0.11, 20]} />
+            <meshStandardMaterial color="#A85D44" roughness={0.56} metalness={0.04} />
+          </mesh>
+          {/* Planter Rim */}
+          <mesh position={[0, 0.11, 0]} rotation={[Math.PI / 2, 0, 0]}>
+            <torusGeometry args={[0.086, 0.012, 10, 24]} />
+            <meshStandardMaterial color="#B5684E" roughness={0.52} />
+          </mesh>
+          {/* Dark Potting Soil */}
+          <mesh position={[0, 0.105, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+            <circleGeometry args={[0.076, 18]} />
+            <meshStandardMaterial color="#322116" roughness={0.9} />
+          </mesh>
+          {/* Layered Fresh Natural Green Foliage */}
+          <group position={[0, 0.115, 0]}>
+            <mesh position={[0, 0.055, 0]}>
+              <sphereGeometry args={[0.076, 14, 14]} />
+              <meshStandardMaterial color="#3A8647" roughness={0.68} />
+            </mesh>
+            <mesh position={[-0.044, 0.036, 0.028]}>
+              <sphereGeometry args={[0.052, 12, 12]} />
+              <meshStandardMaterial color="#4B9E57" roughness={0.65} />
+            </mesh>
+            <mesh position={[0.044, 0.042, 0.024]}>
+              <sphereGeometry args={[0.05, 12, 12]} />
+              <meshStandardMaterial color="#449450" roughness={0.65} />
+            </mesh>
+            <mesh position={[0.01, 0.092, -0.015]}>
+              <sphereGeometry args={[0.046, 12, 12]} />
+              <meshStandardMaterial color="#58AD64" roughness={0.64} />
+            </mesh>
+            {/* Small Warm Flowers */}
+            {flowerOffsets.map((fl, fi) => (
+              <mesh key={fi} position={fl.pos}>
+                <sphereGeometry args={[fl.r, 8, 8]} />
+                <meshStandardMaterial
+                  color={fl.color}
+                  emissive={fl.color}
+                  emissiveIntensity={0.12}
+                  roughness={0.48}
+                />
+              </mesh>
+            ))}
+          </group>
+        </group>
+      ))}
+
+      {/* Floating Gold-Framed Certificate with Ivory Paper & 3D Red Wax Seal */}
+      <group ref={badgeRef} position={[0.8, 0.62, 0.36]} rotation={[0.05, -0.24, -0.04]}>
+        {/* Polished Gold Certificate Frame */}
+        <mesh geometry={geos.certFrame}>
+          <meshStandardMaterial
+            color="#D6B162"
+            metalness={0.94}
+            roughness={0.18}
+            envMapIntensity={1.8}
+          />
         </mesh>
-        <mesh position={[0, 0, 0.01]}>
-          <planeGeometry args={[0.31, 0.38]} />
-          <meshStandardMaterial map={textures.certificateMap} roughness={0.78} metalness={0.04} />
+        {/* Ivory Paper Backing Sheet */}
+        <mesh geometry={geos.certPaper}>
+          <meshStandardMaterial color="#FAF4E6" roughness={0.82} metalness={0.02} />
         </mesh>
+        {/* Front Printed Ivory Certificate Face */}
+        <mesh position={[0, 0, 0.0102]}>
+          <planeGeometry args={[0.315, 0.405]} />
+          <meshStandardMaterial
+            map={textures.regOfficeCertMap}
+            bumpMap={textures.certificateBump}
+            bumpScale={0.0025}
+            roughness={0.8}
+            metalness={0.02}
+          />
+        </mesh>
+        {/* Back Clean Ivory Face (for 360° mouse turnaround) */}
+        <mesh position={[0, 0, -0.0102]} rotation={[0, Math.PI, 0]}>
+          <planeGeometry args={[0.315, 0.405]} />
+          <meshStandardMaterial color="#F2E9D6" roughness={0.84} />
+        </mesh>
+        {/* 3D Embossed Red Wax Seal & Crimson Ribbon Tails */}
+        <group position={[0.095, -0.125, 0.013]}>
+          <mesh geometry={geos.ribbonTail} position={[-0.011, -0.042, -0.001]} rotation={[0, 0, -0.22]}>
+            <meshStandardMaterial color="#96201E" roughness={0.48} metalness={0.12} />
+          </mesh>
+          <mesh geometry={geos.ribbonTail} position={[0.011, -0.042, 0]} rotation={[0, 0, 0.2]}>
+            <meshStandardMaterial color="#B52B27" roughness={0.45} metalness={0.12} />
+          </mesh>
+          <mesh geometry={geos.redSealBase} position={[0, 0, 0.003]}>
+            <meshStandardMaterial color="#C42F2B" roughness={0.34} metalness={0.14} envMapIntensity={1.35} />
+          </mesh>
+          <mesh position={[0, 0, 0.0075]} rotation={[Math.PI / 2, 0, 0]}>
+            <cylinderGeometry args={[0.025, 0.027, 0.004, 24]} />
+            <meshStandardMaterial color="#D43B36" roughness={0.3} metalness={0.16} />
+          </mesh>
+        </group>
       </group>
     </group>
   );
 }
 
 /**
- * Stage 02: GST & Taxation — Prominent Floating 3D "GST" Symbol + Invoices + Calculator + Tax Papers
+ * Stage 02: GST & Taxation — Sculpted Brass GST Desk Plaque + Invoices + Titanium Calculator
  */
 export function GstTaxationDiorama({
   textures,
@@ -1278,28 +1657,29 @@ export function GstTaxationDiorama({
   const checkSealRef = useRef<THREE.Group>(null!);
 
   const geos = useMemo(() => {
-    const gGeo = createLetterGeo('G', 0.07, 0.21);
-    const sGeo = createLetterGeo('S', 0.07, 0.21);
-    const tGeo = createLetterGeo('T', 0.07, 0.21);
-    const badgeBack = createRoundedBoxGeo(0.92, 0.38, 0.045, 0.14, 0.012);
-    const invoiceSheet = createRoundedBoxGeo(0.56, 0.7, 0.01, 0.014, 0.003);
+    const gGeo = createLetterGeo('G', 0.042, 0.21);
+    const sGeo = createLetterGeo('S', 0.042, 0.21);
+    const tGeo = createLetterGeo('T', 0.042, 0.21);
+    const badgeBack = createRoundedBoxGeo(0.92, 0.36, 0.032, 0.035, 0.006);
+    const badgeRim = createRoundedBoxGeo(0.95, 0.39, 0.02, 0.04, 0.004);
+    const invoiceSheet = createRoundedBoxGeo(0.56, 0.7, 0.006, 0.006, 0.0015);
     const chk = new THREE.Shape();
-    chk.moveTo(-0.08, 0.01);
-    chk.lineTo(-0.055, 0.035);
+    chk.moveTo(-0.075, 0.01);
+    chk.lineTo(-0.052, 0.032);
     chk.lineTo(-0.015, -0.01);
-    chk.lineTo(0.07, 0.08);
-    chk.lineTo(0.095, 0.055);
-    chk.lineTo(-0.015, -0.06);
+    chk.lineTo(0.068, 0.078);
+    chk.lineTo(0.09, 0.054);
+    chk.lineTo(-0.015, -0.058);
     chk.closePath();
     const checkGeo = new THREE.ExtrudeGeometry(chk, {
-      depth: 0.016,
+      depth: 0.012,
       bevelEnabled: true,
-      bevelThickness: 0.004,
-      bevelSize: 0.004,
+      bevelThickness: 0.003,
+      bevelSize: 0.003,
       bevelSegments: 2,
     });
     checkGeo.center();
-    return { gGeo, sGeo, tGeo, badgeBack, invoiceSheet, checkGeo };
+    return { gGeo, sGeo, tGeo, badgeBack, badgeRim, invoiceSheet, checkGeo };
   }, []);
 
   useEffect(() => () => Object.values(geos).forEach((g) => g.dispose()), [geos]);
@@ -1308,55 +1688,39 @@ export function GstTaxationDiorama({
     if (!animated) return;
     const t = state.clock.elapsedTime;
     if (gstBadgeRef.current) {
-      gstBadgeRef.current.position.y = 0.56 + Math.sin(t * 1.3) * 0.045;
-      gstBadgeRef.current.rotation.y = Math.sin(t * 0.65) * 0.12;
+      gstBadgeRef.current.position.y = 0.56 + Math.sin(t * 1.1) * 0.032;
+      gstBadgeRef.current.rotation.y = Math.sin(t * 0.55) * 0.08;
     }
     if (checkSealRef.current) {
-      checkSealRef.current.position.y = 0.22 + Math.cos(t * 1.5) * 0.035;
-      checkSealRef.current.rotation.z = Math.sin(t * 0.9) * 0.08;
+      checkSealRef.current.position.y = 0.22 + Math.cos(t * 1.25) * 0.028;
+      checkSealRef.current.rotation.z = Math.sin(t * 0.75) * 0.06;
     }
   });
 
   return (
     <group position={[0, -0.06, 0]}>
-      {/* Primary Floating Hero Icon: Extruded 3D "GST" Emblem */}
+      {/* Sculpted Honed-Slate & Brushed-Brass "GST" Plaque */}
       <group ref={gstBadgeRef} position={[-0.02, 0.56, 0.34]}>
+        <mesh geometry={geos.badgeRim} position={[0, 0, -0.006]}>
+          <meshStandardMaterial color={accent.ringPrimary} metalness={0.94} roughness={0.18} envMapIntensity={1.7} />
+        </mesh>
         <mesh geometry={geos.badgeBack}>
-          <meshStandardMaterial color="#0A1B32" metalness={0.82} roughness={0.22} envMapIntensity={1.6} />
-        </mesh>
-        <mesh position={[0, 0, -0.005]}>
-          <torusGeometry args={[0.56, 0.01, 10, 48]} />
-          <meshStandardMaterial color={accent.ringPrimary} metalness={0.95} roughness={0.16} />
-        </mesh>
-        <mesh geometry={geos.gGeo} position={[-0.25, 0, 0.055]}>
           <meshStandardMaterial
-            color={accent.accentBright}
-            emissive={accent.ringPrimary}
-            emissiveIntensity={0.24}
-            metalness={0.95}
-            roughness={0.14}
-            envMapIntensity={1.8}
+            color="#131820"
+            metalness={0.55}
+            roughness={0.34}
+            roughnessMap={textures.metalBrushRoughness}
+            envMapIntensity={1.5}
           />
         </mesh>
-        <mesh geometry={geos.sGeo} position={[0, 0, 0.055]}>
-          <meshStandardMaterial
-            color={accent.accentBright}
-            emissive={accent.ringPrimary}
-            emissiveIntensity={0.24}
-            metalness={0.95}
-            roughness={0.14}
-            envMapIntensity={1.8}
-          />
+        <mesh geometry={geos.gGeo} position={[-0.25, 0, 0.034]}>
+          <meshStandardMaterial color={accent.accentBright} metalness={0.95} roughness={0.15} envMapIntensity={1.85} />
         </mesh>
-        <mesh geometry={geos.tGeo} position={[0.25, 0, 0.055]}>
-          <meshStandardMaterial
-            color={accent.accentBright}
-            emissive={accent.ringPrimary}
-            emissiveIntensity={0.24}
-            metalness={0.95}
-            roughness={0.14}
-            envMapIntensity={1.8}
-          />
+        <mesh geometry={geos.sGeo} position={[0, 0, 0.034]}>
+          <meshStandardMaterial color={accent.accentBright} metalness={0.95} roughness={0.15} envMapIntensity={1.85} />
+        </mesh>
+        <mesh geometry={geos.tGeo} position={[0.25, 0, 0.034]}>
+          <meshStandardMaterial color={accent.accentBright} metalness={0.95} roughness={0.15} envMapIntensity={1.85} />
         </mesh>
       </group>
 
@@ -1365,29 +1729,29 @@ export function GstTaxationDiorama({
         <FinancialCalculatorAndLedger textures={textures} accent={accent} />
       </group>
 
-      {/* Crisp GST Tax Invoice Sheet angled on Right */}
+      {/* Crisp Cotton-Paper GST Tax Invoice Sheet angled on Right */}
       <group position={[0.42, -0.14, 0.24]} rotation={[0.06, -0.26, -0.05]}>
         <mesh geometry={geos.invoiceSheet}>
-          <meshStandardMaterial color="#FBF8EF" roughness={0.82} metalness={0.02} />
+          <meshStandardMaterial color="#F7F3E9" roughness={0.85} metalness={0.02} />
         </mesh>
-        <mesh position={[0, 0, 0.007]}>
-          <planeGeometry args={[0.535, 0.675]} />
-          <meshStandardMaterial map={textures.gstInvoiceMap} roughness={0.8} metalness={0.03} />
+        <mesh position={[0, 0, 0.0042]}>
+          <planeGeometry args={[0.54, 0.68]} />
+          <meshStandardMaterial map={textures.gstInvoiceMap} bumpMap={textures.certificateBump} bumpScale={0.0025} roughness={0.82} metalness={0.02} />
         </mesh>
       </group>
 
-      {/* Floating Compliance Checkmark Medallion */}
+      {/* Machined Brass Compliance Seal Medallion */}
       <group ref={checkSealRef} position={[0.72, 0.22, 0.42]} rotation={[0.05, -0.22, 0]}>
         <mesh rotation={[Math.PI / 2, 0, 0]}>
-          <cylinderGeometry args={[0.14, 0.14, 0.025, 28]} />
-          <meshStandardMaterial color="#0D223D" metalness={0.84} roughness={0.2} />
+          <cylinderGeometry args={[0.135, 0.135, 0.02, 36]} />
+          <meshStandardMaterial color="#141A23" metalness={0.78} roughness={0.26} />
         </mesh>
         <mesh>
-          <torusGeometry args={[0.14, 0.012, 10, 32]} />
-          <meshStandardMaterial color={accent.ringPrimary} metalness={0.95} roughness={0.15} />
+          <torusGeometry args={[0.135, 0.009, 12, 42]} />
+          <meshStandardMaterial color={accent.ringPrimary} metalness={0.95} roughness={0.16} />
         </mesh>
-        <mesh geometry={geos.checkGeo} position={[0, 0, 0.018]}>
-          <meshStandardMaterial color={accent.accentBright} metalness={0.95} roughness={0.14} />
+        <mesh geometry={geos.checkGeo} position={[0, 0, 0.015]}>
+          <meshStandardMaterial color={accent.accentBright} metalness={0.95} roughness={0.15} />
         </mesh>
       </group>
     </group>
@@ -1395,7 +1759,7 @@ export function GstTaxationDiorama({
 }
 
 /**
- * Stage 03: Licences & Permits — Licence Papers, Permit Documents & 3D Approval Stamp
+ * Stage 03: Licences & Permits — Archival Leather Folio, Permit Docs & Turned Walnut Brass Stamp
  */
 export function LicencesPermitsDiorama({
   textures,
@@ -1409,23 +1773,24 @@ export function LicencesPermitsDiorama({
   const stampRef = useRef<THREE.Group>(null!);
 
   const geos = useMemo(() => {
-    const mainDoc = createRoundedBoxGeo(0.72, 0.9, 0.012, 0.018, 0.003);
-    const backDoc = createRoundedBoxGeo(0.72, 0.9, 0.01, 0.018, 0.003);
-    const stampBlock = createRoundedBoxGeo(0.38, 0.08, 0.22, 0.03, 0.008);
-    const stampPad = createRoundedBoxGeo(0.36, 0.025, 0.2, 0.02, 0.005);
+    const folioBack = createRoundedBoxGeo(0.78, 0.96, 0.016, 0.014, 0.003);
+    const mainDoc = createRoundedBoxGeo(0.72, 0.9, 0.006, 0.006, 0.0015);
+    const backDoc = createRoundedBoxGeo(0.72, 0.9, 0.005, 0.006, 0.0015);
+    const stampBlock = createRoundedBoxGeo(0.36, 0.065, 0.2, 0.016, 0.004);
+    const stampPad = createRoundedBoxGeo(0.34, 0.018, 0.18, 0.008, 0.002);
 
     const handlePts = [
       new THREE.Vector2(0, 0),
-      new THREE.Vector2(0.068, 0),
-      new THREE.Vector2(0.05, 0.05),
-      new THREE.Vector2(0.036, 0.11),
-      new THREE.Vector2(0.064, 0.21),
-      new THREE.Vector2(0.068, 0.27),
-      new THREE.Vector2(0.044, 0.31),
-      new THREE.Vector2(0, 0.315),
+      new THREE.Vector2(0.064, 0),
+      new THREE.Vector2(0.048, 0.048),
+      new THREE.Vector2(0.032, 0.11),
+      new THREE.Vector2(0.06, 0.21),
+      new THREE.Vector2(0.065, 0.268),
+      new THREE.Vector2(0.04, 0.305),
+      new THREE.Vector2(0, 0.31),
     ];
-    const handle = new THREE.LatheGeometry(handlePts, 24);
-    return { mainDoc, backDoc, stampBlock, stampPad, handle };
+    const handle = new THREE.LatheGeometry(handlePts, 32);
+    return { folioBack, mainDoc, backDoc, stampBlock, stampPad, handle };
   }, []);
 
   useEffect(() => () => Object.values(geos).forEach((g) => g.dispose()), [geos]);
@@ -1433,49 +1798,56 @@ export function LicencesPermitsDiorama({
   useFrame((state) => {
     if (!animated || !stampRef.current) return;
     const t = state.clock.elapsedTime;
-    stampRef.current.position.y = -0.02 + Math.sin(t * 1.45) * 0.055;
-    stampRef.current.rotation.z = -0.24 + Math.sin(t * 1.1) * 0.05;
+    stampRef.current.position.y = -0.02 + Math.sin(t * 1.2) * 0.036;
+    stampRef.current.rotation.z = -0.24 + Math.sin(t * 0.9) * 0.035;
   });
 
   return (
     <group position={[0, -0.04, 0]} rotation={[0.08, -0.14, 0]}>
-      {/* Stacked Secondary Permit Documents */}
-      <mesh geometry={geos.backDoc} position={[-0.14, 0.06, -0.09]} rotation={[0, 0.06, 0.08]}>
-        <meshStandardMaterial color="#DCE5F1" roughness={0.82} metalness={0.04} />
+      {/* Dark Calfskin Archival Portfolio Folder */}
+      <mesh geometry={geos.folioBack} position={[-0.16, 0.06, -0.11]} rotation={[0, 0.06, 0.08]}>
+        <meshStandardMaterial color="#181C24" roughness={0.62} metalness={0.12} />
       </mesh>
-      <mesh geometry={geos.backDoc} position={[-0.07, 0.03, -0.045]} rotation={[0, 0.03, 0.04]}>
-        <meshStandardMaterial color="#EAF0F8" roughness={0.82} metalness={0.04} />
+      {/* Stacked Cotton-Rag Permit Sheets */}
+      <mesh geometry={geos.backDoc} position={[-0.11, 0.03, -0.05]} rotation={[0, 0.03, 0.04]}>
+        <meshStandardMaterial color="#EAE5D8" roughness={0.86} metalness={0.02} />
       </mesh>
 
       {/* Primary Official Licence & Permit Document */}
       <group position={[-0.08, 0, 0.02]}>
         <mesh geometry={geos.mainDoc}>
-          <meshStandardMaterial color="#F7F9FC" roughness={0.8} metalness={0.03} />
+          <meshStandardMaterial color="#F5F4EE" roughness={0.84} metalness={0.02} />
         </mesh>
-        <mesh position={[0, 0, 0.008]}>
-          <planeGeometry args={[0.69, 0.87]} />
-          <meshStandardMaterial map={textures.licencePermitMap} roughness={0.78} metalness={0.03} />
+        <mesh position={[0, 0, 0.0042]}>
+          <planeGeometry args={[0.696, 0.876]} />
+          <meshStandardMaterial map={textures.licencePermitMap} bumpMap={textures.certificateBump} bumpScale={0.0025} roughness={0.82} metalness={0.02} />
         </mesh>
       </group>
 
-      {/* 3D Official Approval Stamp hovering dynamically over the Permit */}
+      {/* Executive Turned Walnut & Brass Official Approval Stamp */}
       <group ref={stampRef} position={[0.38, -0.02, 0.36]} rotation={[0.34, -0.22, -0.24]}>
-        {/* Turned Navy Lacquer Handle */}
-        <mesh geometry={geos.handle} position={[0, 0.07, 0]}>
-          <meshStandardMaterial color="#0F2645" metalness={0.55} roughness={0.24} envMapIntensity={1.5} />
+        {/* Turned Satin Walnut Wood Handle */}
+        <mesh geometry={geos.handle} position={[0, 0.065, 0]}>
+          <meshStandardMaterial map={textures.woodGrainMap} roughness={0.34} metalness={0.08} envMapIntensity={1.35} />
         </mesh>
-        {/* Brushed Gold Collar Ferrule */}
-        <mesh position={[0, 0.065, 0]}>
-          <cylinderGeometry args={[0.076, 0.082, 0.038, 24]} />
-          <meshStandardMaterial color={accent.accentBright} metalness={0.96} roughness={0.14} envMapIntensity={1.8} />
+        {/* Machined Brass Collar Ferrule */}
+        <mesh position={[0, 0.06, 0]}>
+          <cylinderGeometry args={[0.072, 0.078, 0.034, 32]} />
+          <meshStandardMaterial color={accent.accentBright} metalness={0.96} roughness={0.16} envMapIntensity={1.85} />
         </mesh>
-        {/* Metallic Stamp Block Base */}
-        <mesh geometry={geos.stampBlock} position={[0, 0.015, 0]}>
-          <meshStandardMaterial color={accent.ringPrimary} metalness={0.94} roughness={0.18} envMapIntensity={1.7} />
+        {/* Brushed Brass Stamp Block Base */}
+        <mesh geometry={geos.stampBlock} position={[0, 0.014, 0]}>
+          <meshStandardMaterial
+            color={accent.ringPrimary}
+            metalness={0.94}
+            roughness={0.2}
+            roughnessMap={textures.metalBrushRoughness}
+            envMapIntensity={1.7}
+          />
         </mesh>
-        {/* Emerald-Teal Approval Die Pad */}
-        <mesh geometry={geos.stampPad} position={[0, -0.03, 0]}>
-          <meshStandardMaterial color="#0F766E" emissive="#14B8A6" emissiveIntensity={0.35} roughness={0.42} />
+        {/* Deep Forest-Teal Vulcanized Rubber Die Pad (No neon glow) */}
+        <mesh geometry={geos.stampPad} position={[0, -0.022, 0]}>
+          <meshStandardMaterial color="#13423D" roughness={0.74} metalness={0.05} />
         </mesh>
       </group>
     </group>
@@ -1483,7 +1855,7 @@ export function LicencesPermitsDiorama({
 }
 
 /**
- * Stage 04: Trademark — Primary Floating 3D ® & ™ Symbols + Shield + Seal + Certificate
+ * Stage 04: Trademark — Smooth Sculpted Brass ® & ™ Medallions + Gunmetal Shield + Certificate
  */
 export function TrademarkDiorama({
   textures,
@@ -1500,11 +1872,11 @@ export function TrademarkDiorama({
   const tmBadgeRef = useRef<THREE.Group>(null!);
 
   const geos = useMemo(() => {
-    const rGeo = createLetterGeo('R', 0.075, 0.34);
-    const tGeo = createLetterGeo('T', 0.055, 0.14);
-    const mGeo = createLetterGeo('M', 0.055, 0.14);
-    const tmPlaque = createRoundedBoxGeo(0.42, 0.24, 0.04, 0.05, 0.01);
-    const certCard = createRoundedBoxGeo(0.56, 0.7, 0.01, 0.014, 0.003);
+    const rGeo = createLetterGeo('R', 0.048, 0.32);
+    const tGeo = createLetterGeo('T', 0.036, 0.13);
+    const mGeo = createLetterGeo('M', 0.036, 0.13);
+    const tmPlaque = createRoundedBoxGeo(0.42, 0.23, 0.026, 0.025, 0.005);
+    const certCard = createRoundedBoxGeo(0.56, 0.7, 0.006, 0.006, 0.0015);
     return { rGeo, tGeo, mGeo, tmPlaque, certCard };
   }, []);
 
@@ -1514,18 +1886,18 @@ export function TrademarkDiorama({
     if (!animated) return;
     const t = state.clock.elapsedTime;
     if (regMarkRef.current) {
-      regMarkRef.current.position.y = 0.12 + Math.sin(t * 1.25) * 0.045;
-      regMarkRef.current.rotation.y = Math.sin(t * 0.7) * 0.14;
+      regMarkRef.current.position.y = 0.12 + Math.sin(t * 1.1) * 0.032;
+      regMarkRef.current.rotation.y = Math.sin(t * 0.6) * 0.1;
     }
     if (tmBadgeRef.current) {
-      tmBadgeRef.current.position.y = 0.54 + Math.cos(t * 1.45) * 0.04;
-      tmBadgeRef.current.rotation.y = -0.18 + Math.sin(t * 0.85) * 0.08;
+      tmBadgeRef.current.position.y = 0.54 + Math.cos(t * 1.25) * 0.028;
+      tmBadgeRef.current.rotation.y = -0.18 + Math.sin(t * 0.7) * 0.06;
     }
   });
 
   return (
     <group position={[0, -0.04, 0]}>
-      {/* Supporting Metallic Brand Protection Shield (left-rear) */}
+      {/* Supporting Gunmetal Brand Protection Shield (left-rear) */}
       <group position={[-0.46, -0.08, -0.18]} scale={0.96} rotation={[0, 0.24, 0.06]}>
         <MetallicComplianceShield accent={accent} highDetail={highDetail} />
       </group>
@@ -1533,57 +1905,59 @@ export function TrademarkDiorama({
       {/* Supporting Trademark Registration Certificate (right-rear) */}
       <group position={[0.46, -0.08, -0.14]} rotation={[0.04, -0.26, -0.05]}>
         <mesh geometry={geos.certCard}>
-          <meshStandardMaterial color="#F7F1E2" roughness={0.82} metalness={0.02} />
+          <meshStandardMaterial color="#F6F1E4" roughness={0.84} metalness={0.02} />
         </mesh>
-        <mesh position={[0, 0, 0.007]}>
-          <planeGeometry args={[0.535, 0.675]} />
-          <meshStandardMaterial map={textures.trademarkCertMap} roughness={0.8} metalness={0.03} />
+        <mesh position={[0, 0, 0.0042]}>
+          <planeGeometry args={[0.538, 0.678]} />
+          <meshStandardMaterial map={textures.trademarkCertMap} bumpMap={textures.certificateBump} bumpScale={0.0025} roughness={0.82} metalness={0.02} />
         </mesh>
       </group>
 
-      {/* Primary Floating Hero Visual: Sculpted 3D ® Medallion */}
+      {/* Primary Sculpted Brass & Honed-Slate ® Medallion */}
       <group ref={regMarkRef} position={[-0.04, 0.12, 0.34]}>
         <mesh rotation={[Math.PI / 2, 0, 0]}>
-          <cylinderGeometry args={[0.38, 0.38, 0.045, 40]} />
-          <meshStandardMaterial color="#0A1A30" metalness={0.78} roughness={0.2} envMapIntensity={1.6} />
+          <cylinderGeometry args={[0.37, 0.37, 0.032, 48]} />
+          <meshStandardMaterial
+            color="#131820"
+            metalness={0.65}
+            roughness={0.32}
+            roughnessMap={textures.metalBrushRoughness}
+            envMapIntensity={1.6}
+          />
         </mesh>
         <mesh>
-          <torusGeometry args={[0.38, 0.038, 16, 48]} />
+          <torusGeometry args={[0.37, 0.024, 16, 56]} />
           <meshStandardMaterial
             color={accent.accentBright}
-            emissive={accent.ringPrimary}
-            emissiveIntensity={0.22}
+            metalness={0.96}
+            roughness={0.15}
+            envMapIntensity={1.9}
+          />
+        </mesh>
+        <mesh geometry={geos.rGeo} position={[0, 0, 0.032]}>
+          <meshStandardMaterial
+            color={accent.accentBright}
             metalness={0.96}
             roughness={0.14}
             envMapIntensity={1.9}
           />
         </mesh>
-        <mesh geometry={geos.rGeo} position={[0, 0, 0.045]}>
-          <meshStandardMaterial
-            color={accent.accentBright}
-            emissive={accent.ringPrimary}
-            emissiveIntensity={0.25}
-            metalness={0.96}
-            roughness={0.13}
-            envMapIntensity={1.9}
-          />
-        </mesh>
       </group>
 
-      {/* Floating 3D ™ Badge */}
+      {/* Chamfered Brass & Gunmetal ™ Plaque */}
       <group ref={tmBadgeRef} position={[0.42, 0.54, 0.46]} rotation={[0.06, -0.18, 0.04]}>
         <mesh geometry={geos.tmPlaque}>
-          <meshStandardMaterial color={accent.ringPrimary} metalness={0.94} roughness={0.16} envMapIntensity={1.7} />
+          <meshStandardMaterial color={accent.ringPrimary} metalness={0.94} roughness={0.18} envMapIntensity={1.7} />
         </mesh>
-        <mesh position={[0, 0, 0.006]}>
-          <boxGeometry args={[0.37, 0.19, 0.036]} />
-          <meshStandardMaterial color="#0A1B32" metalness={0.78} roughness={0.22} />
+        <mesh position={[0, 0, 0.004]}>
+          <boxGeometry args={[0.37, 0.185, 0.024]} />
+          <meshStandardMaterial color="#131820" metalness={0.72} roughness={0.28} />
         </mesh>
-        <mesh geometry={geos.tGeo} position={[-0.085, 0, 0.038]}>
-          <meshStandardMaterial color={accent.accentBright} metalness={0.96} roughness={0.14} />
+        <mesh geometry={geos.tGeo} position={[-0.08, 0, 0.026]}>
+          <meshStandardMaterial color={accent.accentBright} metalness={0.96} roughness={0.15} />
         </mesh>
-        <mesh geometry={geos.mGeo} position={[0.085, 0, 0.038]}>
-          <meshStandardMaterial color={accent.accentBright} metalness={0.96} roughness={0.14} />
+        <mesh geometry={geos.mGeo} position={[0.08, 0, 0.026]}>
+          <meshStandardMaterial color={accent.accentBright} metalness={0.96} roughness={0.15} />
         </mesh>
       </group>
     </group>
@@ -1591,7 +1965,7 @@ export function TrademarkDiorama({
 }
 
 /**
- * Stage 05: Import Export — Globe + Cargo Box + Corrugated Shipping Container + Directional Arrows
+ * Stage 05: Import Export — Atmospheric Earth Globe + Great-Circle Trade Arcs + Corrugated Steel Container + Timber Crate
  */
 export function ImportExportDiorama({
   textures,
@@ -1606,55 +1980,68 @@ export function ImportExportDiorama({
   accent?: SceneAccentTokens;
   sphereSegments?: [number, number];
 }) {
-  const arrowsRef = useRef<THREE.Group>(null!);
+  const pulseExportRef = useRef<THREE.Mesh>(null!);
+  const pulseImportRef = useRef<THREE.Mesh>(null!);
   const ribsRef = useRef<THREE.InstancedMesh>(null!);
+  const lockBarsRef = useRef<THREE.InstancedMesh>(null!);
 
   const geos = useMemo(() => {
-    const containerBody = createRoundedBoxGeo(0.76, 0.36, 0.36, 0.02, 0.006);
-    const cargoBox = createRoundedBoxGeo(0.36, 0.32, 0.34, 0.022, 0.006);
-    const rib = new THREE.BoxGeometry(0.026, 0.3, 0.38);
+    const containerBody = createRoundedBoxGeo(0.76, 0.36, 0.36, 0.012, 0.003);
+    const cargoBox = createRoundedBoxGeo(0.36, 0.32, 0.34, 0.008, 0.003);
+    const rib = new THREE.BoxGeometry(0.016, 0.31, 0.372);
 
-    const arrowShape = new THREE.Shape();
-    arrowShape.moveTo(-0.22, -0.032);
-    arrowShape.lineTo(0.08, -0.032);
-    arrowShape.lineTo(0.08, -0.085);
-    arrowShape.lineTo(0.24, 0);
-    arrowShape.lineTo(0.08, 0.085);
-    arrowShape.lineTo(0.08, 0.032);
-    arrowShape.lineTo(-0.22, 0.032);
-    arrowShape.closePath();
-
-    const arrow = new THREE.ExtrudeGeometry(arrowShape, {
-      depth: 0.036,
-      bevelEnabled: true,
-      bevelThickness: 0.008,
-      bevelSize: 0.008,
-      bevelSegments: 2,
-    });
-    arrow.center();
-    return { containerBody, cargoBox, rib, arrow };
+    const expCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-0.32, 0.16, 0.14),
+      new THREE.Vector3(0.0, 0.72, 0.28),
+      new THREE.Vector3(0.42, 0.42, 0.16),
+    ]);
+    const impCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0.34, 0.18, -0.08),
+      new THREE.Vector3(-0.04, 0.62, 0.36),
+      new THREE.Vector3(-0.42, 0.34, 0.14),
+    ]);
+    const expArc = new THREE.TubeGeometry(expCurve, 36, 0.0065, 8, false);
+    const impArc = new THREE.TubeGeometry(impCurve, 36, 0.0055, 8, false);
+    const pulse = new THREE.SphereGeometry(0.018, 12, 12);
+    return { containerBody, cargoBox, rib, expCurve, impCurve, expArc, impArc, pulse };
   }, []);
 
-  useEffect(() => () => Object.values(geos).forEach((g) => g.dispose()), [geos]);
+  useEffect(() => () => {
+    geos.containerBody.dispose();
+    geos.cargoBox.dispose();
+    geos.rib.dispose();
+    geos.expArc.dispose();
+    geos.impArc.dispose();
+    geos.pulse.dispose();
+  }, [geos]);
 
   useEffect(() => {
-    if (!ribsRef.current) return;
-    const dummy = new THREE.Object3D();
-    for (let i = 0; i < 8; i++) {
-      dummy.position.set(-0.28 + i * 0.08, 0, 0);
-      dummy.updateMatrix();
-      ribsRef.current.setMatrixAt(i, dummy.matrix);
+    if (ribsRef.current) {
+      const dummy = new THREE.Object3D();
+      for (let i = 0; i < 10; i++) {
+        dummy.position.set(-0.315 + i * 0.07, 0, 0);
+        dummy.updateMatrix();
+        ribsRef.current.setMatrixAt(i, dummy.matrix);
+      }
+      ribsRef.current.instanceMatrix.needsUpdate = true;
     }
-    ribsRef.current.instanceMatrix.needsUpdate = true;
+    if (lockBarsRef.current) {
+      const dummy = new THREE.Object3D();
+      [-0.08, -0.025, 0.025, 0.08].forEach((zOff, i) => {
+        dummy.position.set(0.384, 0, zOff);
+        dummy.scale.set(0.009, 0.32, 0.009);
+        dummy.updateMatrix();
+        lockBarsRef.current.setMatrixAt(i, dummy.matrix);
+      });
+      lockBarsRef.current.instanceMatrix.needsUpdate = true;
+    }
   }, []);
 
   useFrame((state) => {
-    if (!animated || !arrowsRef.current) return;
+    if (!animated) return;
     const t = state.clock.elapsedTime;
-    const exportArrow = arrowsRef.current.children[0];
-    const importArrow = arrowsRef.current.children[1];
-    if (exportArrow) exportArrow.position.x = 0.54 + Math.sin(t * 1.6) * 0.045;
-    if (importArrow) importArrow.position.x = -0.54 - Math.sin(t * 1.6) * 0.045;
+    if (pulseExportRef.current) geos.expCurve.getPointAt((t * 0.32) % 1, pulseExportRef.current.position);
+    if (pulseImportRef.current) geos.impCurve.getPointAt((t * 0.28 + 0.4) % 1, pulseImportRef.current.position);
   });
 
   return (
@@ -1669,69 +2056,74 @@ export function ImportExportDiorama({
         />
       </group>
 
-      {/* Directional Export & Import 3D Gold Arrows */}
-      <group ref={arrowsRef}>
-        <mesh geometry={geos.arrow} position={[0.54, 0.56, 0.28]} rotation={[0.1, -0.15, 0.34]}>
-          <meshStandardMaterial
-            color={accent.accentBright}
-            emissive={accent.ringPrimary}
-            emissiveIntensity={0.28}
-            metalness={0.95}
-            roughness={0.14}
-            envMapIntensity={1.8}
-          />
+      {/* Precision Great-Circle Trade Route Arcs + Moving Telemetry Pulses */}
+      <group>
+        <mesh geometry={geos.expArc}>
+          <meshStandardMaterial color={accent.accentBright} emissive={accent.ringPrimary} emissiveIntensity={0.35} metalness={0.92} roughness={0.18} />
         </mesh>
-        <mesh geometry={geos.arrow} position={[-0.54, 0.56, 0.28]} rotation={[0.1, 0.15, Math.PI + 0.34]}>
-          <meshStandardMaterial
-            color={accent.ringSecondary}
-            emissive={accent.ringSecondary}
-            emissiveIntensity={0.22}
-            metalness={0.9}
-            roughness={0.18}
-            envMapIntensity={1.6}
-          />
+        <mesh geometry={geos.impArc}>
+          <meshStandardMaterial color={accent.ringSecondary} metalness={0.88} roughness={0.22} transparent opacity={0.78} />
+        </mesh>
+        <mesh ref={pulseExportRef} geometry={geos.pulse}>
+          <meshBasicMaterial color={accent.pulseColor} />
+        </mesh>
+        <mesh ref={pulseImportRef} geometry={geos.pulse} scale={0.82}>
+          <meshBasicMaterial color={accent.accentBright} />
         </mesh>
       </group>
 
-      {/* Corrugated Navy & Gold Shipping Container (Bottom-Left) */}
+      {/* Corrugated Corten-Steel Intermodal Shipping Container (Bottom-Left) */}
       <group position={[-0.3, -0.34, 0.26]} rotation={[0.12, 0.34, 0]}>
         <mesh geometry={geos.containerBody}>
-          <meshStandardMaterial color="#14325A" metalness={0.78} roughness={0.28} envMapIntensity={1.4} />
+          <meshStandardMaterial
+            color="#1E303D"
+            metalness={0.58}
+            roughness={0.44}
+            bumpMap={textures.containerCorrugationBump}
+            bumpScale={0.01}
+            roughnessMap={textures.metalBrushRoughness}
+            envMapIntensity={1.35}
+          />
         </mesh>
-        <instancedMesh ref={ribsRef} args={[geos.rib, undefined, 8]}>
-          <meshStandardMaterial color="#0D223F" metalness={0.82} roughness={0.26} />
+        <instancedMesh ref={ribsRef} args={[geos.rib, undefined, 10]}>
+          <meshStandardMaterial color="#16242E" metalness={0.65} roughness={0.4} />
         </instancedMesh>
-        {/* Gold Top & Bottom Container Rails */}
-        <mesh position={[0, 0.175, 0]}>
-          <boxGeometry args={[0.77, 0.025, 0.37]} />
-          <meshStandardMaterial color={accent.ringPrimary} metalness={0.94} roughness={0.18} />
+        {/* Steel Container Door Locking Rods */}
+        <instancedMesh ref={lockBarsRef} args={[undefined, undefined, 4]}>
+          <cylinderGeometry args={[1, 1, 1, 8]} />
+          <meshStandardMaterial color="#AEB7C2" metalness={0.92} roughness={0.22} />
+        </instancedMesh>
+        {/* Top & Bottom Structural Corner Rails */}
+        <mesh position={[0, 0.176, 0]}>
+          <boxGeometry args={[0.77, 0.022, 0.37]} />
+          <meshStandardMaterial color={accent.ringPrimary} metalness={0.88} roughness={0.24} />
         </mesh>
-        <mesh position={[0, -0.175, 0]}>
-          <boxGeometry args={[0.77, 0.025, 0.37]} />
-          <meshStandardMaterial color={accent.ringPrimary} metalness={0.94} roughness={0.18} />
+        <mesh position={[0, -0.176, 0]}>
+          <boxGeometry args={[0.77, 0.022, 0.37]} />
+          <meshStandardMaterial color={accent.ringPrimary} metalness={0.88} roughness={0.24} />
         </mesh>
-        <mesh position={[0, 0, 0.194]}>
+        <mesh position={[0, 0, 0.19]}>
           <planeGeometry args={[0.42, 0.24]} />
-          <meshStandardMaterial map={textures.cargoLabelMap} roughness={0.45} metalness={0.1} />
+          <meshStandardMaterial map={textures.cargoLabelMap} roughness={0.52} metalness={0.08} />
         </mesh>
       </group>
 
-      {/* Gold-Strapped Cargo Freight Box (Bottom-Right) */}
+      {/* Natural Birch-Wood Export Freight Crate + Anodized Steel Strapping (Bottom-Right) */}
       <group position={[0.44, -0.34, 0.34]} rotation={[0.12, -0.38, 0]}>
         <mesh geometry={geos.cargoBox}>
-          <meshStandardMaterial color="#C89E59" metalness={0.48} roughness={0.44} envMapIntensity={1.3} />
+          <meshStandardMaterial map={textures.woodCrateMap} roughness={0.78} metalness={0.04} envMapIntensity={1.0} />
         </mesh>
         <mesh>
-          <boxGeometry args={[0.37, 0.055, 0.35]} />
-          <meshStandardMaterial color="#0E223D" metalness={0.8} roughness={0.25} />
+          <boxGeometry args={[0.366, 0.036, 0.348]} />
+          <meshStandardMaterial color="#232830" metalness={0.82} roughness={0.3} />
         </mesh>
         <mesh>
-          <boxGeometry args={[0.055, 0.33, 0.35]} />
-          <meshStandardMaterial color="#0E223D" metalness={0.8} roughness={0.25} />
+          <boxGeometry args={[0.036, 0.326, 0.348]} />
+          <meshStandardMaterial color="#232830" metalness={0.82} roughness={0.3} />
         </mesh>
-        <mesh position={[0, 0, 0.174]}>
+        <mesh position={[0, 0, 0.175]}>
           <planeGeometry args={[0.24, 0.16]} />
-          <meshStandardMaterial map={textures.cargoLabelMap} roughness={0.45} />
+          <meshStandardMaterial map={textures.cargoLabelMap} roughness={0.55} />
         </mesh>
       </group>
     </group>
@@ -1739,7 +2131,7 @@ export function ImportExportDiorama({
 }
 
 /**
- * Stage 06: Swiggy & Zomato Onboarding — Floating Swiggy & Zomato App Tiles + Mobile Onboarding UI
+ * Stage 06: Swiggy & Zomato Onboarding — Smoked-Glass Partner Plaques & Titanium Smartphone
  */
 export function SwiggyZomatoDiorama({
   textures,
@@ -1755,10 +2147,10 @@ export function SwiggyZomatoDiorama({
   const pillRef = useRef<THREE.Group>(null!);
 
   const geos = useMemo(() => {
-    const phoneBody = createRoundedBoxGeo(0.46, 0.9, 0.032, 0.06, 0.008);
-    const tileBezel = createRoundedBoxGeo(0.42, 0.42, 0.044, 0.085, 0.01);
-    const tileFace = createRoundedBoxGeo(0.38, 0.38, 0.048, 0.072, 0.004);
-    const pillCard = createRoundedBoxGeo(0.46, 0.13, 0.025, 0.045, 0.006);
+    const phoneBody = createRoundedBoxGeo(0.46, 0.9, 0.026, 0.052, 0.005);
+    const tileBezel = createRoundedBoxGeo(0.41, 0.41, 0.024, 0.068, 0.005);
+    const tileFace = createRoundedBoxGeo(0.375, 0.375, 0.028, 0.058, 0.003);
+    const pillCard = createRoundedBoxGeo(0.46, 0.12, 0.018, 0.035, 0.004);
     return { phoneBody, tileBezel, tileFace, pillCard };
   }, []);
 
@@ -1768,93 +2160,104 @@ export function SwiggyZomatoDiorama({
     if (!animated) return;
     const t = state.clock.elapsedTime;
     if (swiggyRef.current) {
-      swiggyRef.current.position.y = 0.24 + Math.sin(t * 1.35) * 0.05;
-      swiggyRef.current.rotation.y = 0.26 + Math.sin(t * 0.7) * 0.08;
+      swiggyRef.current.position.y = 0.24 + Math.sin(t * 1.15) * 0.035;
+      swiggyRef.current.rotation.y = 0.26 + Math.sin(t * 0.6) * 0.06;
     }
     if (zomatoRef.current) {
-      zomatoRef.current.position.y = 0.22 + Math.cos(t * 1.35) * 0.05;
-      zomatoRef.current.rotation.y = -0.26 + Math.cos(t * 0.7) * 0.08;
+      zomatoRef.current.position.y = 0.22 + Math.cos(t * 1.15) * 0.035;
+      zomatoRef.current.rotation.y = -0.26 + Math.cos(t * 0.6) * 0.06;
     }
     if (pillRef.current) {
-      pillRef.current.position.y = -0.34 + Math.sin(t * 1.5 + 1.2) * 0.035;
+      pillRef.current.position.y = -0.34 + Math.sin(t * 1.3 + 1.2) * 0.026;
     }
   });
 
   return (
     <group position={[0, -0.02, 0]}>
-      {/* Central Titanium Smartphone with Live Swiggy & Zomato Partner Onboarding UI */}
+      {/* Central Brushed-Titanium Smartphone with Live Partner Onboarding UI */}
       <group position={[0, -0.04, 0.16]} rotation={[-0.08, 0.06, 0]}>
         <mesh geometry={geos.phoneBody}>
-          <meshStandardMaterial color={accent.ringPrimary} metalness={0.95} roughness={0.16} envMapIntensity={1.8} />
+          <meshStandardMaterial
+            color="#343942"
+            metalness={0.92}
+            roughness={0.22}
+            roughnessMap={textures.metalBrushRoughness}
+            envMapIntensity={1.75}
+          />
         </mesh>
-        <mesh position={[0, 0, 0.017]}>
+        <mesh position={[0, 0, 0.0142]}>
           <planeGeometry args={[0.415, 0.84]} />
           <meshStandardMaterial
             map={textures.onboardingPhoneMap}
             emissive="#FFFFFF"
             emissiveMap={textures.onboardingPhoneMap}
-            emissiveIntensity={0.86}
-            roughness={0.08}
+            emissiveIntensity={0.78}
+            roughness={0.06}
           />
+        </mesh>
+        {/* Subtle Glass Reflection Sheet */}
+        <mesh position={[0, 0, 0.015]}>
+          <planeGeometry args={[0.418, 0.844]} />
+          <meshStandardMaterial color="#FFFFFF" transparent opacity={0.04} roughness={0.04} metalness={0.2} envMapIntensity={2.0} />
         </mesh>
       </group>
 
-      {/* Floating 3D Swiggy App Icon Tile (Left) */}
+      {/* Precision Anodized Swiggy Partner Plaque (Left) */}
       <group ref={swiggyRef} position={[-0.5, 0.24, 0.34]} rotation={[0.06, 0.26, -0.06]}>
         <mesh geometry={geos.tileBezel}>
-          <meshStandardMaterial color={accent.accentBright} metalness={0.95} roughness={0.15} envMapIntensity={1.8} />
+          <meshStandardMaterial color={accent.ringPrimary} metalness={0.92} roughness={0.2} envMapIntensity={1.75} />
         </mesh>
-        <mesh geometry={geos.tileFace} position={[0, 0, 0.004]}>
-          <meshStandardMaterial color="#EA6A0A" roughness={0.28} metalness={0.12} />
+        <mesh geometry={geos.tileFace} position={[0, 0, 0.003]}>
+          <meshStandardMaterial color="#B54E0C" roughness={0.34} metalness={0.18} />
         </mesh>
-        <mesh position={[0, 0, 0.03]}>
+        <mesh position={[0, 0, 0.018]}>
           <planeGeometry args={[0.35, 0.35]} />
           <meshStandardMaterial
             map={textures.swiggyTileMap}
             emissive="#FFFFFF"
             emissiveMap={textures.swiggyTileMap}
-            emissiveIntensity={0.32}
-            roughness={0.22}
+            emissiveIntensity={0.2}
+            roughness={0.18}
           />
         </mesh>
       </group>
 
-      {/* Floating 3D Zomato App Icon Tile (Right) */}
+      {/* Precision Anodized Zomato Partner Plaque (Right) */}
       <group ref={zomatoRef} position={[0.5, 0.22, 0.34]} rotation={[0.06, -0.26, 0.06]}>
         <mesh geometry={geos.tileBezel}>
-          <meshStandardMaterial color={accent.accentBright} metalness={0.95} roughness={0.15} envMapIntensity={1.8} />
+          <meshStandardMaterial color={accent.ringPrimary} metalness={0.92} roughness={0.2} envMapIntensity={1.75} />
         </mesh>
-        <mesh geometry={geos.tileFace} position={[0, 0, 0.004]}>
-          <meshStandardMaterial color="#CB202D" roughness={0.28} metalness={0.12} />
+        <mesh geometry={geos.tileFace} position={[0, 0, 0.003]}>
+          <meshStandardMaterial color="#981A26" roughness={0.34} metalness={0.18} />
         </mesh>
-        <mesh position={[0, 0, 0.03]}>
+        <mesh position={[0, 0, 0.018]}>
           <planeGeometry args={[0.35, 0.35]} />
           <meshStandardMaterial
             map={textures.zomatoTileMap}
             emissive="#FFFFFF"
             emissiveMap={textures.zomatoTileMap}
-            emissiveIntensity={0.32}
-            roughness={0.22}
+            emissiveIntensity={0.2}
+            roughness={0.18}
           />
         </mesh>
       </group>
 
-      {/* Supporting Floating Onboarding UI Status Pill */}
+      {/* Supporting Smoked-Glass Onboarding Status Plaque */}
       <group ref={pillRef} position={[-0.46, -0.34, 0.42]} rotation={[0.04, 0.18, -0.04]}>
         <mesh geometry={geos.pillCard}>
-          <meshStandardMaterial color="#0D223F" metalness={0.82} roughness={0.2} />
+          <meshStandardMaterial color="#141A24" metalness={0.78} roughness={0.24} />
         </mesh>
-        <mesh position={[-0.14, 0, 0.016]}>
-          <circleGeometry args={[0.032, 18]} />
-          <meshStandardMaterial color="#4ADE80" emissive="#22C55E" emissiveIntensity={0.6} />
+        <mesh position={[-0.14, 0, 0.012]}>
+          <circleGeometry args={[0.026, 20]} />
+          <meshStandardMaterial color="#3B9C76" emissive="#2B805F" emissiveIntensity={0.35} />
         </mesh>
-        <mesh position={[0.05, 0.018, 0.015]}>
-          <boxGeometry args={[0.24, 0.02, 0.006]} />
+        <mesh position={[0.05, 0.016, 0.011]}>
+          <boxGeometry args={[0.24, 0.016, 0.004]} />
           <meshStandardMaterial color={accent.accentBright} metalness={0.9} roughness={0.2} />
         </mesh>
-        <mesh position={[0.02, -0.02, 0.015]}>
-          <boxGeometry args={[0.18, 0.014, 0.006]} />
-          <meshStandardMaterial color="#9BC2EB" roughness={0.3} />
+        <mesh position={[0.02, -0.018, 0.011]}>
+          <boxGeometry args={[0.18, 0.012, 0.004]} />
+          <meshStandardMaterial color="#AEB9C7" roughness={0.35} />
         </mesh>
       </group>
     </group>
@@ -1862,7 +2265,7 @@ export function SwiggyZomatoDiorama({
 }
 
 /**
- * Stage 07: Website & Digital — Laptop + Website UI + Mobile Screen + Floating UI Card
+ * Stage 07: Website & Digital — Anodized Laptop + Titanium Smartphone + Frosted Glass Telemetry Card
  */
 export function WebsiteDigitalDiorama({
   textures,
@@ -1876,7 +2279,7 @@ export function WebsiteDigitalDiorama({
   const uiCardRef = useRef<THREE.Group>(null!);
 
   const geos = useMemo(() => {
-    const uiCard = createRoundedBoxGeo(0.46, 0.28, 0.018, 0.025, 0.005);
+    const uiCard = createRoundedBoxGeo(0.46, 0.28, 0.012, 0.016, 0.003);
     return { uiCard };
   }, []);
 
@@ -1885,34 +2288,28 @@ export function WebsiteDigitalDiorama({
   useFrame((state) => {
     if (!animated || !uiCardRef.current) return;
     const t = state.clock.elapsedTime;
-    uiCardRef.current.position.y = 0.44 + Math.sin(t * 1.3) * 0.04;
-    uiCardRef.current.rotation.y = 0.16 + Math.sin(t * 0.65) * 0.06;
+    uiCardRef.current.position.y = 0.44 + Math.sin(t * 1.1) * 0.028;
+    uiCardRef.current.rotation.y = 0.16 + Math.sin(t * 0.55) * 0.05;
   });
 
   return (
     <group position={[0, -0.06, 0]} scale={1.18}>
       <ExecutiveDigitalDevices textures={textures} accent={accent} />
 
-      {/* Floating Responsive Website UI Wireframe Card */}
+      {/* Smoked Glass Responsive Telemetry Card */}
       <group ref={uiCardRef} position={[-0.36, 0.44, 0.18]} rotation={[0.08, 0.16, -0.04]}>
         <mesh geometry={geos.uiCard}>
-          <meshStandardMaterial color="#0D223F" metalness={0.8} roughness={0.22} envMapIntensity={1.5} />
+          <meshStandardMaterial color="#131924" metalness={0.82} roughness={0.2} envMapIntensity={1.6} />
         </mesh>
-        <mesh position={[0, 0.095, 0.011]}>
-          <boxGeometry args={[0.41, 0.04, 0.006]} />
-          <meshStandardMaterial color={accent.ringPrimary} metalness={0.94} roughness={0.16} />
-        </mesh>
-        <mesh position={[-0.1, 0.01, 0.011]}>
-          <boxGeometry args={[0.18, 0.09, 0.006]} />
-          <meshStandardMaterial color="#1E4474" metalness={0.6} roughness={0.24} />
-        </mesh>
-        <mesh position={[0.1, 0.01, 0.011]}>
-          <boxGeometry args={[0.18, 0.09, 0.006]} />
-          <meshStandardMaterial color={accent.accentBright} metalness={0.92} roughness={0.18} />
-        </mesh>
-        <mesh position={[0, -0.075, 0.011]}>
-          <boxGeometry args={[0.38, 0.032, 0.006]} />
-          <meshStandardMaterial color="#8BB4E3" roughness={0.3} />
+        <mesh position={[0, 0, 0.007]}>
+          <planeGeometry args={[0.44, 0.264]} />
+          <meshStandardMaterial
+            map={textures.digitalCardMap}
+            emissive="#FFFFFF"
+            emissiveMap={textures.digitalCardMap}
+            emissiveIntensity={0.62}
+            roughness={0.12}
+          />
         </mesh>
       </group>
     </group>

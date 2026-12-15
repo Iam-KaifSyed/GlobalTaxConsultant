@@ -122,11 +122,11 @@ function DepthParticles({
   return <points geometry={geometry} material={material} />;
 }
 
-/** Graceful Background Growth Trajectory Ribbon + Beveled KPI Columns */
+/** Precision Architectural Growth Trajectory Arc + Smoked Glass & Brass Columns */
 function GrowthTrajectory({ animated, accent }: { animated: boolean; accent: SceneAccentTokens }) {
   const pulse1Ref = useRef<THREE.Mesh>(null!);
   const pulse2Ref = useRef<THREE.Mesh>(null!);
-  const blueBarsRef = useRef<THREE.InstancedMesh>(null!);
+  const glassBarsRef = useRef<THREE.InstancedMesh>(null!);
 
   const { curve, tubeGeo, barGeo, pulseGeo } = useMemo(() => {
     const c = new THREE.CatmullRomCurve3([
@@ -136,9 +136,9 @@ function GrowthTrajectory({ animated, accent }: { animated: boolean; accent: Sce
       new THREE.Vector3(0.68, 0.58, -0.44),
       new THREE.Vector3(1.04, 0.96, -0.22),
     ]);
-    const tube = new THREE.TubeGeometry(c, 40, 0.014, 8, false);
-    const bar = createRoundedBoxGeo(0.085, 1, 0.085, 0.015, 0.005);
-    const pulse = new THREE.SphereGeometry(0.03, 10, 10);
+    const tube = new THREE.TubeGeometry(c, 52, 0.008, 10, false);
+    const bar = createRoundedBoxGeo(0.072, 1, 0.072, 0.008, 0.0025);
+    const pulse = new THREE.SphereGeometry(0.018, 12, 12);
     return { curve: c, tubeGeo: tube, barGeo: bar, pulseGeo: pulse };
   }, []);
 
@@ -149,22 +149,22 @@ function GrowthTrajectory({ animated, accent }: { animated: boolean; accent: Sce
   }, [tubeGeo, barGeo, pulseGeo]);
 
   useEffect(() => {
-    if (!blueBarsRef.current) return;
+    if (!glassBarsRef.current) return;
     const dummy = new THREE.Object3D();
     [0.18, 0.29, 0.42].forEach((h, idx) => {
-      dummy.position.set((idx - 1.5) * 0.115, h / 2, 0);
+      dummy.position.set((idx - 1.5) * 0.105, h / 2, 0);
       dummy.scale.set(1, h, 1);
       dummy.updateMatrix();
-      blueBarsRef.current.setMatrixAt(idx, dummy.matrix);
+      glassBarsRef.current.setMatrixAt(idx, dummy.matrix);
     });
-    blueBarsRef.current.instanceMatrix.needsUpdate = true;
+    glassBarsRef.current.instanceMatrix.needsUpdate = true;
   }, []);
 
   useFrame((state) => {
     if (!animated) return;
     const t = state.clock.elapsedTime;
-    if (pulse1Ref.current) curve.getPointAt((t * 0.22) % 1, pulse1Ref.current.position);
-    if (pulse2Ref.current) curve.getPointAt((t * 0.22 + 0.5) % 1, pulse2Ref.current.position);
+    if (pulse1Ref.current) curve.getPointAt((t * 0.18) % 1, pulse1Ref.current.position);
+    if (pulse2Ref.current) curve.getPointAt((t * 0.18 + 0.5) % 1, pulse2Ref.current.position);
   });
 
   return (
@@ -173,39 +173,35 @@ function GrowthTrajectory({ animated, accent }: { animated: boolean; accent: Sce
         <meshStandardMaterial
           color={accent.accentBright}
           emissive={accent.ringPrimary}
-          emissiveIntensity={0.38}
-          metalness={0.94}
+          emissiveIntensity={0.22}
+          metalness={0.95}
           roughness={0.16}
-          envMapIntensity={1.6}
+          envMapIntensity={1.65}
         />
       </mesh>
       <mesh ref={pulse1Ref} geometry={pulseGeo}>
         <meshBasicMaterial color={accent.pulseColor} />
       </mesh>
-      <mesh ref={pulse2Ref} geometry={pulseGeo} scale={0.85}>
+      <mesh ref={pulse2Ref} geometry={pulseGeo} scale={0.82}>
         <meshBasicMaterial color={accent.accentBright} />
       </mesh>
-      {/* Ascending Beveled Glass & Accent-Capped Financial Columns */}
+      {/* Ascending Architectural Smoked-Glass & Brass-Capped Columns */}
       <group position={[0.96, -0.78, 0.24]} rotation={[0, -0.45, 0]}>
-        <instancedMesh ref={blueBarsRef} args={[barGeo, undefined, 3]}>
+        <instancedMesh ref={glassBarsRef} args={[barGeo, undefined, 3]}>
           <meshStandardMaterial
-            color="#1D4476"
-            metalness={0.5}
+            color="#192330"
+            metalness={0.62}
             roughness={0.16}
-            emissive="#13325A"
-            emissiveIntensity={0.15}
-            envMapIntensity={1.5}
+            envMapIntensity={1.65}
           />
         </instancedMesh>
-        <group position={[1.5 * 0.115, 0.28, 0]}>
+        <group position={[1.5 * 0.105, 0.28, 0]}>
           <mesh geometry={barGeo} scale={[1, 0.56, 1]}>
             <meshStandardMaterial
               color={accent.ringPrimary}
-              metalness={0.94}
-              roughness={0.16}
-              emissive={accent.ringPrimary}
-              emissiveIntensity={0.28}
-              envMapIntensity={1.5}
+              metalness={0.95}
+              roughness={0.18}
+              envMapIntensity={1.6}
             />
           </mesh>
         </group>
@@ -214,7 +210,7 @@ function GrowthTrajectory({ animated, accent }: { animated: boolean; accent: Sce
   );
 }
 
-/** Subtle deep-background architectural light facets */
+/** Restrained architectural background depth monoliths (subtle smoked glass & brass edge) */
 function BackgroundArchitecturalAccents({
   animated,
   accent,
@@ -223,15 +219,15 @@ function BackgroundArchitecturalAccents({
   accent: SceneAccentTokens;
 }) {
   const groupRef = useRef<THREE.Group>(null!);
-  const geo = useMemo(() => new THREE.OctahedronGeometry(1, 0), []);
+  const geo = useMemo(() => new THREE.BoxGeometry(1, 1, 1), []);
   useEffect(() => () => geo.dispose(), [geo]);
 
   const items = useMemo(
     () => [
-      { pos: [-3.2, 1.5, -2.6] as [number, number, number], s: [0.06, 0.24, 0.06] as [number, number, number], accent: true },
-      { pos: [3.4, -1.2, -2.8] as [number, number, number], s: [0.06, 0.22, 0.06] as [number, number, number], accent: false },
-      { pos: [-3.4, -1.3, -3.1] as [number, number, number], s: [0.07, 0.26, 0.07] as [number, number, number], accent: false },
-      { pos: [3.2, 1.55, -2.9] as [number, number, number], s: [0.065, 0.24, 0.065] as [number, number, number], accent: true },
+      { pos: [-3.3, 1.45, -2.8] as [number, number, number], s: [0.014, 0.42, 0.014] as [number, number, number], accent: true },
+      { pos: [3.5, -1.25, -3.0] as [number, number, number], s: [0.014, 0.36, 0.014] as [number, number, number], accent: false },
+      { pos: [-3.5, -1.35, -3.2] as [number, number, number], s: [0.016, 0.4, 0.016] as [number, number, number], accent: false },
+      { pos: [3.3, 1.5, -3.1] as [number, number, number], s: [0.014, 0.38, 0.014] as [number, number, number], accent: true },
     ],
     [],
   );
@@ -240,21 +236,20 @@ function BackgroundArchitecturalAccents({
     if (!animated || !groupRef.current) return;
     const t = state.clock.elapsedTime;
     groupRef.current.children.forEach((child, i) => {
-      child.rotation.y += 0.004 * (i % 2 === 0 ? 1 : -1);
-      child.position.y = items[i].pos[1] + Math.sin(t * 0.65 + i * 1.5) * 0.12;
+      child.position.y = items[i].pos[1] + Math.sin(t * 0.45 + i * 1.5) * 0.06;
     });
   });
 
   return (
     <group ref={groupRef}>
       {items.map((item, i) => (
-        <mesh key={i} geometry={geo} position={item.pos} scale={item.s} rotation={[0.3, 0.5, 0.2]}>
+        <mesh key={i} geometry={geo} position={item.pos} scale={item.s} rotation={[0.12, 0.4, 0.08]}>
           <meshStandardMaterial
             color={item.accent ? accent.ringPrimary : accent.ringSecondary}
-            metalness={0.85}
-            roughness={0.22}
+            metalness={0.9}
+            roughness={0.2}
             transparent
-            opacity={0.32}
+            opacity={0.22}
           />
         </mesh>
       ))}
@@ -270,6 +265,12 @@ export interface EmpireSceneState {
   /** Pointer X/Y in [-1, 1] */
   pointerX: number;
   pointerY: number;
+  /** Interactive mouse-drag turnaround angles (radians) & inertia velocity */
+  dragYaw: number;
+  dragPitch: number;
+  dragVelX: number;
+  dragVelY: number;
+  isDragging: boolean;
   /** Mobile/tablet hero stage vertical center in NDC [-1, 1], or null on desktop/other stages */
   heroStageNdcY?: number | null;
 }
@@ -384,7 +385,30 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
     const t = state.clock.elapsedTime;
-    const { stage, pointerX, pointerY, heroStageNdcY } = stateRef.current;
+    const { stage, pointerX, pointerY, heroStageNdcY, isDragging } = stateRef.current;
+
+    if (!isDragging) {
+      const hasVel =
+        Math.abs(stateRef.current.dragVelX) > 0.0015 ||
+        Math.abs(stateRef.current.dragVelY) > 0.0015;
+      if (hasVel) {
+        stateRef.current.dragYaw += stateRef.current.dragVelX * dt;
+        stateRef.current.dragPitch = THREE.MathUtils.clamp(
+          stateRef.current.dragPitch + stateRef.current.dragVelY * dt,
+          -0.65,
+          0.72,
+        );
+        const decay = Math.exp(-4.2 * dt);
+        stateRef.current.dragVelX *= decay;
+        stateRef.current.dragVelY *= decay;
+        if (!isAnimated) invalidate();
+      } else {
+        stateRef.current.dragVelX = 0;
+        stateRef.current.dragVelY = 0;
+      }
+    }
+
+    const { dragYaw, dragPitch } = stateRef.current;
 
     const isFirstFrame = !firstFrameRef.current;
     if (isFirstFrame) {
@@ -511,6 +535,19 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
       skylineWrapRef.current.scale.setScalar(nextSkyScale);
       skylineWrapRef.current.position.y = step(skylineWrapRef.current.position.y, skyTargetY, 5.2);
       skylineWrapRef.current.visible = nextSkyScale > 0.025;
+
+      const skyTargetRotY = !isJourneyStage ? dragYaw : 0;
+      const skyTargetRotX = !isJourneyStage ? dragPitch : 0;
+      skylineWrapRef.current.rotation.y = step(
+        skylineWrapRef.current.rotation.y,
+        skyTargetRotY,
+        isDragging ? 22 : 11,
+      );
+      skylineWrapRef.current.rotation.x = step(
+        skylineWrapRef.current.rotation.x,
+        skyTargetRotX,
+        isDragging ? 22 : 11,
+      );
     }
 
     const stageRefs = [
@@ -535,12 +572,15 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
       const floatY = active && isAnimated ? Math.sin(t * 0.95 + idx * 0.9) * 0.045 : 0;
       const targetY = (active ? 0.08 : -0.45) + floatY;
       const targetZ = active ? 0.72 : -0.35;
-      const targetRotY = (active ? stageBaseRotY[idx] : 0) + (active && isAnimated ? Math.sin(t * 0.42 + idx) * 0.05 : 0);
+      const idleRotY = active && isAnimated && !isDragging ? Math.sin(t * 0.42 + idx) * 0.04 : 0;
+      const targetRotY = (active ? stageBaseRotY[idx] + dragYaw : 0) + idleRotY;
+      const targetRotX = active ? dragPitch : 0;
 
       grp.position.x = step(grp.position.x, 0, 5.4);
       grp.position.y = step(grp.position.y, targetY, 5.4);
       grp.position.z = step(grp.position.z, targetZ, 5.4);
-      grp.rotation.y = step(grp.rotation.y, targetRotY, 4.6);
+      grp.rotation.y = step(grp.rotation.y, targetRotY, active && isDragging ? 22 : 9.5);
+      grp.rotation.x = step(grp.rotation.x, targetRotX, active && isDragging ? 22 : 9.5);
     });
 
     if (sweepLightRef.current && isAnimated) {

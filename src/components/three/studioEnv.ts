@@ -40,19 +40,24 @@ export function createStudioEnvironment(
     envScene.add(panel);
   };
 
-  // Neutral studio key & overhead softboxes (constant across themes)
-  addPanel(PHYSICAL_BASELINE.envKey, 4.6, [6.2, 5.2, 5.5], [5.2, 3.8, 0.2]);
-  addPanel(PHYSICAL_BASELINE.envOverhead, 3.4, [0, 8.5, 1.5], [10.5, 2.2, 0.2]);
+  // High-contrast architectural softbox & dark studio reflection strips for realistic glass & brushed metal
+  // Primary warm-daylight key softbox (upper right-front)
+  addPanel(PHYSICAL_BASELINE.envKey, 5.2, [6.5, 5.4, 5.2], [5.4, 3.6, 0.2]);
+  // Crisp narrow architectural strip reflection (creates realistic vertical glints on glass & curved metals)
+  addPanel('#FFFFFF', 6.4, [3.2, 4.5, 7.2], [0.9, 9.0, 0.2]);
+  addPanel('#E4ECF7', 4.2, [-4.2, 3.8, 6.8], [0.7, 8.2, 0.2]);
+  // Overhead diffused studio scrim
+  addPanel(PHYSICAL_BASELINE.envOverhead, 3.1, [0, 8.8, 1.2], [11.0, 2.4, 0.2]);
   // Selective subtle rim light wall (left-back)
-  addPanel(accent.envRim, 3.3, [-7.2, 2.8, -3.5], [5.5, 6.5, 0.2]);
+  addPanel(accent.envRim, 2.6, [-7.4, 2.6, -3.6], [4.8, 6.2, 0.2]);
   // Crisp white architectural glass edge rim (right-back)
-  addPanel(PHYSICAL_BASELINE.envEdgeWhite, 2.8, [6.5, 1.8, -5.5], [2.4, 6.8, 0.2]);
-  // Selective subtle lower bounce card
-  addPanel(accent.envBounce, 2.1, [3.5, -5.2, 4.0], [7.5, 2.2, 0.2]);
-  // Neutral cool horizon fill
-  addPanel(PHYSICAL_BASELINE.envHorizonFill, 1.7, [-5.5, -1.0, 5.8], [5.5, 3.2, 0.2]);
+  addPanel(PHYSICAL_BASELINE.envEdgeWhite, 3.4, [6.8, 2.0, -5.2], [1.8, 7.4, 0.2]);
+  // Subtle lower warm bounce reflector
+  addPanel(accent.envBounce, 1.65, [3.2, -5.6, 4.2], [7.8, 2.0, 0.2]);
+  // Neutral deep cool horizon fill
+  addPanel(PHYSICAL_BASELINE.envHorizonFill, 1.35, [-5.8, -1.2, 5.8], [5.5, 2.8, 0.2]);
 
-  const renderTarget = pmrem.fromScene(envScene, 0.026);
+  const renderTarget = pmrem.fromScene(envScene, 0.02);
 
   boxGeo.dispose();
   disposables.forEach((m) => m.dispose());

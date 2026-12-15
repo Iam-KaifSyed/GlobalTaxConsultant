@@ -69,8 +69,20 @@ const orgSchema = {
         <div class="min-w-0">
           <HeroHeadline client:load ctaHref={heroCtaHref} ctaExternal={waReady} />
         </div>
-        <!-- Desktop Right 60%: Open unobstructed stage for the full-width persistent 3D Business Empire -->
-        <div class="pointer-events-none hidden lg:block" aria-hidden="true"></div>
+        <!-- Desktop Right 60%: Interactive 360° mouse-drag turnaround stage for the 3D Business Empire -->
+        <div
+          data-empire-drag-zone
+          class="hidden h-full min-h-[72vh] cursor-grab select-none items-end justify-end pb-4 active:cursor-grabbing lg:flex"
+          aria-hidden="true"
+        >
+          <span class="pointer-events-none inline-flex items-center gap-2 rounded-full border border-champagne/25 bg-midnight/60 px-3 py-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-muted-light backdrop-blur-md">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="text-champagne">
+              <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+              <path d="M21 3v5h-5" />
+            </svg>
+            Drag to rotate 360°
+          </span>
+        </div>
       </div>
     </div>
 

@@ -6,12 +6,19 @@ export interface EmpireTextures {
   facadeEmissive: THREE.CanvasTexture;
   facadeBump: THREE.CanvasTexture;
   facadeRoughness: THREE.CanvasTexture;
+  metalBrushRoughness: THREE.CanvasTexture;
+  woodGrainMap: THREE.CanvasTexture;
+  darkWoodPlatformMap: THREE.CanvasTexture;
+  woodCrateMap: THREE.CanvasTexture;
+  containerCorrugationBump: THREE.CanvasTexture;
   certificateMap: THREE.CanvasTexture;
+  regOfficeCertMap: THREE.CanvasTexture;
   certificateBump: THREE.CanvasTexture;
   taxLedgerMap: THREE.CanvasTexture;
   calcScreenMap: THREE.CanvasTexture;
   laptopScreenMap: THREE.CanvasTexture;
   phoneScreenMap: THREE.CanvasTexture;
+  digitalCardMap: THREE.CanvasTexture;
   storefrontSignMap: THREE.CanvasTexture;
   gstInvoiceMap: THREE.CanvasTexture;
   licencePermitMap: THREE.CanvasTexture;
@@ -77,23 +84,28 @@ function drawPlinthCompass(
   s: number,
   accent: SceneAccentTokens,
 ) {
-  pCtx.fillStyle = '#091527';
+  // Honed dark basalt stone base with subtle radial grain
+  const stoneGrad = pCtx.createRadialGradient(size * 0.5, size * 0.5, size * 0.05, size * 0.5, size * 0.5, size * 0.5);
+  stoneGrad.addColorStop(0, '#12161E');
+  stoneGrad.addColorStop(0.65, '#0B0E14');
+  stoneGrad.addColorStop(1, '#07090D');
+  pCtx.fillStyle = stoneGrad;
   pCtx.fillRect(0, 0, size, size);
   const cxp = size / 2;
   const cyp = size / 2;
 
-  // Platform highlight concentric rings (selective theme accent)
-  pCtx.strokeStyle = hexToRgba(accent.ringPrimary, 0.38);
-  pCtx.lineWidth = Math.max(1.5, 2.2 * s);
+  // Platform highlight concentric brass inlay rings (selective theme accent)
+  pCtx.strokeStyle = hexToRgba(accent.ringPrimary, 0.34);
+  pCtx.lineWidth = Math.max(1.2, 1.8 * s);
   [0.2, 0.31, 0.43, 0.47].forEach((rFrac) => {
     pCtx.beginPath();
     pCtx.arc(cxp, cyp, size * rFrac, 0, Math.PI * 2);
     pCtx.stroke();
   });
 
-  // Subtle neutral radial paving seams
-  pCtx.strokeStyle = 'rgba(130, 175, 226, 0.14)';
-  pCtx.lineWidth = Math.max(1, 1.4 * s);
+  // Subtle architectural stone paving seams
+  pCtx.strokeStyle = 'rgba(165, 178, 196, 0.1)';
+  pCtx.lineWidth = Math.max(1, 1.2 * s);
   for (let i = 0; i < 12; i++) {
     const a = (i / 12) * Math.PI * 2;
     pCtx.beginPath();
@@ -102,8 +114,8 @@ function drawPlinthCompass(
     pCtx.stroke();
   }
 
-  // Precision degree tick marks (selective theme accent)
-  pCtx.strokeStyle = hexToRgba(accent.accentBright, 0.5);
+  // Precision degree tick marks
+  pCtx.strokeStyle = hexToRgba(accent.accentBright, 0.42);
   for (let i = 0; i < 72; i++) {
     const a = (i / 72) * Math.PI * 2;
     const inner = i % 6 === 0 ? 0.39 : 0.415;
@@ -125,85 +137,96 @@ export function createEmpireTextures(
   const anisoMain = res === 'hd' ? 4 : 2;
 
   // ---------------------------------------------------------------------------
-  // 1. Architectural Curtain-Wall Glass Facade (Realistic Royal Gold Baseline)
+  // 1. Architectural Curtain-Wall Glass Facade (Smoked Low-Iron Glass & Anodized Mullions)
   // ---------------------------------------------------------------------------
   const [fCan, fCtx] = makeCanvas(facadeSize, facadeSize);
   const [eCan, eCtx] = makeCanvas(facadeSize, facadeSize);
   const [bCan, bCtx] = makeCanvas(facadeSize, facadeSize);
   const [rCan, rCtx] = makeCanvas(facadeSize, facadeSize);
 
-  fCtx.fillStyle = '#091526';
+  fCtx.fillStyle = '#0B1018';
   fCtx.fillRect(0, 0, facadeSize, facadeSize);
   eCtx.fillStyle = '#000000';
   eCtx.fillRect(0, 0, facadeSize, facadeSize);
-  bCtx.fillStyle = '#D8D8D8';
+  bCtx.fillStyle = '#DCDCDC';
   bCtx.fillRect(0, 0, facadeSize, facadeSize);
-  rCtx.fillStyle = '#5C5C5C';
+  rCtx.fillStyle = '#6E6E6E';
   rCtx.fillRect(0, 0, facadeSize, facadeSize);
 
   const cols = 8;
   const rows = 14;
   const cellW = facadeSize / cols;
   const cellH = facadeSize / rows;
-  const mulX = cellW * 0.08;
-  const mulY = cellH * 0.12;
+  const mulX = cellW * 0.075;
+  const mulY = cellH * 0.11;
 
   for (let r = 0; r < rows; r++) {
     const floorY = r * cellH;
-    fCtx.fillStyle = '#0D1E36';
-    fCtx.fillRect(0, floorY, facadeSize, cellH * 0.24);
+    // Matte anodized architectural spandrel panel
+    fCtx.fillStyle = '#121923';
+    fCtx.fillRect(0, floorY, facadeSize, cellH * 0.23);
     if (r % 4 === 0) {
-      fCtx.fillStyle = '#8F7143';
-      fCtx.fillRect(0, floorY + cellH * 0.06, facadeSize, Math.max(1, cellH * 0.05));
+      fCtx.fillStyle = '#8F7A54';
+      fCtx.fillRect(0, floorY + cellH * 0.06, facadeSize, Math.max(1, cellH * 0.045));
     }
 
     for (let c = 0; c < cols; c++) {
       const gx = c * cellW + mulX;
-      const gy = floorY + cellH * 0.24 + mulY * 0.4;
+      const gy = floorY + cellH * 0.23 + mulY * 0.35;
       const gw = cellW - mulX * 2;
-      const gh = cellH * 0.76 - mulY * 0.9;
+      const gh = cellH * 0.77 - mulY * 0.8;
 
-      bCtx.fillStyle = '#404040';
+      // Recessed glass plane in bump & glossy reflection in roughness
+      bCtx.fillStyle = '#383838';
       bCtx.fillRect(gx, gy, gw, gh);
-      rCtx.fillStyle = '#181818';
+      rCtx.fillStyle = '#101010';
       rCtx.fillRect(gx, gy, gw, gh);
 
+      // Deep smoked slate-charcoal architectural glass with subtle horizon sky reflection
       const glassGrad = fCtx.createLinearGradient(gx, gy, gx, gy + gh);
-      glassGrad.addColorStop(0, '#1B3D68');
-      glassGrad.addColorStop(0.45, '#122947');
-      glassGrad.addColorStop(1, '#0A1A30');
+      glassGrad.addColorStop(0, '#1A2636');
+      glassGrad.addColorStop(0.35, '#121C29');
+      glassGrad.addColorStop(1, '#0A1019');
       fCtx.fillStyle = glassGrad;
       fCtx.fillRect(gx, gy, gw, gh);
 
       const hash = ((r * 37 + c * 19 + (r % 3) * 11) % 23) / 23;
-      if (hash > 0.46) {
-        const isWarm = hash > 0.72;
-        const alpha = 0.22 + (hash - 0.46) * 0.85;
+      if (hash > 0.52) {
+        const isWarm = hash > 0.74;
+        const alpha = 0.18 + (hash - 0.52) * 0.75;
 
         const roomGrad = eCtx.createLinearGradient(gx, gy, gx, gy + gh);
         if (isWarm) {
-          roomGrad.addColorStop(0, `rgba(255, 224, 166, ${alpha})`);
-          roomGrad.addColorStop(0.65, `rgba(214, 168, 94, ${alpha * 0.7})`);
-          roomGrad.addColorStop(1, `rgba(92, 68, 34, ${alpha * 0.28})`);
+          roomGrad.addColorStop(0, `rgba(255, 228, 182, ${alpha})`);
+          roomGrad.addColorStop(0.55, `rgba(212, 168, 108, ${alpha * 0.55})`);
+          roomGrad.addColorStop(1, `rgba(74, 56, 32, ${alpha * 0.22})`);
         } else {
-          roomGrad.addColorStop(0, `rgba(196, 226, 255, ${alpha * 0.72})`);
-          roomGrad.addColorStop(0.7, `rgba(116, 168, 224, ${alpha * 0.45})`);
-          roomGrad.addColorStop(1, `rgba(42, 74, 118, ${alpha * 0.2})`);
+          roomGrad.addColorStop(0, `rgba(214, 229, 246, ${alpha * 0.65})`);
+          roomGrad.addColorStop(0.65, `rgba(136, 166, 204, ${alpha * 0.38})`);
+          roomGrad.addColorStop(1, `rgba(40, 56, 78, ${alpha * 0.16})`);
         }
         eCtx.fillStyle = roomGrad;
         eCtx.fillRect(gx + 1, gy + 1, gw - 2, gh - 2);
 
+        // Recessed linear office ceiling fixture + subtle Venetian blind occlusion
         eCtx.fillStyle = isWarm
-          ? `rgba(255, 244, 214, ${Math.min(1, alpha * 1.15)})`
-          : `rgba(224, 240, 255, ${Math.min(0.85, alpha * 0.9)})`;
-        eCtx.fillRect(gx + gw * 0.16, gy + gh * 0.12, gw * 0.68, Math.max(1, gh * 0.14));
+          ? `rgba(255, 245, 224, ${Math.min(0.95, alpha * 1.1)})`
+          : `rgba(232, 242, 252, ${Math.min(0.8, alpha * 0.85)})`;
+        eCtx.fillRect(gx + gw * 0.15, gy + gh * 0.1, gw * 0.7, Math.max(1, gh * 0.12));
 
-        fCtx.fillStyle = isWarm ? 'rgba(218, 178, 112, 0.55)' : 'rgba(130, 178, 228, 0.42)';
+        // Subtle interior mullion/blind shadow band for architectural depth
+        if (hash > 0.85) {
+          eCtx.fillStyle = 'rgba(8, 12, 18, 0.45)';
+          eCtx.fillRect(gx + 1, gy + 1, gw - 2, gh * 0.36);
+        }
+
+        fCtx.fillStyle = isWarm ? 'rgba(216, 180, 124, 0.38)' : 'rgba(154, 184, 218, 0.32)';
         fCtx.fillRect(gx + 1, gy + 1, gw - 2, gh - 2);
       }
 
-      fCtx.fillStyle = 'rgba(10, 22, 38, 0.6)';
-      fCtx.fillRect(gx + gw * 0.5, gy, Math.max(1, 1.5 * facadeS), gh);
+      // Fine vertical glass-pane joint
+      fCtx.fillStyle = 'rgba(10, 14, 22, 0.65)';
+      fCtx.fillRect(gx + gw * 0.5, gy, Math.max(1, 1.4 * facadeS), gh);
     }
   }
 
@@ -225,6 +248,106 @@ export function createEmpireTextures(
   const facadeRoughness = new THREE.CanvasTexture(rCan);
   facadeRoughness.wrapS = THREE.RepeatWrapping;
   facadeRoughness.wrapT = THREE.RepeatWrapping;
+
+  // ---------------------------------------------------------------------------
+  // 1B. Brushed Anodized Metal Micro-Roughness Texture
+  // ---------------------------------------------------------------------------
+  const brushSize = 256;
+  const [mbCan, mbCtx] = makeCanvas(brushSize, brushSize);
+  mbCtx.fillStyle = '#4A4A4A';
+  mbCtx.fillRect(0, 0, brushSize, brushSize);
+  for (let y = 0; y < brushSize; y++) {
+    const v = 56 + ((y * 73) % 34);
+    mbCtx.fillStyle = `rgb(${v},${v},${v})`;
+    mbCtx.fillRect(0, y, brushSize, 1);
+  }
+  const metalBrushRoughness = new THREE.CanvasTexture(mbCan);
+  metalBrushRoughness.wrapS = THREE.RepeatWrapping;
+  metalBrushRoughness.wrapT = THREE.RepeatWrapping;
+
+  // ---------------------------------------------------------------------------
+  // 1C. Natural Walnut Lacquer Wood Grain Texture (Executive Stamp Handle)
+  // ---------------------------------------------------------------------------
+  const [wdCan, wdCtx] = makeCanvas(256, 256);
+  const wdGrad = wdCtx.createLinearGradient(0, 0, 256, 0);
+  wdGrad.addColorStop(0, '#362116');
+  wdGrad.addColorStop(0.5, '#4A2E1F');
+  wdGrad.addColorStop(1, '#2B1910');
+  wdCtx.fillStyle = wdGrad;
+  wdCtx.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 64; i++) {
+    const x = (i * 4.1) % 256;
+    wdCtx.strokeStyle = i % 2 === 0 ? 'rgba(24, 12, 7, 0.35)' : 'rgba(110, 72, 48, 0.22)';
+    wdCtx.lineWidth = 1 + (i % 3);
+    wdCtx.beginPath();
+    wdCtx.moveTo(x, 0);
+    wdCtx.bezierCurveTo(x + 6, 85, x - 6, 170, x + 2, 256);
+    wdCtx.stroke();
+  }
+  const woodGrainMap = new THREE.CanvasTexture(wdCan);
+  woodGrainMap.wrapS = THREE.RepeatWrapping;
+  woodGrainMap.wrapT = THREE.RepeatWrapping;
+  woodGrainMap.colorSpace = THREE.SRGBColorSpace;
+
+  // ---------------------------------------------------------------------------
+  // 1C-2. Rich Dark Polished Hardwood Platform Texture (Stage 01 Plinth)
+  // ---------------------------------------------------------------------------
+  const [dwCan, dwCtx] = makeCanvas(512, 512);
+  const dwGrad = dwCtx.createLinearGradient(0, 0, 512, 512);
+  dwGrad.addColorStop(0, '#4A2B1A');
+  dwGrad.addColorStop(0.5, '#3B2113');
+  dwGrad.addColorStop(1, '#2D180D');
+  dwCtx.fillStyle = dwGrad;
+  dwCtx.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 96; i++) {
+    const y = (i * 5.4) % 512;
+    dwCtx.strokeStyle = i % 3 === 0 ? 'rgba(28, 13, 6, 0.36)' : 'rgba(128, 82, 48, 0.2)';
+    dwCtx.lineWidth = 1 + (i % 3);
+    dwCtx.beginPath();
+    dwCtx.moveTo(0, y);
+    dwCtx.bezierCurveTo(170, y + 4, 340, y - 4, 512, y + 1);
+    dwCtx.stroke();
+  }
+  const darkWoodPlatformMap = new THREE.CanvasTexture(dwCan);
+  darkWoodPlatformMap.wrapS = THREE.RepeatWrapping;
+  darkWoodPlatformMap.wrapT = THREE.RepeatWrapping;
+  darkWoodPlatformMap.colorSpace = THREE.SRGBColorSpace;
+  darkWoodPlatformMap.anisotropy = anisoMain;
+
+  // ---------------------------------------------------------------------------
+  // 1D. Natural Timber / Birch Export Crate Texture (Stage 05)
+  // ---------------------------------------------------------------------------
+  const [wcCan, wcCtx] = makeCanvas(256, 256);
+  wcCtx.fillStyle = '#B89A72';
+  wcCtx.fillRect(0, 0, 256, 256);
+  for (let p = 0; p < 4; p++) {
+    const py = p * 64;
+    wcCtx.fillStyle = p % 2 === 0 ? '#C0A37B' : '#B2946C';
+    wcCtx.fillRect(0, py, 256, 62);
+    wcCtx.fillStyle = 'rgba(62, 44, 24, 0.45)';
+    wcCtx.fillRect(0, py + 62, 256, 2);
+  }
+  for (let i = 0; i < 90; i++) {
+    const y = (i * 29) % 256;
+    wcCtx.fillStyle = 'rgba(92, 66, 38, 0.14)';
+    wcCtx.fillRect(0, y, 256, 1);
+  }
+  const woodCrateMap = new THREE.CanvasTexture(wcCan);
+  woodCrateMap.colorSpace = THREE.SRGBColorSpace;
+
+  // ---------------------------------------------------------------------------
+  // 1E. Corrugated Shipping Container Bump Texture (Stage 05)
+  // ---------------------------------------------------------------------------
+  const [cb2Can, cb2Ctx] = makeCanvas(256, 128);
+  for (let x = 0; x < 256; x++) {
+    const wave = Math.sin((x / 256) * Math.PI * 2 * 12) * 0.5 + 0.5;
+    const v = Math.round(45 + wave * 185);
+    cb2Ctx.fillStyle = `rgb(${v},${v},${v})`;
+    cb2Ctx.fillRect(x, 0, 1, 128);
+  }
+  const containerCorrugationBump = new THREE.CanvasTexture(cb2Can);
+  containerCorrugationBump.wrapS = THREE.RepeatWrapping;
+  containerCorrugationBump.wrapT = THREE.RepeatWrapping;
 
   // ---------------------------------------------------------------------------
   // 2. Illustrative Cotton-Paper Corporate Charter Certificate (Realistic Paper)
@@ -416,12 +539,12 @@ export function createEmpireTextures(
   lCtx.fillRect(0, 0, certW, certH);
   drawPaperGrain(lCtx, certW, certH, 0.04);
 
-  lCtx.fillStyle = '#0F233D';
+  lCtx.fillStyle = '#141B25';
   lCtx.fillRect(54 * s, 56 * s, certW - 108 * s, 118 * s);
-  lCtx.fillStyle = '#E8CA8C';
+  lCtx.fillStyle = '#E3C586';
   lCtx.font = `700 ${Math.round(28 * s)}px Georgia, serif`;
   lCtx.fillText('TAX & GST COMPUTATION', 88 * s, 112 * s);
-  lCtx.fillStyle = '#A9B8C9';
+  lCtx.fillStyle = '#AEB9C7';
   lCtx.font = `600 ${Math.round(15 * s)}px monospace`;
   lCtx.fillText('ILLUSTRATIVE LEDGER • FY 2025-26', 88 * s, 148 * s);
 
@@ -437,10 +560,10 @@ export function createEmpireTextures(
   ledgerRows.forEach(([label, amt, highlight], idx) => {
     const y = 232 * s + idx * 105 * s;
     if (highlight) {
-      lCtx.fillStyle = 'rgba(201, 166, 107, 0.16)';
+      lCtx.fillStyle = 'rgba(198, 161, 91, 0.16)';
       lCtx.fillRect(68 * s, y - 42 * s, certW - 136 * s, 72 * s);
     }
-    lCtx.strokeStyle = 'rgba(19, 43, 76, 0.14)';
+    lCtx.strokeStyle = 'rgba(20, 27, 37, 0.14)';
     lCtx.lineWidth = 1.5 * s;
     lCtx.beginPath();
     lCtx.moveTo(68 * s, y + 30 * s);
@@ -448,12 +571,12 @@ export function createEmpireTextures(
     lCtx.stroke();
 
     lCtx.textAlign = 'left';
-    lCtx.fillStyle = highlight ? '#0D1E36' : '#334863';
+    lCtx.fillStyle = highlight ? '#141B25' : '#3B4859';
     lCtx.font = `${highlight ? 700 : 500} ${Math.round(22 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
     lCtx.fillText(label, 84 * s, y + 4 * s);
 
     lCtx.textAlign = 'right';
-    lCtx.fillStyle = highlight ? '#79551F' : '#132B4C';
+    lCtx.fillStyle = highlight ? '#7A561E' : '#1E2A38';
     lCtx.font = `700 ${Math.round(22 * s)}px monospace`;
     lCtx.fillText(amt, certW - 84 * s, y + 4 * s);
   });
@@ -462,12 +585,12 @@ export function createEmpireTextures(
   barVals.forEach((v, idx) => {
     const bx = 92 * s + idx * 82 * s;
     const bh = 160 * s * v;
-    lCtx.fillStyle = idx === 4 ? '#C9A66B' : '#1D3E69';
+    lCtx.fillStyle = idx === 4 ? '#C6A15B' : '#2D3C4E';
     drawRoundRect(lCtx, bx, 1140 * s - bh, 52 * s, bh, 6 * s);
     lCtx.fill();
   });
   lCtx.textAlign = 'left';
-  lCtx.fillStyle = '#536477';
+  lCtx.fillStyle = '#4F5E70';
   lCtx.font = `600 ${Math.round(16 * s)}px monospace`;
   lCtx.fillText('COMPLIANCE READINESS: 100%', 520 * s, 1040 * s);
   lCtx.fillText('ITR + GSTR-3B ALIGNED', 520 * s, 1076 * s);
@@ -477,18 +600,18 @@ export function createEmpireTextures(
   taxLedgerMap.anisotropy = anisoMain;
 
   // ---------------------------------------------------------------------------
-  // 4. Financial Calculator LCD Display Texture
+  // 4. Financial Calculator LCD Display Texture (Realistic Slate-Amber Backlit LCD)
   // ---------------------------------------------------------------------------
   const calcW = Math.round(512 * s);
   const calcH = Math.round(220 * s);
   const [csCan, csCtx] = makeCanvas(calcW, calcH);
   const lcdGrad = csCtx.createLinearGradient(0, 0, 0, calcH);
-  lcdGrad.addColorStop(0, '#102235');
-  lcdGrad.addColorStop(1, '#091624');
+  lcdGrad.addColorStop(0, '#13191D');
+  lcdGrad.addColorStop(1, '#0B0F13');
   csCtx.fillStyle = lcdGrad;
   csCtx.fillRect(0, 0, calcW, calcH);
 
-  csCtx.strokeStyle = 'rgba(136, 186, 232, 0.06)';
+  csCtx.strokeStyle = 'rgba(198, 212, 224, 0.04)';
   csCtx.lineWidth = 1;
   for (let y = 0; y < calcH; y += Math.max(3, Math.round(6 * s))) {
     csCtx.beginPath();
@@ -497,18 +620,18 @@ export function createEmpireTextures(
     csCtx.stroke();
   }
 
-  csCtx.fillStyle = '#82B4EC';
-  csCtx.font = `700 ${Math.round(18 * s)}px monospace`;
+  csCtx.fillStyle = '#90A8BE';
+  csCtx.font = `700 ${Math.round(17 * s)}px monospace`;
   csCtx.textAlign = 'left';
-  csCtx.fillText('GST 18%  •  TAX CALC', 24 * s, 44 * s);
+  csCtx.fillText('GST 18%  •  TAX COMPUTE', 24 * s, 44 * s);
 
-  csCtx.fillStyle = '#E8CA8C';
-  csCtx.font = `700 ${Math.round(56 * s)}px monospace`;
+  csCtx.fillStyle = '#E6D4AC';
+  csCtx.font = `700 ${Math.round(54 * s)}px monospace`;
   csCtx.textAlign = 'right';
   csCtx.fillText('18,45,000', calcW - 24 * s, 128 * s);
 
-  csCtx.fillStyle = '#9BC2EB';
-  csCtx.font = `600 ${Math.round(20 * s)}px monospace`;
+  csCtx.fillStyle = '#B8C4D0';
+  csCtx.font = `600 ${Math.round(19 * s)}px monospace`;
   csCtx.fillText('NET TAX: 2,14,200.00', calcW - 24 * s, 182 * s);
 
   const calcScreenMap = new THREE.CanvasTexture(csCan);
@@ -516,38 +639,38 @@ export function createEmpireTextures(
   calcScreenMap.anisotropy = 2;
 
   // ---------------------------------------------------------------------------
-  // 5. Executive Laptop Website UI Texture (Browser + Responsive Landing Page)
+  // 5. Executive Laptop Website UI Texture (Modern Editorial Dark Slate Browser)
   // ---------------------------------------------------------------------------
   const lapW = size;
   const lapH = Math.round(size * 0.625);
   const [lpCan, lpCtx] = makeCanvas(lapW, lapH);
 
-  lpCtx.fillStyle = '#071323';
+  lpCtx.fillStyle = '#0B0F16';
   lpCtx.fillRect(0, 0, lapW, lapH);
 
   // Browser Top Bar + Address Pill
-  lpCtx.fillStyle = '#0C1E36';
+  lpCtx.fillStyle = '#141A24';
   lpCtx.fillRect(0, 0, lapW, lapH * 0.125);
-  ['#E26D5A', '#E8CA8C', '#4ADE80'].forEach((dotColor, idx) => {
+  ['#C8645A', '#D6B16A', '#4B9E75'].forEach((dotColor, idx) => {
     lpCtx.fillStyle = dotColor;
     lpCtx.beginPath();
-    lpCtx.arc(lapW * (0.032 + idx * 0.022), lapH * 0.062, 6.5 * s, 0, Math.PI * 2);
+    lpCtx.arc(lapW * (0.032 + idx * 0.022), lapH * 0.062, 6 * s, 0, Math.PI * 2);
     lpCtx.fill();
   });
-  lpCtx.fillStyle = '#071323';
+  lpCtx.fillStyle = '#0B0F16';
   drawRoundRect(lpCtx, lapW * 0.14, lapH * 0.028, lapW * 0.48, lapH * 0.068, 12 * s);
   lpCtx.fill();
-  lpCtx.strokeStyle = 'rgba(201, 166, 107, 0.32)';
+  lpCtx.strokeStyle = 'rgba(198, 161, 91, 0.28)';
   lpCtx.lineWidth = 1.2 * s;
   lpCtx.stroke();
-  lpCtx.fillStyle = '#E8CA8C';
+  lpCtx.fillStyle = '#D9C28E';
   lpCtx.font = `600 ${Math.round(14 * s)}px monospace`;
   lpCtx.textAlign = 'left';
   lpCtx.fillText('https://yourbusiness.in', lapW * 0.165, lapH * 0.072);
 
   // Nav pills
   for (let i = 0; i < 3; i++) {
-    lpCtx.fillStyle = 'rgba(169, 184, 201, 0.22)';
+    lpCtx.fillStyle = 'rgba(176, 186, 200, 0.18)';
     drawRoundRect(lpCtx, lapW * (0.66 + i * 0.095), lapH * 0.044, lapW * 0.075, lapH * 0.034, 6 * s);
     lpCtx.fill();
   }
@@ -558,46 +681,46 @@ export function createEmpireTextures(
   const heroW = lapW * 0.91;
   const heroH = lapH * 0.41;
   const heroGrad = lpCtx.createLinearGradient(heroX, heroY, heroX + heroW, heroY + heroH);
-  heroGrad.addColorStop(0, '#0F2746');
-  heroGrad.addColorStop(1, '#091A30');
+  heroGrad.addColorStop(0, '#161F2D');
+  heroGrad.addColorStop(1, '#0F151F');
   lpCtx.fillStyle = heroGrad;
   drawRoundRect(lpCtx, heroX, heroY, heroW, heroH, 16 * s);
   lpCtx.fill();
-  lpCtx.strokeStyle = 'rgba(201, 166, 107, 0.38)';
-  lpCtx.lineWidth = 1.6 * s;
+  lpCtx.strokeStyle = 'rgba(198, 161, 91, 0.34)';
+  lpCtx.lineWidth = 1.5 * s;
   lpCtx.stroke();
 
-  lpCtx.fillStyle = '#E8CA8C';
+  lpCtx.fillStyle = '#D9C28E';
   lpCtx.font = `700 ${Math.round(13 * s)}px monospace`;
-  lpCtx.fillText('WEBSITE UI • CONVERSION READY', heroX + 26 * s, heroY + 38 * s);
+  lpCtx.fillText('DIGITAL FLAGSHIP • LIVE', heroX + 26 * s, heroY + 38 * s);
 
-  lpCtx.fillStyle = '#F7F5EF';
+  lpCtx.fillStyle = '#F6F3EC';
   lpCtx.font = `700 ${Math.round(32 * s)}px Georgia, serif`;
   lpCtx.fillText('Grow Your Brand Online', heroX + 26 * s, heroY + 84 * s);
 
-  lpCtx.fillStyle = '#A9B8C9';
+  lpCtx.fillStyle = '#A8B3C2';
   lpCtx.font = `400 ${Math.round(16 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
   lpCtx.fillText('Fast mobile-first storefront, SEO & instant WhatsApp leads', heroX + 26 * s, heroY + 118 * s);
 
-  // Gold CTA Button
-  lpCtx.fillStyle = '#C9A66B';
+  // Brushed Brass CTA Button
+  lpCtx.fillStyle = '#C6A15B';
   drawRoundRect(lpCtx, heroX + 26 * s, heroY + 140 * s, 210 * s, 40 * s, 10 * s);
   lpCtx.fill();
-  lpCtx.fillStyle = '#07111F';
+  lpCtx.fillStyle = '#0B0F16';
   lpCtx.font = `700 ${Math.round(15 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
   lpCtx.fillText('BOOK CONSULTATION', heroX + 46 * s, heroY + 165 * s);
 
   // Right Hero Mini Graphic Preview Box
-  lpCtx.fillStyle = '#09172B';
+  lpCtx.fillStyle = '#0D121B';
   drawRoundRect(lpCtx, heroX + heroW * 0.64, heroY + 24 * s, heroW * 0.32, heroH - 48 * s, 12 * s);
   lpCtx.fill();
-  lpCtx.strokeStyle = 'rgba(201, 166, 107, 0.45)';
+  lpCtx.strokeStyle = 'rgba(198, 161, 91, 0.36)';
   lpCtx.stroke();
   const uiBars = [0.45, 0.68, 0.86, 1.0];
   uiBars.forEach((v, idx) => {
     const bx = heroX + heroW * 0.675 + idx * 46 * s;
     const bh = 95 * s * v;
-    lpCtx.fillStyle = idx === 3 ? '#E8CA8C' : '#28568E';
+    lpCtx.fillStyle = idx === 3 ? '#D9C28E' : '#3C5473';
     drawRoundRect(lpCtx, bx, heroY + heroH - 42 * s - bh, 30 * s, bh, 5 * s);
     lpCtx.fill();
   });
@@ -613,22 +736,22 @@ export function createEmpireTextures(
     const ky = lapH * 0.625;
     const kw = lapW * 0.286;
     const kh = lapH * 0.30;
-    lpCtx.fillStyle = '#0E2542';
+    lpCtx.fillStyle = '#131A26';
     drawRoundRect(lpCtx, kx, ky, kw, kh, 14 * s);
     lpCtx.fill();
-    lpCtx.strokeStyle = 'rgba(201, 166, 107, 0.28)';
-    lpCtx.lineWidth = 1.5 * s;
+    lpCtx.strokeStyle = 'rgba(198, 161, 91, 0.24)';
+    lpCtx.lineWidth = 1.4 * s;
     lpCtx.stroke();
 
-    lpCtx.fillStyle = '#8FA7C4';
+    lpCtx.fillStyle = '#8F9DAD';
     lpCtx.font = `700 ${Math.round(13 * s)}px monospace`;
     lpCtx.fillText(tag, kx + 18 * s, ky + 34 * s);
 
-    lpCtx.fillStyle = '#F7F5EF';
+    lpCtx.fillStyle = '#F6F3EC';
     lpCtx.font = `700 ${Math.round(22 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
     lpCtx.fillText(title, kx + 18 * s, ky + 76 * s);
 
-    lpCtx.fillStyle = '#E8CA8C';
+    lpCtx.fillStyle = '#D9C28E';
     lpCtx.font = `700 ${Math.round(14 * s)}px monospace`;
     lpCtx.fillText(badge, kx + 18 * s, ky + 114 * s);
   });
@@ -638,43 +761,79 @@ export function createEmpireTextures(
   laptopScreenMap.anisotropy = anisoMain;
 
   // ---------------------------------------------------------------------------
+  // 5B. Frosted Glass Responsive Preview Card Texture (Stage 07)
+  // ---------------------------------------------------------------------------
+  const dcW = Math.round(460 * s);
+  const dcH = Math.round(280 * s);
+  const [dcCan, dcCtx] = makeCanvas(dcW, dcH);
+  const dcGrad = dcCtx.createLinearGradient(0, 0, dcW, dcH);
+  dcGrad.addColorStop(0, '#161E2B');
+  dcGrad.addColorStop(1, '#0D121B');
+  dcCtx.fillStyle = dcGrad;
+  dcCtx.fillRect(0, 0, dcW, dcH);
+  dcCtx.strokeStyle = 'rgba(198, 161, 91, 0.42)';
+  dcCtx.lineWidth = Math.max(2, 3 * s);
+  dcCtx.strokeRect(4 * s, 4 * s, dcW - 8 * s, dcH - 8 * s);
+  dcCtx.fillStyle = '#1D2737';
+  dcCtx.fillRect(16 * s, 16 * s, dcW - 32 * s, 44 * s);
+  dcCtx.fillStyle = '#D9C28E';
+  dcCtx.font = `700 ${Math.round(16 * s)}px monospace`;
+  dcCtx.textAlign = 'left';
+  dcCtx.fillText('RESPONSIVE TELEMETRY', 28 * s, 44 * s);
+  dcCtx.fillStyle = '#F6F3EC';
+  dcCtx.font = `700 ${Math.round(42 * s)}px Georgia, serif`;
+  dcCtx.fillText('99 / 100', 28 * s, 128 * s);
+  dcCtx.fillStyle = '#A8B3C2';
+  dcCtx.font = `600 ${Math.round(18 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
+  dcCtx.fillText('Core Web Vitals • SSL Ready', 28 * s, 166 * s);
+  dcCtx.fillStyle = '#3B9C76';
+  drawRoundRect(dcCtx, 28 * s, 196 * s, 168 * s, 42 * s, 10 * s);
+  dcCtx.fill();
+  dcCtx.fillStyle = '#07120E';
+  dcCtx.font = `700 ${Math.round(16 * s)}px monospace`;
+  dcCtx.fillText('LIVE DEPLOYMENT', 42 * s, 222 * s);
+  const digitalCardMap = new THREE.CanvasTexture(dcCan);
+  digitalCardMap.colorSpace = THREE.SRGBColorSpace;
+  digitalCardMap.anisotropy = 2;
+
+  // ---------------------------------------------------------------------------
   // 6. Companion Mobile Website Screen Texture
   // ---------------------------------------------------------------------------
   const phW = Math.round(size * 0.5);
   const phH = size;
   const [phCan, phCtx] = makeCanvas(phW, phH);
 
-  phCtx.fillStyle = '#071324';
+  phCtx.fillStyle = '#0B0F16';
   phCtx.fillRect(0, 0, phW, phH);
 
   // Dynamic Island & Mobile Browser Header
-  phCtx.fillStyle = '#02060D';
+  phCtx.fillStyle = '#04060A';
   drawRoundRect(phCtx, phW * 0.32, 22 * s, phW * 0.36, 26 * s, 13 * s);
   phCtx.fill();
 
-  phCtx.fillStyle = '#0D213B';
+  phCtx.fillStyle = '#141B27';
   drawRoundRect(phCtx, 32 * s, 72 * s, phW - 64 * s, 54 * s, 14 * s);
   phCtx.fill();
-  phCtx.fillStyle = '#E8CA8C';
+  phCtx.fillStyle = '#D9C28E';
   phCtx.font = `700 ${Math.round(18 * s)}px monospace`;
   phCtx.textAlign = 'left';
   phCtx.fillText('yourbusiness.in', 52 * s, 106 * s);
 
-  phCtx.fillStyle = '#102746';
+  phCtx.fillStyle = '#161F2D';
   drawRoundRect(phCtx, 32 * s, 148 * s, phW - 64 * s, 290 * s, 22 * s);
   phCtx.fill();
-  phCtx.strokeStyle = 'rgba(201, 166, 107, 0.42)';
+  phCtx.strokeStyle = 'rgba(198, 161, 91, 0.36)';
   phCtx.lineWidth = 2 * s;
   phCtx.stroke();
 
-  phCtx.fillStyle = '#E8CA8C';
+  phCtx.fillStyle = '#D9C28E';
   phCtx.font = `700 ${Math.round(16 * s)}px monospace`;
   phCtx.fillText('MOBILE WEB UI', 56 * s, 196 * s);
-  phCtx.fillStyle = '#F7F5EF';
+  phCtx.fillStyle = '#F6F3EC';
   phCtx.font = `700 ${Math.round(38 * s)}px Georgia, serif`;
   phCtx.fillText('Brand', 56 * s, 256 * s);
   phCtx.fillText('Storefront', 56 * s, 302 * s);
-  phCtx.fillStyle = '#9BC2EB';
+  phCtx.fillStyle = '#A8B3C2';
   phCtx.font = `600 ${Math.round(19 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
   phCtx.fillText('Responsive • Fast • SEO', 56 * s, 354 * s);
 
@@ -682,24 +841,24 @@ export function createEmpireTextures(
   [0, 1].forEach((col) => {
     const bx = 32 * s + col * ((phW - 80 * s) * 0.5 + 16 * s);
     const bw = (phW - 80 * s) * 0.5;
-    phCtx.fillStyle = '#0E2440';
+    phCtx.fillStyle = '#141B27';
     drawRoundRect(phCtx, bx, 468 * s, bw, 175 * s, 18 * s);
     phCtx.fill();
-    phCtx.fillStyle = '#C9A66B';
+    phCtx.fillStyle = '#C6A15B';
     drawRoundRect(phCtx, bx + 20 * s, 496 * s, 44 * s, 44 * s, 10 * s);
     phCtx.fill();
-    phCtx.fillStyle = '#F7F5EF';
+    phCtx.fillStyle = '#F6F3EC';
     phCtx.font = `700 ${Math.round(18 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
     phCtx.fillText(col === 0 ? '99%' : '24/7', bx + 20 * s, 576 * s);
-    phCtx.fillStyle = '#8FA7C4';
+    phCtx.fillStyle = '#8F9DAD';
     phCtx.font = `600 ${Math.round(14 * s)}px monospace`;
     phCtx.fillText(col === 0 ? 'SPEED' : 'LEADS', bx + 20 * s, 608 * s);
   });
 
-  phCtx.fillStyle = '#C9A66B';
+  phCtx.fillStyle = '#C6A15B';
   drawRoundRect(phCtx, 36 * s, 825 * s, phW - 72 * s, 86 * s, 22 * s);
   phCtx.fill();
-  phCtx.fillStyle = '#07111F';
+  phCtx.fillStyle = '#0B0F16';
   phCtx.font = `700 ${Math.round(22 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
   phCtx.textAlign = 'center';
   phCtx.fillText('LAUNCH WEBSITE', phW * 0.5, 876 * s);
@@ -709,26 +868,125 @@ export function createEmpireTextures(
   phoneScreenMap.anisotropy = 2;
 
   // ---------------------------------------------------------------------------
-  // 6B. Storefront Signage & Registered Office Plaque Texture (Stage 01)
+  // 6B. Deep Teal & Gold Registered Office Signboard Texture (Stage 01)
   // ---------------------------------------------------------------------------
-  const signW = Math.round(512 * s);
-  const signH = Math.round(160 * s);
+  const signW = Math.round(640 * s);
+  const signH = Math.round(180 * s);
   const [sgCan, sgCtx] = makeCanvas(signW, signH);
-  sgCtx.fillStyle = '#0A1A30';
+  const sgGrad = sgCtx.createLinearGradient(0, 0, 0, signH);
+  sgGrad.addColorStop(0, '#0E4852');
+  sgGrad.addColorStop(0.55, '#0A373F');
+  sgGrad.addColorStop(1, '#072930');
+  sgCtx.fillStyle = sgGrad;
   sgCtx.fillRect(0, 0, signW, signH);
-  sgCtx.strokeStyle = '#E8CA8C';
-  sgCtx.lineWidth = Math.max(2, 5 * s);
-  sgCtx.strokeRect(8 * s, 8 * s, signW - 16 * s, signH - 16 * s);
-  sgCtx.fillStyle = '#E8CA8C';
+
+  // Subtle metallic gold double border trim + corner rosettes
+  sgCtx.strokeStyle = '#D9B566';
+  sgCtx.lineWidth = Math.max(2, 4.5 * s);
+  sgCtx.strokeRect(10 * s, 10 * s, signW - 20 * s, signH - 20 * s);
+  sgCtx.strokeStyle = 'rgba(240, 211, 142, 0.45)';
+  sgCtx.lineWidth = Math.max(1, 1.8 * s);
+  sgCtx.strokeRect(18 * s, 18 * s, signW - 36 * s, signH - 36 * s);
+
+  [
+    [22 * s, 22 * s],
+    [signW - 22 * s, 22 * s],
+    [22 * s, signH - 22 * s],
+    [signW - 22 * s, signH - 22 * s],
+  ].forEach(([rx, ry]) => {
+    sgCtx.fillStyle = '#F0D38E';
+    sgCtx.beginPath();
+    sgCtx.arc(rx, ry, 4.5 * s, 0, Math.PI * 2);
+    sgCtx.fill();
+  });
+
+  sgCtx.fillStyle = '#F5DCA0';
   sgCtx.textAlign = 'center';
-  sgCtx.font = `700 ${Math.round(30 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
-  sgCtx.fillText('REGISTERED OFFICE', signW * 0.5, 68 * s);
-  sgCtx.fillStyle = '#9BC2EB';
-  sgCtx.font = `700 ${Math.round(18 * s)}px monospace`;
-  sgCtx.fillText('FIRM • COMPANY • MSME • SHOP', signW * 0.5, 112 * s);
+  sgCtx.font = `700 ${Math.round(37 * s)}px Georgia, "Times New Roman", serif`;
+  sgCtx.fillText('REGISTERED OFFICE', signW * 0.5, 84 * s);
+
+  sgCtx.fillStyle = '#DEC07C';
+  sgCtx.font = `600 ${Math.round(16 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
+  sgCtx.fillText('COMPANY  •  LLP  •  FIRM  •  MSME', signW * 0.5, 128 * s);
   const storefrontSignMap = new THREE.CanvasTexture(sgCan);
   storefrontSignMap.colorSpace = THREE.SRGBColorSpace;
-  storefrontSignMap.anisotropy = 2;
+  storefrontSignMap.anisotropy = anisoMain;
+
+  // ---------------------------------------------------------------------------
+  // 6B-2. Stage 01 Ivory Incorporation Certificate Texture (Gold Frame + Ivory Paper)
+  // ---------------------------------------------------------------------------
+  const rcW = Math.round(512 * s);
+  const rcH = Math.round(640 * s);
+  const [rcCan, rcCtx] = makeCanvas(rcW, rcH);
+  const rcPaper = rcCtx.createLinearGradient(0, 0, rcW, rcH);
+  rcPaper.addColorStop(0, '#FCF8EE');
+  rcPaper.addColorStop(0.5, '#F8F1E1');
+  rcPaper.addColorStop(1, '#EFE5CE');
+  rcCtx.fillStyle = rcPaper;
+  rcCtx.fillRect(0, 0, rcW, rcH);
+  drawPaperGrain(rcCtx, rcW, rcH, 0.045);
+
+  rcCtx.strokeStyle = '#C9A252';
+  rcCtx.lineWidth = 6 * s;
+  rcCtx.strokeRect(20 * s, 20 * s, rcW - 40 * s, rcH - 40 * s);
+  rcCtx.strokeStyle = '#0F454E';
+  rcCtx.lineWidth = 2 * s;
+  rcCtx.strokeRect(32 * s, 32 * s, rcW - 64 * s, rcH - 64 * s);
+
+  rcCtx.textAlign = 'center';
+  rcCtx.fillStyle = '#0D3E46';
+  rcCtx.font = `700 ${Math.round(16 * s)}px monospace`;
+  rcCtx.fillText('INCORPORATION CHARTER', rcW * 0.5, 86 * s);
+
+  rcCtx.fillStyle = '#3B2314';
+  rcCtx.font = `700 ${Math.round(32 * s)}px Georgia, serif`;
+  rcCtx.fillText('CERTIFICATE', rcW * 0.5, 142 * s);
+  rcCtx.font = `italic 600 ${Math.round(22 * s)}px Georgia, serif`;
+  rcCtx.fillStyle = '#7A561E';
+  rcCtx.fillText('of Registration', rcW * 0.5, 178 * s);
+
+  rcCtx.strokeStyle = '#C9A252';
+  rcCtx.lineWidth = 2 * s;
+  rcCtx.beginPath();
+  rcCtx.moveTo(rcW * 0.22, 204 * s);
+  rcCtx.lineTo(rcW * 0.78, 204 * s);
+  rcCtx.stroke();
+
+  rcCtx.fillStyle = '#2B1E16';
+  rcCtx.font = `700 ${Math.round(21 * s)}px Georgia, serif`;
+  rcCtx.fillText('REGISTERED OFFICE', rcW * 0.5, 260 * s);
+
+  rcCtx.fillStyle = '#5C4B3E';
+  rcCtx.font = `500 ${Math.round(16 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
+  rcCtx.fillText('Company • Firm • MSME • Shop Act', rcW * 0.5, 298 * s);
+
+  [356, 392, 428].forEach((ry, i) => {
+    rcCtx.fillStyle = 'rgba(59, 35, 20, 0.16)';
+    drawRoundRect(rcCtx, 74 * s, ry * s, (i === 2 ? 220 : 364) * s, 10 * s, 5 * s);
+    rcCtx.fill();
+  });
+
+  // Signature flourish on bottom-left (leaving bottom-right open for the 3D red wax seal!)
+  rcCtx.strokeStyle = '#3B2314';
+  rcCtx.lineWidth = 2.6 * s;
+  rcCtx.beginPath();
+  rcCtx.moveTo(76 * s, 534 * s);
+  rcCtx.bezierCurveTo(116 * s, 496 * s, 142 * s, 548 * s, 188 * s, 514 * s);
+  rcCtx.bezierCurveTo(212 * s, 496 * s, 232 * s, 536 * s, 268 * s, 520 * s);
+  rcCtx.stroke();
+  rcCtx.lineWidth = 1.6 * s;
+  rcCtx.beginPath();
+  rcCtx.moveTo(74 * s, 550 * s);
+  rcCtx.lineTo(272 * s, 550 * s);
+  rcCtx.stroke();
+  rcCtx.textAlign = 'left';
+  rcCtx.fillStyle = '#6B5544';
+  rcCtx.font = `600 ${Math.round(13 * s)}px monospace`;
+  rcCtx.fillText('VERIFIED RECORD', 76 * s, 574 * s);
+
+  const regOfficeCertMap = new THREE.CanvasTexture(rcCan);
+  regOfficeCertMap.colorSpace = THREE.SRGBColorSpace;
+  regOfficeCertMap.anisotropy = anisoMain;
 
   // ---------------------------------------------------------------------------
   // 6C. GST Tax Invoice Paper Texture (Stage 02)
@@ -736,18 +994,18 @@ export function createEmpireTextures(
   const docW = Math.round(512 * s);
   const docH = Math.round(640 * s);
   const [giCan, giCtx] = makeCanvas(docW, docH);
-  giCtx.fillStyle = '#FBF8EF';
+  giCtx.fillStyle = '#F7F3E9';
   giCtx.fillRect(0, 0, docW, docH);
-  drawPaperGrain(giCtx, docW, docH, 0.04);
+  drawPaperGrain(giCtx, docW, docH, 0.045);
 
-  giCtx.fillStyle = '#0F243E';
+  giCtx.fillStyle = '#141B25';
   giCtx.fillRect(28 * s, 28 * s, docW - 56 * s, 88 * s);
-  giCtx.fillStyle = '#E8CA8C';
+  giCtx.fillStyle = '#E3C586';
   giCtx.textAlign = 'left';
-  giCtx.font = `700 ${Math.round(28 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
+  giCtx.font = `700 ${Math.round(26 * s)}px Georgia, serif`;
   giCtx.fillText('GST TAX INVOICE', 46 * s, 74 * s);
-  giCtx.fillStyle = '#9BC2EB';
-  giCtx.font = `700 ${Math.round(14 * s)}px monospace`;
+  giCtx.fillStyle = '#AEB9C7';
+  giCtx.font = `600 ${Math.round(14 * s)}px monospace`;
   giCtx.fillText('GSTIN: 27AABCG9012K1Z5', 46 * s, 100 * s);
 
   const gstLines: [string, string][] = [
@@ -759,33 +1017,33 @@ export function createEmpireTextures(
   gstLines.forEach(([k, v], idx) => {
     const ry = 166 * s + idx * 64 * s;
     if (idx === 3) {
-      giCtx.fillStyle = 'rgba(201, 166, 107, 0.2)';
+      giCtx.fillStyle = 'rgba(198, 161, 91, 0.16)';
       giCtx.fillRect(34 * s, ry - 28 * s, docW - 68 * s, 48 * s);
     }
     giCtx.textAlign = 'left';
-    giCtx.fillStyle = idx === 3 ? '#0F243E' : '#334863';
+    giCtx.fillStyle = idx === 3 ? '#141B25' : '#3B4859';
     giCtx.font = `${idx === 3 ? 700 : 600} ${Math.round(18 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
     giCtx.fillText(k, 46 * s, ry + 4 * s);
     giCtx.textAlign = 'right';
-    giCtx.fillStyle = idx === 3 ? '#79551F' : '#132B4C';
+    giCtx.fillStyle = idx === 3 ? '#7A561E' : '#1E2A38';
     giCtx.font = `700 ${Math.round(18 * s)}px monospace`;
     giCtx.fillText(v, docW - 46 * s, ry + 4 * s);
   });
 
-  // Circular GST Compliant Stamp on Invoice
+  // Authentic muted ink stamp impression
   giCtx.save();
   giCtx.translate(docW * 0.72, docH * 0.78);
   giCtx.rotate(-0.18);
-  giCtx.strokeStyle = '#0F766E';
-  giCtx.lineWidth = 4 * s;
+  giCtx.strokeStyle = 'rgba(18, 92, 82, 0.78)';
+  giCtx.lineWidth = 3.5 * s;
   giCtx.beginPath();
-  giCtx.arc(0, 0, 56 * s, 0, Math.PI * 2);
+  giCtx.arc(0, 0, 54 * s, 0, Math.PI * 2);
   giCtx.stroke();
   giCtx.textAlign = 'center';
-  giCtx.fillStyle = '#0F766E';
-  giCtx.font = `700 ${Math.round(18 * s)}px monospace`;
+  giCtx.fillStyle = 'rgba(18, 92, 82, 0.85)';
+  giCtx.font = `700 ${Math.round(17 * s)}px monospace`;
   giCtx.fillText('GSTR FILED', 0, -4 * s);
-  giCtx.font = `700 ${Math.round(14 * s)}px monospace`;
+  giCtx.font = `700 ${Math.round(13 * s)}px monospace`;
   giCtx.fillText('VERIFIED ✓', 0, 18 * s);
   giCtx.restore();
 
@@ -797,45 +1055,45 @@ export function createEmpireTextures(
   // 6D. Official Licence & Permit Document Texture (Stage 03)
   // ---------------------------------------------------------------------------
   const [lpDocCan, lpDocCtx] = makeCanvas(docW, docH);
-  lpDocCtx.fillStyle = '#F7F9FC';
+  lpDocCtx.fillStyle = '#F5F4EE';
   lpDocCtx.fillRect(0, 0, docW, docH);
-  drawPaperGrain(lpDocCtx, docW, docH, 0.035);
+  drawPaperGrain(lpDocCtx, docW, docH, 0.04);
 
-  lpDocCtx.strokeStyle = '#132B4C';
-  lpDocCtx.lineWidth = 5 * s;
+  lpDocCtx.strokeStyle = '#1B2432';
+  lpDocCtx.lineWidth = 4.5 * s;
   lpDocCtx.strokeRect(18 * s, 18 * s, docW - 36 * s, docH - 36 * s);
-  lpDocCtx.strokeStyle = '#C9A66B';
-  lpDocCtx.lineWidth = 2.5 * s;
+  lpDocCtx.strokeStyle = '#B89452';
+  lpDocCtx.lineWidth = 2 * s;
   lpDocCtx.strokeRect(26 * s, 26 * s, docW - 52 * s, docH - 52 * s);
 
-  lpDocCtx.fillStyle = '#0F243E';
+  lpDocCtx.fillStyle = '#141B25';
   lpDocCtx.fillRect(36 * s, 38 * s, docW - 72 * s, 96 * s);
-  lpDocCtx.fillStyle = '#C9A66B';
-  lpDocCtx.fillRect(36 * s, 128 * s, docW - 72 * s, 6 * s);
+  lpDocCtx.fillStyle = '#C6A15B';
+  lpDocCtx.fillRect(36 * s, 128 * s, docW - 72 * s, 5 * s);
 
   lpDocCtx.textAlign = 'center';
-  lpDocCtx.fillStyle = '#FFFFFF';
-  lpDocCtx.font = `700 ${Math.round(26 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
+  lpDocCtx.fillStyle = '#F7F4ED';
+  lpDocCtx.font = `700 ${Math.round(25 * s)}px Georgia, serif`;
   lpDocCtx.fillText('LICENCE & PERMIT', docW * 0.5, 82 * s);
-  lpDocCtx.fillStyle = '#E8CA8C';
-  lpDocCtx.font = `700 ${Math.round(14 * s)}px monospace`;
+  lpDocCtx.fillStyle = '#E3C586';
+  lpDocCtx.font = `600 ${Math.round(14 * s)}px monospace`;
   lpDocCtx.fillText('FSSAI • MUNICIPAL TRADE • LABOUR', docW * 0.5, 112 * s);
 
-  lpDocCtx.fillStyle = '#E8F0FA';
-  drawRoundRect(lpDocCtx, 64 * s, 162 * s, docW - 128 * s, 44 * s, 10 * s);
+  lpDocCtx.fillStyle = '#E9E5DA';
+  drawRoundRect(lpDocCtx, 64 * s, 162 * s, docW - 128 * s, 44 * s, 8 * s);
   lpDocCtx.fill();
-  lpDocCtx.fillStyle = '#10243E';
+  lpDocCtx.fillStyle = '#182230';
   lpDocCtx.font = `700 ${Math.round(17 * s)}px monospace`;
   lpDocCtx.fillText('PERMIT NO: LIC-2026-0482', docW * 0.5, 190 * s);
 
   [245, 305, 365].forEach((yPos, idx) => {
     const cy = yPos * s;
-    lpDocCtx.fillStyle = 'rgba(201, 166, 107, 0.25)';
+    lpDocCtx.fillStyle = 'rgba(198, 161, 91, 0.22)';
     lpDocCtx.beginPath();
     lpDocCtx.arc(76 * s, cy, 14 * s, 0, Math.PI * 2);
     lpDocCtx.fill();
-    lpDocCtx.strokeStyle = '#0F243E';
-    lpDocCtx.lineWidth = 3 * s;
+    lpDocCtx.strokeStyle = '#1B2432';
+    lpDocCtx.lineWidth = 2.8 * s;
     lpDocCtx.beginPath();
     lpDocCtx.moveTo(69 * s, cy);
     lpDocCtx.lineTo(74 * s, cy + 5 * s);
@@ -843,25 +1101,25 @@ export function createEmpireTextures(
     lpDocCtx.stroke();
 
     lpDocCtx.textAlign = 'left';
-    lpDocCtx.fillStyle = '#1E385B';
+    lpDocCtx.fillStyle = '#243040';
     lpDocCtx.font = `600 ${Math.round(17 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
     const labels = ['Premises & Safety Verified', 'Municipal Trade Clearance', 'Statutory Permit Active'];
     lpDocCtx.fillText(labels[idx], 108 * s, cy + 6 * s);
   });
 
-  // Bold "APPROVED" Stamp Impression on Bottom-Right
+  // Realistic archival ink "APPROVED" stamp impression on Bottom-Right
   lpDocCtx.save();
   lpDocCtx.translate(docW * 0.68, docH * 0.79);
   lpDocCtx.rotate(-0.2);
-  lpDocCtx.strokeStyle = '#0F766E';
-  lpDocCtx.lineWidth = 5 * s;
-  drawRoundRect(lpDocCtx, -88 * s, -34 * s, 176 * s, 68 * s, 12 * s);
+  lpDocCtx.strokeStyle = 'rgba(18, 92, 82, 0.8)';
+  lpDocCtx.lineWidth = 4.5 * s;
+  drawRoundRect(lpDocCtx, -88 * s, -34 * s, 176 * s, 68 * s, 10 * s);
   lpDocCtx.stroke();
-  lpDocCtx.fillStyle = 'rgba(15, 118, 110, 0.1)';
+  lpDocCtx.fillStyle = 'rgba(18, 92, 82, 0.08)';
   lpDocCtx.fill();
   lpDocCtx.textAlign = 'center';
-  lpDocCtx.fillStyle = '#0F766E';
-  lpDocCtx.font = `800 ${Math.round(25 * s)}px monospace`;
+  lpDocCtx.fillStyle = 'rgba(18, 92, 82, 0.88)';
+  lpDocCtx.font = `800 ${Math.round(24 * s)}px monospace`;
   lpDocCtx.fillText('APPROVED', 0, 9 * s);
   lpDocCtx.restore();
 
@@ -873,42 +1131,42 @@ export function createEmpireTextures(
   // 6E. Trademark Certificate Texture (Stage 04)
   // ---------------------------------------------------------------------------
   const [tmCan, tmCtx] = makeCanvas(docW, docH);
-  tmCtx.fillStyle = '#F7F1E2';
+  tmCtx.fillStyle = '#F6F1E4';
   tmCtx.fillRect(0, 0, docW, docH);
   drawPaperGrain(tmCtx, docW, docH, 0.045);
 
-  tmCtx.strokeStyle = '#B8924E';
-  tmCtx.lineWidth = 6 * s;
+  tmCtx.strokeStyle = '#B5904C';
+  tmCtx.lineWidth = 5 * s;
   tmCtx.strokeRect(20 * s, 20 * s, docW - 40 * s, docH - 40 * s);
-  tmCtx.strokeStyle = '#132B4C';
-  tmCtx.lineWidth = 2 * s;
+  tmCtx.strokeStyle = '#182230';
+  tmCtx.lineWidth = 1.8 * s;
   tmCtx.strokeRect(32 * s, 32 * s, docW - 64 * s, docH - 64 * s);
 
   tmCtx.textAlign = 'center';
-  tmCtx.fillStyle = '#10243E';
+  tmCtx.fillStyle = '#182230';
   tmCtx.font = `700 ${Math.round(16 * s)}px monospace`;
   tmCtx.fillText('INTELLECTUAL PROPERTY • INDIA', docW * 0.5, 86 * s);
 
-  tmCtx.fillStyle = '#0D1E36';
+  tmCtx.fillStyle = '#111824';
   tmCtx.font = `700 ${Math.round(32 * s)}px Georgia, serif`;
   tmCtx.fillText('TRADEMARK', docW * 0.5, 138 * s);
   tmCtx.fillText('CERTIFICATE', docW * 0.5, 178 * s);
 
-  tmCtx.fillStyle = '#10243E';
+  tmCtx.fillStyle = '#141B25';
   tmCtx.beginPath();
   tmCtx.arc(docW * 0.5, 290 * s, 66 * s, 0, Math.PI * 2);
   tmCtx.fill();
-  tmCtx.strokeStyle = '#E8CA8C';
-  tmCtx.lineWidth = 5 * s;
+  tmCtx.strokeStyle = '#D8B774';
+  tmCtx.lineWidth = 4.5 * s;
   tmCtx.stroke();
-  tmCtx.fillStyle = '#E8CA8C';
+  tmCtx.fillStyle = '#E3C586';
   tmCtx.font = `800 ${Math.round(54 * s)}px Georgia, serif`;
   tmCtx.fillText('®', docW * 0.5, 310 * s);
 
-  tmCtx.fillStyle = '#79551F';
+  tmCtx.fillStyle = '#7A561E';
   tmCtx.font = `700 ${Math.round(19 * s)}px monospace`;
   tmCtx.fillText('BRAND NAME & LOGO PROTECTED', docW * 0.5, 412 * s);
-  tmCtx.fillStyle = '#334863';
+  tmCtx.fillStyle = '#3B4859';
   tmCtx.font = `600 ${Math.round(16 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
   tmCtx.fillText('CLASS 35 • CLASS 42 • TM-A FILED', docW * 0.5, 452 * s);
 
@@ -922,19 +1180,19 @@ export function createEmpireTextures(
   const cgW = Math.round(384 * s);
   const cgH = Math.round(256 * s);
   const [cgCan, cgCtx] = makeCanvas(cgW, cgH);
-  cgCtx.fillStyle = '#112947';
+  cgCtx.fillStyle = '#1B2531';
   cgCtx.fillRect(0, 0, cgW, cgH);
-  cgCtx.strokeStyle = '#E8CA8C';
-  cgCtx.lineWidth = Math.max(2, 4 * s);
+  cgCtx.strokeStyle = '#C6A15B';
+  cgCtx.lineWidth = Math.max(2, 3.5 * s);
   cgCtx.strokeRect(10 * s, 10 * s, cgW - 20 * s, cgH - 20 * s);
-  cgCtx.fillStyle = '#E8CA8C';
+  cgCtx.fillStyle = '#E3C586';
   cgCtx.textAlign = 'center';
-  cgCtx.font = `800 ${Math.round(42 * s)}px monospace`;
+  cgCtx.font = `800 ${Math.round(40 * s)}px monospace`;
   cgCtx.fillText('IEC • CARGO', cgW * 0.5, 114 * s);
-  cgCtx.fillStyle = '#F7F5EF';
-  cgCtx.font = `700 ${Math.round(20 * s)}px monospace`;
+  cgCtx.fillStyle = '#F6F3EC';
+  cgCtx.font = `700 ${Math.round(19 * s)}px monospace`;
   cgCtx.fillText('IMPORT ⇄ EXPORT', cgW * 0.5, 162 * s);
-  cgCtx.fillStyle = '#9BC2EB';
+  cgCtx.fillStyle = '#AEB9C7';
   cgCtx.font = `600 ${Math.round(14 * s)}px monospace`;
   cgCtx.fillText('DGFT REGISTERED SHIPPER', cgW * 0.5, 204 * s);
 
@@ -943,29 +1201,28 @@ export function createEmpireTextures(
   cargoLabelMap.anisotropy = 2;
 
   // ---------------------------------------------------------------------------
-  // 6G. Swiggy & Zomato Floating App Icon Tiles + Onboarding Phone UI (Stage 06)
+  // 6G. Swiggy & Zomato Sleek Smoked-Glass Partner Plaques + Onboarding Phone UI (Stage 06)
   // ---------------------------------------------------------------------------
   const tileSize = Math.round(256 * s);
   const [swCan, swCtx] = makeCanvas(tileSize, tileSize);
   const swGrad = swCtx.createLinearGradient(0, 0, tileSize, tileSize);
-  swGrad.addColorStop(0, '#FF912E');
-  swGrad.addColorStop(1, '#EA6A0A');
+  swGrad.addColorStop(0, '#DF6A1A');
+  swGrad.addColorStop(1, '#B54E0C');
   swCtx.fillStyle = swGrad;
   swCtx.fillRect(0, 0, tileSize, tileSize);
-  // Crisp white location-pin / food-drop emblem
-  swCtx.fillStyle = '#FFFFFF';
+  swCtx.fillStyle = '#FAF7F0';
   swCtx.beginPath();
-  swCtx.arc(tileSize * 0.5, tileSize * 0.39, tileSize * 0.2, Math.PI, 0);
-  swCtx.quadraticCurveTo(tileSize * 0.7, tileSize * 0.56, tileSize * 0.5, tileSize * 0.75);
-  swCtx.quadraticCurveTo(tileSize * 0.3, tileSize * 0.56, tileSize * 0.5, tileSize * 0.39);
+  swCtx.arc(tileSize * 0.5, tileSize * 0.39, tileSize * 0.19, Math.PI, 0);
+  swCtx.quadraticCurveTo(tileSize * 0.69, tileSize * 0.56, tileSize * 0.5, tileSize * 0.74);
+  swCtx.quadraticCurveTo(tileSize * 0.31, tileSize * 0.56, tileSize * 0.5, tileSize * 0.39);
   swCtx.fill();
-  swCtx.fillStyle = '#FC8019';
+  swCtx.fillStyle = '#C95A10';
   swCtx.beginPath();
-  swCtx.arc(tileSize * 0.5, tileSize * 0.39, tileSize * 0.075, 0, Math.PI * 2);
+  swCtx.arc(tileSize * 0.5, tileSize * 0.39, tileSize * 0.072, 0, Math.PI * 2);
   swCtx.fill();
-  swCtx.fillStyle = '#FFFFFF';
+  swCtx.fillStyle = '#FAF7F0';
   swCtx.textAlign = 'center';
-  swCtx.font = `800 ${Math.round(28 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
+  swCtx.font = `800 ${Math.round(26 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
   swCtx.fillText('SWIGGY', tileSize * 0.5, tileSize * 0.89);
 
   const swiggyTileMap = new THREE.CanvasTexture(swCan);
@@ -974,21 +1231,20 @@ export function createEmpireTextures(
 
   const [zmCan, zmCtx] = makeCanvas(tileSize, tileSize);
   const zmGrad = zmCtx.createLinearGradient(0, 0, tileSize, tileSize);
-  zmGrad.addColorStop(0, '#F04754');
-  zmGrad.addColorStop(1, '#CB202D');
+  zmGrad.addColorStop(0, '#C82D3A');
+  zmGrad.addColorStop(1, '#981A26');
   zmCtx.fillStyle = zmGrad;
   zmCtx.fillRect(0, 0, tileSize, tileSize);
-  // Crisp bold Zomato medallion + wordmark
-  zmCtx.strokeStyle = 'rgba(255, 255, 255, 0.32)';
-  zmCtx.lineWidth = Math.max(2, 4 * s);
+  zmCtx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+  zmCtx.lineWidth = Math.max(2, 3.5 * s);
   zmCtx.beginPath();
-  zmCtx.arc(tileSize * 0.5, tileSize * 0.42, tileSize * 0.25, 0, Math.PI * 2);
+  zmCtx.arc(tileSize * 0.5, tileSize * 0.42, tileSize * 0.24, 0, Math.PI * 2);
   zmCtx.stroke();
-  zmCtx.fillStyle = '#FFFFFF';
+  zmCtx.fillStyle = '#FAF7F0';
   zmCtx.textAlign = 'center';
-  zmCtx.font = `italic 900 ${Math.round(78 * s)}px Georgia, serif`;
+  zmCtx.font = `italic 900 ${Math.round(74 * s)}px Georgia, serif`;
   zmCtx.fillText('Z', tileSize * 0.5, tileSize * 0.52);
-  zmCtx.font = `italic 800 ${Math.round(30 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
+  zmCtx.font = `italic 800 ${Math.round(28 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
   zmCtx.fillText('zomato', tileSize * 0.5, tileSize * 0.88);
 
   const zomatoTileMap = new THREE.CanvasTexture(zmCan);
@@ -997,25 +1253,25 @@ export function createEmpireTextures(
 
   // Onboarding Phone UI Texture
   const [obCan, obCtx] = makeCanvas(phW, phH);
-  obCtx.fillStyle = '#071324';
+  obCtx.fillStyle = '#0B0F16';
   obCtx.fillRect(0, 0, phW, phH);
-  obCtx.fillStyle = '#02060D';
+  obCtx.fillStyle = '#04060A';
   drawRoundRect(obCtx, phW * 0.32, 22 * s, phW * 0.36, 26 * s, 13 * s);
   obCtx.fill();
 
   obCtx.textAlign = 'left';
-  obCtx.fillStyle = '#E8CA8C';
+  obCtx.fillStyle = '#D9C28E';
   obCtx.font = `700 ${Math.round(18 * s)}px monospace`;
   obCtx.fillText('PARTNER ONBOARDING', 36 * s, 108 * s);
 
   // Swiggy Partner Row Card
-  obCtx.fillStyle = '#112744';
+  obCtx.fillStyle = '#141B26';
   drawRoundRect(obCtx, 32 * s, 140 * s, phW - 64 * s, 175 * s, 20 * s);
   obCtx.fill();
-  obCtx.strokeStyle = '#FC8019';
-  obCtx.lineWidth = 3 * s;
+  obCtx.strokeStyle = 'rgba(223, 106, 26, 0.72)';
+  obCtx.lineWidth = 2.5 * s;
   obCtx.stroke();
-  obCtx.fillStyle = '#FC8019';
+  obCtx.fillStyle = '#D66316';
   drawRoundRect(obCtx, 52 * s, 166 * s, 68 * s, 68 * s, 16 * s);
   obCtx.fill();
   obCtx.fillStyle = '#FFFFFF';
@@ -1023,24 +1279,24 @@ export function createEmpireTextures(
   obCtx.textAlign = 'center';
   obCtx.fillText('S', 86 * s, 212 * s);
   obCtx.textAlign = 'left';
-  obCtx.fillStyle = '#F7F5EF';
+  obCtx.fillStyle = '#F6F3EC';
   obCtx.font = `700 ${Math.round(26 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
   obCtx.fillText('Swiggy Partner', 138 * s, 198 * s);
-  obCtx.fillStyle = '#4ADE80';
+  obCtx.fillStyle = '#62B88B';
   obCtx.font = `700 ${Math.round(17 * s)}px monospace`;
   obCtx.fillText('FSSAI & MENU ✓', 138 * s, 232 * s);
-  obCtx.fillStyle = '#9BC2EB';
+  obCtx.fillStyle = '#A8B3C2';
   obCtx.font = `600 ${Math.round(16 * s)}px sans-serif`;
   obCtx.fillText('Outlet KYC Approved', 54 * s, 286 * s);
 
   // Zomato Partner Row Card
-  obCtx.fillStyle = '#112744';
+  obCtx.fillStyle = '#141B26';
   drawRoundRect(obCtx, 32 * s, 344 * s, phW - 64 * s, 175 * s, 20 * s);
   obCtx.fill();
-  obCtx.strokeStyle = '#E23744';
-  obCtx.lineWidth = 3 * s;
+  obCtx.strokeStyle = 'rgba(200, 45, 58, 0.72)';
+  obCtx.lineWidth = 2.5 * s;
   obCtx.stroke();
-  obCtx.fillStyle = '#E23744';
+  obCtx.fillStyle = '#B82834';
   drawRoundRect(obCtx, 52 * s, 370 * s, 68 * s, 68 * s, 16 * s);
   obCtx.fill();
   obCtx.fillStyle = '#FFFFFF';
@@ -1048,37 +1304,37 @@ export function createEmpireTextures(
   obCtx.textAlign = 'center';
   obCtx.fillText('Z', 86 * s, 417 * s);
   obCtx.textAlign = 'left';
-  obCtx.fillStyle = '#F7F5EF';
+  obCtx.fillStyle = '#F6F3EC';
   obCtx.font = `700 ${Math.round(26 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
   obCtx.fillText('Zomato Partner', 138 * s, 402 * s);
-  obCtx.fillStyle = '#4ADE80';
+  obCtx.fillStyle = '#62B88B';
   obCtx.font = `700 ${Math.round(17 * s)}px monospace`;
   obCtx.fillText('LISTING ACTIVE ✓', 138 * s, 436 * s);
-  obCtx.fillStyle = '#9BC2EB';
+  obCtx.fillStyle = '#A8B3C2';
   obCtx.font = `600 ${Math.round(16 * s)}px sans-serif`;
   obCtx.fillText('GST & Bank Linked', 54 * s, 490 * s);
 
   // Checklist progress bar
-  obCtx.fillStyle = '#0E2440';
+  obCtx.fillStyle = '#141B26';
   drawRoundRect(obCtx, 32 * s, 554 * s, phW - 64 * s, 190 * s, 20 * s);
   obCtx.fill();
-  obCtx.fillStyle = '#E8CA8C';
+  obCtx.fillStyle = '#D9C28E';
   obCtx.font = `700 ${Math.round(18 * s)}px monospace`;
   obCtx.fillText('ONBOARDING: 100%', 54 * s, 604 * s);
-  obCtx.fillStyle = '#18365D';
+  obCtx.fillStyle = '#222C3B';
   drawRoundRect(obCtx, 54 * s, 630 * s, phW - 108 * s, 22 * s, 11 * s);
   obCtx.fill();
-  obCtx.fillStyle = '#C9A66B';
+  obCtx.fillStyle = '#C6A15B';
   drawRoundRect(obCtx, 54 * s, 630 * s, phW - 108 * s, 22 * s, 11 * s);
   obCtx.fill();
-  obCtx.fillStyle = '#9BC2EB';
+  obCtx.fillStyle = '#A8B3C2';
   obCtx.font = `600 ${Math.round(17 * s)}px sans-serif`;
   obCtx.fillText('Ready for Live Orders', 54 * s, 696 * s);
 
-  obCtx.fillStyle = '#C9A66B';
+  obCtx.fillStyle = '#C6A15B';
   drawRoundRect(obCtx, 36 * s, 825 * s, phW - 72 * s, 86 * s, 22 * s);
   obCtx.fill();
-  obCtx.fillStyle = '#07111F';
+  obCtx.fillStyle = '#0B0F16';
   obCtx.font = `700 ${Math.round(22 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
   obCtx.textAlign = 'center';
   obCtx.fillText('GO LIVE ON APPS', phW * 0.5, 876 * s);
@@ -1088,7 +1344,7 @@ export function createEmpireTextures(
   onboardingPhoneMap.anisotropy = 2;
 
   // ---------------------------------------------------------------------------
-  // 7. Architectural Obsidian Plinth Compass Paving (Selective Accent Rings)
+  // 7. Architectural Basalt Plinth Compass Paving (Selective Accent Rings)
   // ---------------------------------------------------------------------------
   const plinthSize = res === 'hd' ? 512 : 384;
   const plinthS = plinthSize / 1024;
@@ -1104,12 +1360,19 @@ export function createEmpireTextures(
     facadeEmissive,
     facadeBump,
     facadeRoughness,
+    metalBrushRoughness,
+    woodGrainMap,
+    darkWoodPlatformMap,
+    woodCrateMap,
+    containerCorrugationBump,
     certificateMap,
+    regOfficeCertMap,
     certificateBump,
     taxLedgerMap,
     calcScreenMap,
     laptopScreenMap,
     phoneScreenMap,
+    digitalCardMap,
     storefrontSignMap,
     gstInvoiceMap,
     licencePermitMap,
@@ -1128,12 +1391,19 @@ export function createEmpireTextures(
       facadeEmissive.dispose();
       facadeBump.dispose();
       facadeRoughness.dispose();
+      metalBrushRoughness.dispose();
+      woodGrainMap.dispose();
+      darkWoodPlatformMap.dispose();
+      woodCrateMap.dispose();
+      containerCorrugationBump.dispose();
       certificateMap.dispose();
+      regOfficeCertMap.dispose();
       certificateBump.dispose();
       taxLedgerMap.dispose();
       calcScreenMap.dispose();
       laptopScreenMap.dispose();
       phoneScreenMap.dispose();
+      digitalCardMap.dispose();
       storefrontSignMap.dispose();
       gstInvoiceMap.dispose();
       licencePermitMap.dispose();

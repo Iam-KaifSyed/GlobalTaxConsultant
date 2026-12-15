@@ -186,9 +186,20 @@ export default function BusinessJourney() {
             </div>
           </div>
 
-          {/* Right 6 Cols: Open Sticky Space for Seamless Background 3D Rendering */}
-          <div className="pointer-events-none hidden lg:col-span-6 lg:block" aria-hidden="true">
-            <div className="sticky top-24 h-[calc(100vh-8rem)]" />
+          {/* Right 6 Cols: Interactive Sticky 360° Mouse-Drag Stage for Persistent 3D Icons */}
+          <div className="hidden lg:col-span-6 lg:block" aria-hidden="true">
+            <div
+              data-empire-drag-zone
+              className="sticky top-24 flex h-[calc(100vh-8rem)] cursor-grab select-none items-end justify-end pb-6 active:cursor-grabbing"
+            >
+              <span className="pointer-events-none inline-flex items-center gap-2 rounded-full border border-champagne/25 bg-midnight/65 px-3 py-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-muted-light backdrop-blur-md">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-champagne">
+                  <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+                  <path d="M21 3v5h-5" />
+                </svg>
+                Drag to rotate 360°
+              </span>
+            </div>
           </div>
         </div>
       </div>
