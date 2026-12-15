@@ -3172,12 +3172,13 @@ export function ImportExportDiorama({
 }
 
 /**
- * Stage 06: Swiggy & Zomato Onboarding — Smoked-Glass Partner Plaques & Titanium Smartphone
+ * Stage 06: Swiggy & Zomato Onboarding — Silver Smartphone with Bright Progressing UI,
+ * Original Swiggy Orange & Zomato Red App Icons, Orbiting Delivery Scooter, Takeaway Packaging & Green Progress Indicators
  */
 export function SwiggyZomatoDiorama({
   textures,
   animated,
-  accent = DEFAULT_ACCENT,
+  accent: _accent = DEFAULT_ACCENT,
 }: {
   textures: EmpireTextures;
   animated: boolean;
@@ -3186,13 +3187,38 @@ export function SwiggyZomatoDiorama({
   const swiggyRef = useRef<THREE.Group>(null!);
   const zomatoRef = useRef<THREE.Group>(null!);
   const pillRef = useRef<THREE.Group>(null!);
+  const packagingRef = useRef<THREE.Group>(null!);
+  const scooterRef = useRef<THREE.Group>(null!);
+  const progressFillRef = useRef<THREE.Mesh>(null!);
+  const stepDot0Ref = useRef<THREE.Mesh>(null!);
+  const stepDot1Ref = useRef<THREE.Mesh>(null!);
+  const stepDot2Ref = useRef<THREE.Mesh>(null!);
 
   const geos = useMemo(() => {
-    const phoneBody = createRoundedBoxGeo(0.46, 0.9, 0.026, 0.052, 0.005);
-    const tileBezel = createRoundedBoxGeo(0.41, 0.41, 0.024, 0.068, 0.005);
-    const tileFace = createRoundedBoxGeo(0.375, 0.375, 0.028, 0.058, 0.003);
-    const pillCard = createRoundedBoxGeo(0.46, 0.12, 0.018, 0.035, 0.004);
-    return { phoneBody, tileBezel, tileFace, pillCard };
+    const phoneBody = createRoundedBoxGeo(0.46, 0.9, 0.028, 0.054, 0.006, 4, 12);
+    const phoneBezel = createRoundedBoxGeo(0.432, 0.868, 0.006, 0.044, 0.002, 2, 10);
+    const tileBezel = createRoundedBoxGeo(0.405, 0.405, 0.024, 0.088, 0.006, 4, 12);
+    const tileFace = createRoundedBoxGeo(0.372, 0.372, 0.028, 0.076, 0.004, 3, 12);
+    const pillBezel = createRoundedBoxGeo(0.472, 0.138, 0.016, 0.042, 0.004, 3, 10);
+    const pillCard = createRoundedBoxGeo(0.45, 0.118, 0.02, 0.036, 0.004, 3, 10);
+    const bagBody = createRoundedBoxGeo(0.24, 0.27, 0.14, 0.012, 0.004, 3, 8);
+    const bagCuff = createRoundedBoxGeo(0.248, 0.036, 0.148, 0.008, 0.003, 2, 8);
+    const mealBox = createRoundedBoxGeo(0.145, 0.068, 0.12, 0.012, 0.0035, 3, 8);
+    const scooterBody = createRoundedBoxGeo(0.064, 0.052, 0.145, 0.018, 0.005, 3, 8);
+    const deliveryBox = createRoundedBoxGeo(0.066, 0.062, 0.072, 0.01, 0.003, 3, 8);
+    return {
+      phoneBody,
+      phoneBezel,
+      tileBezel,
+      tileFace,
+      pillBezel,
+      pillCard,
+      bagBody,
+      bagCuff,
+      mealBox,
+      scooterBody,
+      deliveryBox,
+    };
   }, []);
 
   useEffect(() => () => Object.values(geos).forEach((g) => g.dispose()), [geos]);
@@ -3200,106 +3226,390 @@ export function SwiggyZomatoDiorama({
   useFrame((state) => {
     if (!animated) return;
     const t = state.clock.elapsedTime;
+
+    // 1. Independent floating & gentle tilt for Swiggy & Zomato app icons
     if (swiggyRef.current) {
-      swiggyRef.current.position.y = 0.24 + Math.sin(t * 1.15) * 0.035;
-      swiggyRef.current.rotation.y = 0.26 + Math.sin(t * 0.6) * 0.06;
+      swiggyRef.current.position.y = 0.28 + Math.sin(t * 1.18 + 0.4) * 0.038;
+      swiggyRef.current.rotation.y = 0.26 + Math.sin(t * 0.62 + 0.2) * 0.085;
+      swiggyRef.current.rotation.z = -0.05 + Math.cos(t * 0.95) * 0.025;
     }
     if (zomatoRef.current) {
-      zomatoRef.current.position.y = 0.22 + Math.cos(t * 1.15) * 0.035;
-      zomatoRef.current.rotation.y = -0.26 + Math.cos(t * 0.6) * 0.06;
+      zomatoRef.current.position.y = 0.26 + Math.sin(t * 1.34 + 2.3) * 0.04;
+      zomatoRef.current.rotation.y = -0.26 + Math.cos(t * 0.58 + 1.5) * 0.085;
+      zomatoRef.current.rotation.z = 0.05 + Math.sin(t * 1.05 + 1.1) * 0.025;
     }
+
+    // 2. Green onboarding progress pill & takeaway packaging subtle float
     if (pillRef.current) {
-      pillRef.current.position.y = -0.34 + Math.sin(t * 1.3 + 1.2) * 0.026;
+      pillRef.current.position.y = -0.22 + Math.sin(t * 1.24 + 1.1) * 0.024;
+      pillRef.current.rotation.z = -0.03 + Math.sin(t * 0.72) * 0.015;
+    }
+    if (packagingRef.current) {
+      packagingRef.current.position.y = -0.25 + Math.sin(t * 1.08 + 2.0) * 0.02;
+      packagingRef.current.rotation.y = -0.28 + Math.cos(t * 0.65 + 0.9) * 0.03;
+    }
+
+    // 3. Progressing 3-step green onboarding animation on smartphone screen
+    const cycle = (t % 5.4) / 5.4;
+    const progress =
+      cycle < 0.78
+        ? THREE.MathUtils.smoothstep(cycle, 0.04, 0.72)
+        : 1 - THREE.MathUtils.smoothstep(cycle, 0.86, 0.98) * 0.88;
+
+    if (progressFillRef.current) {
+      const w = Math.max(0.02, progress * 0.312);
+      progressFillRef.current.scale.x = w / 0.312;
+      progressFillRef.current.position.x = -0.156 + w * 0.5;
+    }
+
+    const updateStepDot = (dot: THREE.Mesh | null, threshold: number) => {
+      if (!dot) return;
+      const active = progress >= threshold;
+      const mat = dot.material as THREE.MeshStandardMaterial;
+      mat.color.setHex(active ? 0x16b864 : 0xcbd5e1);
+      mat.emissive.setHex(active ? 0x129e54 : 0x000000);
+      mat.emissiveIntensity = active ? 0.45 : 0;
+      const pop = active ? 1 + 0.18 * Math.exp(-Math.abs(progress - threshold) * 14) : 0.88;
+      dot.scale.setScalar(pop);
+    };
+    updateStepDot(stepDot0Ref.current, 0.12);
+    updateStepDot(stepDot1Ref.current, 0.5);
+    updateStepDot(stepDot2Ref.current, 0.88);
+
+    // 4. Gently orbiting miniature food delivery scooter
+    if (scooterRef.current) {
+      const a = t * 0.56;
+      const rx = 0.72;
+      const rz = 0.44;
+      const x = Math.cos(a) * rx;
+      const z = 0.16 + Math.sin(a) * rz;
+      const vx = -rx * Math.sin(a);
+      const vz = rz * Math.cos(a);
+      scooterRef.current.position.set(x, -0.49 + Math.sin(t * 2.2) * 0.01, z);
+      scooterRef.current.rotation.y = Math.atan2(vx, vz);
+      scooterRef.current.rotation.z = 0.06;
     }
   });
 
   return (
     <group position={[0, -0.02, 0]}>
-      {/* Central Brushed-Titanium Smartphone with Live Partner Onboarding UI */}
-      <group position={[0, -0.04, 0.16]} rotation={[-0.08, 0.06, 0]}>
+      {/* Bright Neutral Studio Lighting local to Stage 06 (preserves original brand & packaging colours across all themes) */}
+      <pointLight position={[-0.7, 0.95, 1.55]} intensity={1.45} distance={4.2} color="#FFFBF2" />
+      <pointLight position={[0.95, -0.2, 1.4]} intensity={0.95} distance={3.8} color="#E6F2FF" />
+      <pointLight position={[0.0, 1.05, -0.55]} intensity={0.78} distance={3.4} color="#FFFFFF" />
+
+      {/* Central Realistic Brushed-Silver Smartphone with Bright Food-Delivery Onboarding UI */}
+      <group position={[0, 0.02, 0.12]} rotation={[-0.06, 0.05, 0]}>
         <mesh geometry={geos.phoneBody}>
           <meshStandardMaterial
-            color="#343942"
-            metalness={0.92}
-            roughness={0.22}
+            color="#DCE3EC"
+            metalness={0.86}
+            roughness={0.2}
             roughnessMap={textures.metalBrushRoughness}
             envMapIntensity={1.75}
           />
         </mesh>
-        <mesh position={[0, 0, 0.0142]}>
+        {/* Polished Silver Side Hardware Buttons */}
+        <mesh position={[0.233, 0.12, 0]}>
+          <boxGeometry args={[0.008, 0.09, 0.01]} />
+          <meshStandardMaterial color="#E8EEF5" metalness={0.9} roughness={0.16} />
+        </mesh>
+        <mesh position={[-0.233, 0.16, 0]}>
+          <boxGeometry args={[0.008, 0.065, 0.01]} />
+          <meshStandardMaterial color="#E8EEF5" metalness={0.9} roughness={0.16} />
+        </mesh>
+        <mesh position={[-0.233, 0.07, 0]}>
+          <boxGeometry args={[0.008, 0.065, 0.01]} />
+          <meshStandardMaterial color="#E8EEF5" metalness={0.9} roughness={0.16} />
+        </mesh>
+        {/* Rear Camera Module (for 360° turnaround) */}
+        <mesh position={[-0.12, 0.3, -0.017]}>
+          <boxGeometry args={[0.13, 0.14, 0.01]} />
+          <meshStandardMaterial color="#C8D2DF" metalness={0.85} roughness={0.22} />
+        </mesh>
+        <mesh position={[-0.145, 0.33, -0.023]} rotation={[Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[0.022, 0.022, 0.005, 16]} />
+          <meshStandardMaterial color="#1A2230" metalness={0.6} roughness={0.14} />
+        </mesh>
+        <mesh position={[-0.095, 0.27, -0.023]} rotation={[Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[0.022, 0.022, 0.005, 16]} />
+          <meshStandardMaterial color="#1A2230" metalness={0.6} roughness={0.14} />
+        </mesh>
+
+        {/* Slim Protective Display Bezel */}
+        <mesh geometry={geos.phoneBezel} position={[0, 0, 0.013]}>
+          <meshStandardMaterial color="#1A212D" roughness={0.28} metalness={0.35} />
+        </mesh>
+
+        {/* Bright Food-Delivery Interface Screen */}
+        <mesh position={[0, 0, 0.0162]}>
           <planeGeometry args={[0.415, 0.84]} />
           <meshStandardMaterial
             map={textures.onboardingPhoneMap}
             emissive="#FFFFFF"
             emissiveMap={textures.onboardingPhoneMap}
-            emissiveIntensity={0.78}
-            roughness={0.06}
+            emissiveIntensity={0.44}
+            roughness={0.08}
           />
         </mesh>
-        {/* Subtle Glass Reflection Sheet */}
-        <mesh position={[0, 0, 0.015]}>
+
+        {/* Animated Green Onboarding Progress Bar & Step Indicators on Screen */}
+        <mesh position={[0, -0.131, 0.0168]}>
+          <planeGeometry args={[0.312, 0.014]} />
+          <meshBasicMaterial color="#E2E8F0" />
+        </mesh>
+        <mesh ref={progressFillRef} position={[0, -0.131, 0.0171]}>
+          <planeGeometry args={[0.312, 0.014]} />
+          <meshStandardMaterial color="#16B864" emissive="#129E54" emissiveIntensity={0.45} roughness={0.22} />
+        </mesh>
+        <mesh ref={stepDot0Ref} position={[-0.12, -0.0935, 0.0172]}>
+          <circleGeometry args={[0.018, 20]} />
+          <meshStandardMaterial color="#16B864" emissive="#129E54" emissiveIntensity={0.45} roughness={0.2} />
+        </mesh>
+        <mesh ref={stepDot1Ref} position={[0, -0.0935, 0.0172]}>
+          <circleGeometry args={[0.018, 20]} />
+          <meshStandardMaterial color="#16B864" emissive="#129E54" emissiveIntensity={0.45} roughness={0.2} />
+        </mesh>
+        <mesh ref={stepDot2Ref} position={[0.12, -0.0935, 0.0172]}>
+          <circleGeometry args={[0.018, 20]} />
+          <meshStandardMaterial color="#16B864" emissive="#129E54" emissiveIntensity={0.45} roughness={0.2} />
+        </mesh>
+
+        {/* Glossy Tempered Glass Reflection Sheet */}
+        <mesh position={[0, 0, 0.0178]}>
           <planeGeometry args={[0.418, 0.844]} />
-          <meshStandardMaterial color="#FFFFFF" transparent opacity={0.04} roughness={0.04} metalness={0.2} envMapIntensity={2.0} />
+          <meshPhysicalMaterial
+            color="#FFFFFF"
+            transparent
+            opacity={0.06}
+            roughness={0.05}
+            metalness={0.1}
+            clearcoat={0.95}
+            envMapIntensity={1.9}
+          />
         </mesh>
       </group>
 
-      {/* Precision Anodized Swiggy Partner Plaque (Left) */}
-      <group ref={swiggyRef} position={[-0.5, 0.24, 0.34]} rotation={[0.06, 0.26, -0.06]}>
+      {/* Floating Glossy Swiggy Orange App Icon (Upper-Left) */}
+      <group ref={swiggyRef} position={[-0.53, 0.28, 0.3]} rotation={[0.06, 0.26, -0.05]}>
         <mesh geometry={geos.tileBezel}>
-          <meshStandardMaterial color={accent.ringPrimary} metalness={0.92} roughness={0.2} envMapIntensity={1.75} />
+          <meshPhysicalMaterial color="#EEF2F7" metalness={0.48} roughness={0.18} clearcoat={0.75} envMapIntensity={1.6} />
         </mesh>
         <mesh geometry={geos.tileFace} position={[0, 0, 0.003]}>
-          <meshStandardMaterial color="#B54E0C" roughness={0.34} metalness={0.18} />
+          <meshPhysicalMaterial
+            color="#FC8019"
+            roughness={0.16}
+            metalness={0.06}
+            clearcoat={0.92}
+            clearcoatRoughness={0.11}
+            envMapIntensity={1.55}
+          />
         </mesh>
-        <mesh position={[0, 0, 0.018]}>
-          <planeGeometry args={[0.35, 0.35]} />
+        <mesh position={[0, 0, 0.0178]}>
+          <planeGeometry args={[0.342, 0.342]} />
           <meshStandardMaterial
             map={textures.swiggyTileMap}
             emissive="#FFFFFF"
             emissiveMap={textures.swiggyTileMap}
-            emissiveIntensity={0.2}
+            emissiveIntensity={0.18}
+            roughness={0.14}
+          />
+        </mesh>
+        <mesh position={[0, 0, -0.0145]} rotation={[0, Math.PI, 0]}>
+          <planeGeometry args={[0.342, 0.342]} />
+          <meshStandardMaterial
+            map={textures.swiggyTileMap}
+            emissive="#FFFFFF"
+            emissiveMap={textures.swiggyTileMap}
+            emissiveIntensity={0.14}
             roughness={0.18}
           />
         </mesh>
       </group>
 
-      {/* Precision Anodized Zomato Partner Plaque (Right) */}
-      <group ref={zomatoRef} position={[0.5, 0.22, 0.34]} rotation={[0.06, -0.26, 0.06]}>
+      {/* Floating Glossy Zomato Crimson-Red App Icon (Upper-Right) */}
+      <group ref={zomatoRef} position={[0.53, 0.26, 0.3]} rotation={[0.06, -0.26, 0.05]}>
         <mesh geometry={geos.tileBezel}>
-          <meshStandardMaterial color={accent.ringPrimary} metalness={0.92} roughness={0.2} envMapIntensity={1.75} />
+          <meshPhysicalMaterial color="#EEF2F7" metalness={0.48} roughness={0.18} clearcoat={0.75} envMapIntensity={1.6} />
         </mesh>
         <mesh geometry={geos.tileFace} position={[0, 0, 0.003]}>
-          <meshStandardMaterial color="#981A26" roughness={0.34} metalness={0.18} />
+          <meshPhysicalMaterial
+            color="#E23744"
+            roughness={0.16}
+            metalness={0.06}
+            clearcoat={0.92}
+            clearcoatRoughness={0.11}
+            envMapIntensity={1.55}
+          />
         </mesh>
-        <mesh position={[0, 0, 0.018]}>
-          <planeGeometry args={[0.35, 0.35]} />
+        <mesh position={[0, 0, 0.0178]}>
+          <planeGeometry args={[0.342, 0.342]} />
           <meshStandardMaterial
             map={textures.zomatoTileMap}
             emissive="#FFFFFF"
             emissiveMap={textures.zomatoTileMap}
-            emissiveIntensity={0.2}
+            emissiveIntensity={0.18}
+            roughness={0.14}
+          />
+        </mesh>
+        <mesh position={[0, 0, -0.0145]} rotation={[0, Math.PI, 0]}>
+          <planeGeometry args={[0.342, 0.342]} />
+          <meshStandardMaterial
+            map={textures.zomatoTileMap}
+            emissive="#FFFFFF"
+            emissiveMap={textures.zomatoTileMap}
+            emissiveIntensity={0.14}
             roughness={0.18}
           />
         </mesh>
       </group>
 
-      {/* Supporting Smoked-Glass Onboarding Status Plaque */}
-      <group ref={pillRef} position={[-0.46, -0.34, 0.42]} rotation={[0.04, 0.18, -0.04]}>
+      {/* Bright Silver & White Green Onboarding Progress Indicator Pill (Lower-Left) */}
+      <group ref={pillRef} position={[-0.48, -0.22, 0.3]} rotation={[0.04, 0.2, -0.03]}>
+        <mesh geometry={geos.pillBezel} position={[0, 0, -0.003]}>
+          <meshStandardMaterial color="#D4DCE6" metalness={0.85} roughness={0.2} envMapIntensity={1.6} />
+        </mesh>
         <mesh geometry={geos.pillCard}>
-          <meshStandardMaterial color="#141A24" metalness={0.78} roughness={0.24} />
+          <meshPhysicalMaterial color="#F8FAFC" roughness={0.22} metalness={0.04} clearcoat={0.72} envMapIntensity={1.3} />
         </mesh>
-        <mesh position={[-0.14, 0, 0.012]}>
-          <circleGeometry args={[0.026, 20]} />
-          <meshStandardMaterial color="#3B9C76" emissive="#2B805F" emissiveIntensity={0.35} />
+        {/* 3 Glowing Green Milestone Indicators */}
+        {[-0.145, -0.085, -0.025].map((xPos, idx) => (
+          <mesh key={idx} position={[xPos, 0.016, 0.012]}>
+            <circleGeometry args={[0.019, 20]} />
+            <meshStandardMaterial color="#16B864" emissive="#129E54" emissiveIntensity={0.48} roughness={0.2} />
+          </mesh>
+        ))}
+        {/* Emerald-Green Progress Bar */}
+        <mesh position={[0.09, 0.016, 0.0115]}>
+          <boxGeometry args={[0.16, 0.018, 0.004]} />
+          <meshStandardMaterial color="#16B864" emissive="#129E54" emissiveIntensity={0.35} roughness={0.24} />
         </mesh>
-        <mesh position={[0.05, 0.016, 0.011]}>
-          <boxGeometry args={[0.24, 0.016, 0.004]} />
-          <meshStandardMaterial color={accent.accentBright} metalness={0.9} roughness={0.2} />
+        {/* Clean Slate Sub-bar */}
+        <mesh position={[0.01, -0.022, 0.0115]}>
+          <boxGeometry args={[0.32, 0.012, 0.004]} />
+          <meshStandardMaterial color="#CBD5E1" roughness={0.35} />
         </mesh>
-        <mesh position={[0.02, -0.018, 0.011]}>
-          <boxGeometry args={[0.18, 0.012, 0.004]} />
-          <meshStandardMaterial color="#AEB9C7" roughness={0.35} />
+      </group>
+
+      {/* Takeaway Packaging: Kraft Carrier Bag, Sealed Meal Box & Beverage Cup (Lower-Right) */}
+      <group ref={packagingRef} position={[0.48, -0.25, 0.26]} rotation={[0.06, -0.28, 0]}>
+        {/* Soft Contact Shadow */}
+        <mesh position={[-0.04, -0.145, 0.02]} rotation={[-Math.PI / 2, 0, 0]}>
+          <planeGeometry args={[0.42, 0.28]} />
+          <meshBasicMaterial map={textures.stampShadowMap} transparent opacity={0.14} depthWrite={false} />
         </mesh>
+
+        {/* Kraft Paper Takeaway Bag */}
+        <mesh geometry={geos.bagBody}>
+          <meshStandardMaterial
+            map={textures.kraftCardboardMap}
+            bumpMap={textures.paperFiberBump}
+            bumpScale={0.003}
+            roughness={0.84}
+            metalness={0.02}
+            envMapIntensity={0.95}
+          />
+        </mesh>
+        {/* Folded Top Cuff */}
+        <mesh geometry={geos.bagCuff} position={[0, 0.125, 0]}>
+          <meshStandardMaterial color="#C89868" bumpMap={textures.paperFiberBump} bumpScale={0.0025} roughness={0.84} />
+        </mesh>
+        {/* Twin Kraft Rope Handles */}
+        <mesh position={[0, 0.142, 0.036]}>
+          <torusGeometry args={[0.046, 0.0055, 8, 20, Math.PI]} />
+          <meshStandardMaterial color="#9C7148" roughness={0.85} />
+        </mesh>
+        <mesh position={[0, 0.142, -0.036]}>
+          <torusGeometry args={[0.046, 0.0055, 8, 20, Math.PI]} />
+          <meshStandardMaterial color="#9C7148" roughness={0.85} />
+        </mesh>
+        {/* Green Freshness / Tamper-Proof Bag Seal Sticker */}
+        <mesh position={[0, 0.118, 0.075]}>
+          <boxGeometry args={[0.075, 0.032, 0.004]} />
+          <meshStandardMaterial color="#16B864" roughness={0.35} />
+        </mesh>
+
+        {/* Sealed Molded Takeaway Meal Box */}
+        <group position={[-0.17, -0.1, 0.065]} rotation={[0, 0.22, 0]}>
+          <mesh geometry={geos.mealBox}>
+            <meshPhysicalMaterial color="#FAF7F0" roughness={0.32} clearcoat={0.45} envMapIntensity={1.2} />
+          </mesh>
+          <mesh position={[0, 0.004, 0]}>
+            <boxGeometry args={[0.044, 0.071, 0.124]} />
+            <meshStandardMaterial color="#FC8019" roughness={0.34} />
+          </mesh>
+        </group>
+
+        {/* Takeaway Beverage Cup with Lid & Orange Sleeve */}
+        <group position={[-0.08, -0.085, 0.115]}>
+          <mesh>
+            <cylinderGeometry args={[0.032, 0.024, 0.096, 18]} />
+            <meshStandardMaterial color="#F8F5EE" roughness={0.55} />
+          </mesh>
+          <mesh>
+            <cylinderGeometry args={[0.0305, 0.0265, 0.042, 18]} />
+            <meshStandardMaterial color="#FC8019" roughness={0.45} />
+          </mesh>
+          <mesh position={[0, 0.052, 0]}>
+            <cylinderGeometry args={[0.034, 0.034, 0.012, 18]} />
+            <meshPhysicalMaterial color="#FFFFFF" roughness={0.22} clearcoat={0.6} />
+          </mesh>
+        </group>
+      </group>
+
+      {/* Gently Orbiting Miniature Food Delivery Scooter */}
+      <group ref={scooterRef} position={[0.72 * Math.cos(0.95), -0.49, 0.16 + 0.44 * Math.sin(0.95)]} rotation={[0, Math.atan2(-0.72 * Math.sin(0.95), 0.44 * Math.cos(0.95)), 0.06]}>
+        {/* Soft Shadow Disc Under Scooter */}
+        <mesh position={[0, -0.042, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <planeGeometry args={[0.16, 0.24]} />
+          <meshBasicMaterial map={textures.stampShadowMap} transparent opacity={0.16} depthWrite={false} />
+        </mesh>
+
+        {/* Glossy Pearl-White Scooter Chassis */}
+        <mesh geometry={geos.scooterBody}>
+          <meshPhysicalMaterial color="#F8FAFC" roughness={0.18} metalness={0.12} clearcoat={0.85} envMapIntensity={1.5} />
+        </mesh>
+        {/* Vibrant Orange Front Apron & Mudguard */}
+        <mesh position={[0, 0.016, 0.062]} rotation={[-0.24, 0, 0]}>
+          <boxGeometry args={[0.046, 0.068, 0.02]} />
+          <meshPhysicalMaterial color="#FC8019" roughness={0.18} clearcoat={0.85} envMapIntensity={1.5} />
+        </mesh>
+        {/* Chrome Handlebar Stem & Grips */}
+        <mesh position={[0, 0.062, 0.048]} rotation={[0, 0, Math.PI / 2]}>
+          <cylinderGeometry args={[0.005, 0.005, 0.072, 10]} />
+          <meshStandardMaterial color="#DCE3EE" metalness={0.92} roughness={0.16} />
+        </mesh>
+        {/* Warm Glowing Circular Headlight */}
+        <mesh position={[0, 0.05, 0.062]} rotation={[Math.PI / 2, 0, 0]}>
+          <cylinderGeometry args={[0.011, 0.011, 0.01, 14]} />
+          <meshStandardMaterial color="#FFF6D6" emissive="#FFE18C" emissiveIntensity={0.95} roughness={0.15} />
+        </mesh>
+        {/* Contoured Charcoal Seat */}
+        <mesh position={[0, 0.03, -0.01]}>
+          <boxGeometry args={[0.046, 0.016, 0.062]} />
+          <meshStandardMaterial color="#252C38" roughness={0.55} />
+        </mesh>
+        {/* Rear Insulated Food Delivery Box (Zomato Red + White Lid) */}
+        <mesh geometry={geos.deliveryBox} position={[0, 0.056, -0.066]}>
+          <meshPhysicalMaterial color="#E23744" roughness={0.2} clearcoat={0.82} envMapIntensity={1.5} />
+        </mesh>
+        <mesh position={[0, 0.088, -0.066]}>
+          <boxGeometry args={[0.068, 0.01, 0.074]} />
+          <meshStandardMaterial color="#FFFFFF" roughness={0.25} />
+        </mesh>
+        {/* Front & Rear Wheels with Brushed Silver Hubs */}
+        {[0.056, -0.056].map((zWheel, idx) => (
+          <group key={idx} position={[0, -0.022, zWheel]} rotation={[0, 0, Math.PI / 2]}>
+            <mesh>
+              <cylinderGeometry args={[0.022, 0.022, 0.018, 16]} />
+              <meshStandardMaterial color="#1E242D" roughness={0.65} />
+            </mesh>
+            <mesh>
+              <cylinderGeometry args={[0.012, 0.012, 0.02, 12]} />
+              <meshStandardMaterial color="#DCE3EE" metalness={0.9} roughness={0.18} />
+            </mesh>
+          </group>
+        ))}
       </group>
     </group>
   );

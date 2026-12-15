@@ -1683,147 +1683,213 @@ export function createEmpireTextures(
   kraftCardboardMap.anisotropy = anisoMain;
 
   // ---------------------------------------------------------------------------
-  // 6G. Swiggy & Zomato Sleek Smoked-Glass Partner Plaques + Onboarding Phone UI (Stage 06)
+  // 6G. Swiggy & Zomato Original Brand Icons + Bright Onboarding Phone UI (Stage 06)
   // ---------------------------------------------------------------------------
   const tileSize = Math.round(256 * s);
+
+  // Swiggy Orange (#FC8019) App Icon with White Pin & Negative-Space S-Curve Mark
   const [swCan, swCtx] = makeCanvas(tileSize, tileSize);
   const swGrad = swCtx.createLinearGradient(0, 0, tileSize, tileSize);
-  swGrad.addColorStop(0, '#DF6A1A');
-  swGrad.addColorStop(1, '#B54E0C');
+  swGrad.addColorStop(0, '#FF8F29');
+  swGrad.addColorStop(0.55, '#FC8019');
+  swGrad.addColorStop(1, '#EC6E0B');
   swCtx.fillStyle = swGrad;
   swCtx.fillRect(0, 0, tileSize, tileSize);
-  swCtx.fillStyle = '#FAF7F0';
+
+  // Outer white teardrop location-pin mark
+  const cx = tileSize * 0.5;
+  const cy = tileSize * 0.36;
+  const pr = tileSize * 0.205;
+  swCtx.fillStyle = '#FFFFFF';
   swCtx.beginPath();
-  swCtx.arc(tileSize * 0.5, tileSize * 0.39, tileSize * 0.19, Math.PI, 0);
-  swCtx.quadraticCurveTo(tileSize * 0.69, tileSize * 0.56, tileSize * 0.5, tileSize * 0.74);
-  swCtx.quadraticCurveTo(tileSize * 0.31, tileSize * 0.56, tileSize * 0.5, tileSize * 0.39);
+  swCtx.arc(cx, cy, pr, Math.PI * 1.05, -Math.PI * 0.05);
+  swCtx.bezierCurveTo(
+    cx + pr * 1.02,
+    cy + pr * 0.72,
+    cx + pr * 0.25,
+    cy + pr * 1.25,
+    cx,
+    tileSize * 0.71,
+  );
+  swCtx.bezierCurveTo(
+    cx - pr * 0.25,
+    cy + pr * 1.25,
+    cx - pr * 1.02,
+    cy + pr * 0.72,
+    cx - pr * 0.99,
+    cy - pr * 0.14,
+  );
+  swCtx.closePath();
   swCtx.fill();
-  swCtx.fillStyle = '#C95A10';
+
+  // Signature negative-space flowing 'S' inside the Swiggy pin
+  swCtx.strokeStyle = '#FC8019';
+  swCtx.lineCap = 'round';
+  swCtx.lineWidth = Math.max(4, 15 * s);
   swCtx.beginPath();
-  swCtx.arc(tileSize * 0.5, tileSize * 0.39, tileSize * 0.072, 0, Math.PI * 2);
-  swCtx.fill();
-  swCtx.fillStyle = '#FAF7F0';
+  swCtx.moveTo(cx + pr * 0.54, cy - pr * 0.34);
+  swCtx.bezierCurveTo(
+    cx - pr * 0.48,
+    cy - pr * 0.42,
+    cx - pr * 0.46,
+    cy + pr * 0.1,
+    cx + pr * 0.02,
+    cy + pr * 0.12,
+  );
+  swCtx.bezierCurveTo(
+    cx + pr * 0.48,
+    cy + pr * 0.14,
+    cx + pr * 0.44,
+    cy + pr * 0.62,
+    cx - pr * 0.32,
+    cy + pr * 0.62,
+  );
+  swCtx.stroke();
+
+  swCtx.fillStyle = '#FFFFFF';
   swCtx.textAlign = 'center';
-  swCtx.font = `800 ${Math.round(26 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
-  swCtx.fillText('SWIGGY', tileSize * 0.5, tileSize * 0.89);
+  swCtx.font = `800 ${Math.round(30 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
+  swCtx.fillText('Swiggy', cx, tileSize * 0.875);
 
   const swiggyTileMap = new THREE.CanvasTexture(swCan);
   swiggyTileMap.colorSpace = THREE.SRGBColorSpace;
-  swiggyTileMap.anisotropy = 2;
+  swiggyTileMap.anisotropy = anisoMain;
 
+  // Zomato Crimson-Red (#E23744) App Icon with Crisp Italic Wordmark
   const [zmCan, zmCtx] = makeCanvas(tileSize, tileSize);
   const zmGrad = zmCtx.createLinearGradient(0, 0, tileSize, tileSize);
-  zmGrad.addColorStop(0, '#C82D3A');
-  zmGrad.addColorStop(1, '#981A26');
+  zmGrad.addColorStop(0, '#EF4552');
+  zmGrad.addColorStop(0.55, '#E23744');
+  zmGrad.addColorStop(1, '#CB202D');
   zmCtx.fillStyle = zmGrad;
   zmCtx.fillRect(0, 0, tileSize, tileSize);
-  zmCtx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
-  zmCtx.lineWidth = Math.max(2, 3.5 * s);
-  zmCtx.beginPath();
-  zmCtx.arc(tileSize * 0.5, tileSize * 0.42, tileSize * 0.24, 0, Math.PI * 2);
-  zmCtx.stroke();
-  zmCtx.fillStyle = '#FAF7F0';
+
+  zmCtx.fillStyle = '#FFFFFF';
   zmCtx.textAlign = 'center';
-  zmCtx.font = `italic 900 ${Math.round(74 * s)}px Georgia, serif`;
-  zmCtx.fillText('Z', tileSize * 0.5, tileSize * 0.52);
-  zmCtx.font = `italic 800 ${Math.round(28 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
-  zmCtx.fillText('zomato', tileSize * 0.5, tileSize * 0.88);
+  zmCtx.font = `italic 900 ${Math.round(52 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
+  zmCtx.fillText('zomato', tileSize * 0.5, tileSize * 0.56);
+
+  zmCtx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+  zmCtx.lineWidth = Math.max(1.5, 3 * s);
+  zmCtx.beginPath();
+  zmCtx.moveTo(tileSize * 0.24, tileSize * 0.66);
+  zmCtx.lineTo(tileSize * 0.76, tileSize * 0.66);
+  zmCtx.stroke();
 
   const zomatoTileMap = new THREE.CanvasTexture(zmCan);
   zomatoTileMap.colorSpace = THREE.SRGBColorSpace;
-  zomatoTileMap.anisotropy = 2;
+  zomatoTileMap.anisotropy = anisoMain;
 
-  // Onboarding Phone UI Texture
+  // Bright Food-Delivery Onboarding Phone UI Texture
   const [obCan, obCtx] = makeCanvas(phW, phH);
-  obCtx.fillStyle = '#0B0F16';
+  const obBg = obCtx.createLinearGradient(0, 0, 0, phH);
+  obBg.addColorStop(0, '#FFFFFF');
+  obBg.addColorStop(1, '#F1F5F9');
+  obCtx.fillStyle = obBg;
   obCtx.fillRect(0, 0, phW, phH);
-  obCtx.fillStyle = '#04060A';
-  drawRoundRect(obCtx, phW * 0.32, 22 * s, phW * 0.36, 26 * s, 13 * s);
+
+  // Subtle Dynamic Island pill
+  obCtx.fillStyle = '#0F172A';
+  drawRoundRect(obCtx, phW * 0.33, 20 * s, phW * 0.34, 24 * s, 12 * s);
   obCtx.fill();
 
+  // Top Header + Emerald Setup Badge
   obCtx.textAlign = 'left';
-  obCtx.fillStyle = '#D9C28E';
-  obCtx.font = `700 ${Math.round(18 * s)}px monospace`;
-  obCtx.fillText('PARTNER ONBOARDING', 36 * s, 108 * s);
+  obCtx.fillStyle = '#0F172A';
+  obCtx.font = `800 ${Math.round(21 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
+  obCtx.fillText('DELIVERY ONBOARDING', 32 * s, 96 * s);
 
-  // Swiggy Partner Row Card
-  obCtx.fillStyle = '#141B26';
-  drawRoundRect(obCtx, 32 * s, 140 * s, phW - 64 * s, 175 * s, 20 * s);
+  obCtx.fillStyle = '#DCFCE7';
+  drawRoundRect(obCtx, 32 * s, 110 * s, 196 * s, 30 * s, 15 * s);
   obCtx.fill();
-  obCtx.strokeStyle = 'rgba(223, 106, 26, 0.72)';
+  obCtx.fillStyle = '#0F9D58';
+  obCtx.font = `800 ${Math.round(13.5 * s)}px monospace`;
+  obCtx.fillText('● INDEPENDENT SETUP', 46 * s, 130 * s);
+
+  // Swiggy Orange Listing Card
+  obCtx.fillStyle = '#FFFFFF';
+  drawRoundRect(obCtx, 30 * s, 162 * s, phW - 60 * s, 158 * s, 20 * s);
+  obCtx.fill();
+  obCtx.strokeStyle = 'rgba(252, 128, 25, 0.45)';
   obCtx.lineWidth = 2.5 * s;
   obCtx.stroke();
-  obCtx.fillStyle = '#D66316';
-  drawRoundRect(obCtx, 52 * s, 166 * s, 68 * s, 68 * s, 16 * s);
+  obCtx.fillStyle = '#FC8019';
+  drawRoundRect(obCtx, 50 * s, 186 * s, 66 * s, 66 * s, 16 * s);
   obCtx.fill();
   obCtx.fillStyle = '#FFFFFF';
-  obCtx.font = `800 ${Math.round(34 * s)}px sans-serif`;
-  obCtx.textAlign = 'center';
-  obCtx.fillText('S', 86 * s, 212 * s);
-  obCtx.textAlign = 'left';
-  obCtx.fillStyle = '#F6F3EC';
-  obCtx.font = `700 ${Math.round(26 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
-  obCtx.fillText('Swiggy Partner', 138 * s, 198 * s);
-  obCtx.fillStyle = '#62B88B';
-  obCtx.font = `700 ${Math.round(17 * s)}px monospace`;
-  obCtx.fillText('FSSAI & MENU ✓', 138 * s, 232 * s);
-  obCtx.fillStyle = '#A8B3C2';
-  obCtx.font = `600 ${Math.round(16 * s)}px sans-serif`;
-  obCtx.fillText('Outlet KYC Approved', 54 * s, 286 * s);
-
-  // Zomato Partner Row Card
-  obCtx.fillStyle = '#141B26';
-  drawRoundRect(obCtx, 32 * s, 344 * s, phW - 64 * s, 175 * s, 20 * s);
+  obCtx.beginPath();
+  obCtx.arc(83 * s, 212 * s, 14 * s, Math.PI, 0);
+  obCtx.lineTo(83 * s, 238 * s);
+  obCtx.closePath();
   obCtx.fill();
-  obCtx.strokeStyle = 'rgba(200, 45, 58, 0.72)';
+  obCtx.textAlign = 'left';
+  obCtx.fillStyle = '#0F172A';
+  obCtx.font = `800 ${Math.round(24 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
+  obCtx.fillText('Swiggy Listing', 134 * s, 216 * s);
+  obCtx.fillStyle = '#0F9D58';
+  obCtx.font = `700 ${Math.round(15.5 * s)}px monospace`;
+  obCtx.fillText('FSSAI & MENU READY ✓', 134 * s, 246 * s);
+  obCtx.fillStyle = '#64748B';
+  obCtx.font = `600 ${Math.round(15 * s)}px sans-serif`;
+  obCtx.fillText('Storefront & Packaging Verified', 50 * s, 294 * s);
+
+  // Zomato Red Listing Card
+  obCtx.fillStyle = '#FFFFFF';
+  drawRoundRect(obCtx, 30 * s, 340 * s, phW - 60 * s, 158 * s, 20 * s);
+  obCtx.fill();
+  obCtx.strokeStyle = 'rgba(226, 55, 68, 0.45)';
   obCtx.lineWidth = 2.5 * s;
   obCtx.stroke();
-  obCtx.fillStyle = '#B82834';
-  drawRoundRect(obCtx, 52 * s, 370 * s, 68 * s, 68 * s, 16 * s);
+  obCtx.fillStyle = '#E23744';
+  drawRoundRect(obCtx, 50 * s, 364 * s, 66 * s, 66 * s, 16 * s);
   obCtx.fill();
   obCtx.fillStyle = '#FFFFFF';
-  obCtx.font = `italic 900 ${Math.round(36 * s)}px Georgia, serif`;
+  obCtx.font = `italic 900 ${Math.round(22 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
   obCtx.textAlign = 'center';
-  obCtx.fillText('Z', 86 * s, 417 * s);
+  obCtx.fillText('zomato', 83 * s, 404 * s);
   obCtx.textAlign = 'left';
-  obCtx.fillStyle = '#F6F3EC';
-  obCtx.font = `700 ${Math.round(26 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
-  obCtx.fillText('Zomato Partner', 138 * s, 402 * s);
-  obCtx.fillStyle = '#62B88B';
-  obCtx.font = `700 ${Math.round(17 * s)}px monospace`;
-  obCtx.fillText('LISTING ACTIVE ✓', 138 * s, 436 * s);
-  obCtx.fillStyle = '#A8B3C2';
-  obCtx.font = `600 ${Math.round(16 * s)}px sans-serif`;
-  obCtx.fillText('GST & Bank Linked', 54 * s, 490 * s);
+  obCtx.fillStyle = '#0F172A';
+  obCtx.font = `800 ${Math.round(24 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
+  obCtx.fillText('Zomato Listing', 134 * s, 394 * s);
+  obCtx.fillStyle = '#0F9D58';
+  obCtx.font = `700 ${Math.round(15.5 * s)}px monospace`;
+  obCtx.fillText('GST & BANK LINKED ✓', 134 * s, 424 * s);
+  obCtx.fillStyle = '#64748B';
+  obCtx.font = `600 ${Math.round(15 * s)}px sans-serif`;
+  obCtx.fillText('Catalogue & Tax Profile Synced', 50 * s, 472 * s);
 
-  // Checklist progress bar
-  obCtx.fillStyle = '#141B26';
-  drawRoundRect(obCtx, 32 * s, 554 * s, phW - 64 * s, 190 * s, 20 * s);
+  // White Onboarding Progress Card (with space for animated 3D green step dots & progress bar)
+  obCtx.fillStyle = '#FFFFFF';
+  drawRoundRect(obCtx, 30 * s, 522 * s, phW - 60 * s, 246 * s, 20 * s);
   obCtx.fill();
-  obCtx.fillStyle = '#D9C28E';
-  obCtx.font = `700 ${Math.round(18 * s)}px monospace`;
-  obCtx.fillText('ONBOARDING: 100%', 54 * s, 604 * s);
-  obCtx.fillStyle = '#222C3B';
-  drawRoundRect(obCtx, 54 * s, 630 * s, phW - 108 * s, 22 * s, 11 * s);
-  obCtx.fill();
-  obCtx.fillStyle = '#C6A15B';
-  drawRoundRect(obCtx, 54 * s, 630 * s, phW - 108 * s, 22 * s, 11 * s);
-  obCtx.fill();
-  obCtx.fillStyle = '#A8B3C2';
-  obCtx.font = `600 ${Math.round(17 * s)}px sans-serif`;
-  obCtx.fillText('Ready for Live Orders', 54 * s, 696 * s);
+  obCtx.strokeStyle = '#E2E8F0';
+  obCtx.lineWidth = 2 * s;
+  obCtx.stroke();
 
-  obCtx.fillStyle = '#C6A15B';
-  drawRoundRect(obCtx, 36 * s, 825 * s, phW - 72 * s, 86 * s, 22 * s);
-  obCtx.fill();
-  obCtx.fillStyle = '#0B0F16';
-  obCtx.font = `700 ${Math.round(22 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
+  obCtx.fillStyle = '#0F172A';
+  obCtx.font = `800 ${Math.round(17 * s)}px monospace`;
+  obCtx.fillText('ONBOARDING PROGRESS', 52 * s, 568 * s);
+
+  // Step labels aligned with 3D green indicator dots at x = 108*s, 256*s, 404*s
   obCtx.textAlign = 'center';
-  obCtx.fillText('GO LIVE ON APPS', phW * 0.5, 876 * s);
+  obCtx.fillStyle = '#334155';
+  obCtx.font = `700 ${Math.round(14 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
+  obCtx.fillText('1. Docs', 108 * s, 728 * s);
+  obCtx.fillText('2. Menu', 256 * s, 728 * s);
+  obCtx.fillText('3. Live', 404 * s, 728 * s);
+
+  // Bottom Emerald-Green Action Pill
+  obCtx.fillStyle = '#16B864';
+  drawRoundRect(obCtx, 34 * s, 822 * s, phW - 68 * s, 86 * s, 22 * s);
+  obCtx.fill();
+  obCtx.fillStyle = '#FFFFFF';
+  obCtx.font = `800 ${Math.round(22 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
+  obCtx.textAlign = 'center';
+  obCtx.fillText('GO LIVE ON APPS', phW * 0.5, 873 * s);
 
   const onboardingPhoneMap = new THREE.CanvasTexture(obCan);
   onboardingPhoneMap.colorSpace = THREE.SRGBColorSpace;
-  onboardingPhoneMap.anisotropy = 2;
+  onboardingPhoneMap.anisotropy = anisoMain;
 
   // ---------------------------------------------------------------------------
   // 7. Architectural Basalt Plinth Compass Paving (Selective Accent Rings)
