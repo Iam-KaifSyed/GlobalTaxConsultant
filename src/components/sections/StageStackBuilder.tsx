@@ -3,9 +3,10 @@ import { Check, FileText, Layers } from 'lucide-react';
 import { services } from '../../lib/services';
 import { prefillEnquiry } from './ServicesExplorer';
 import WhatsAppIcon from '../ui/WhatsAppIcon';
+import { ServiceStageIcon, StageVisualPreview, type PlannerPresetId } from './StageVisualPreview';
 
 interface StagePreset {
-  id: string;
+  id: PlannerPresetId;
   label: string;
   subtitle: string;
   recommendedSlugs: string[];
@@ -150,7 +151,16 @@ export default function StageStackBuilder({ waReady, waBaseUrl }: Props) {
             })}
           </div>
 
-          <p className="mt-4 text-sm text-muted-light">{currentPreset.subtitle}</p>
+          <div className="mt-5 flex flex-col items-start justify-between gap-4 rounded-2xl border border-champagne/20 bg-midnight/65 p-4 sm:flex-row sm:items-center">
+            <div>
+              <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-champagne">
+                Selected Stage Stack
+              </p>
+              <h3 className="mt-1 font-display text-lg font-bold text-ivory">{currentPreset.label}</h3>
+              <p className="mt-0.5 text-sm text-muted-light">{currentPreset.subtitle}</p>
+            </div>
+            <StageVisualPreview presetId={currentPreset.id} />
+          </div>
 
           <div className="mt-7 grid gap-8 lg:grid-cols-12">
             {/* Left: Interactive Service Toggles */}
@@ -167,13 +177,16 @@ export default function StageStackBuilder({ waReady, waBaseUrl }: Props) {
                       type="button"
                       onClick={() => toggleService(s.slug)}
                       aria-pressed={checked}
-                      className={`flex min-h-[52px] items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left transition-all ${
+                      className={`flex min-h-[56px] items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left transition-all ${
                         checked
                           ? 'border-champagne bg-champagne/15 text-ivory'
                           : 'border-dark-border bg-midnight/60 text-muted-light hover:border-champagne/40 hover:text-ivory'
                       }`}
                     >
-                      <span className="text-sm font-semibold leading-tight">{s.shortTitle}</span>
+                      <span className="flex min-w-0 items-center gap-2.5">
+                        <ServiceStageIcon slug={s.slug} />
+                        <span className="text-sm font-semibold leading-tight">{s.shortTitle}</span>
+                      </span>
                       <span
                         className={`grid h-5 w-5 shrink-0 place-items-center rounded-md border ${
                           checked

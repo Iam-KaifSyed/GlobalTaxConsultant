@@ -11,12 +11,14 @@ import { createStudioEnvironment } from './studioEnv';
 import { createEmpireTextures } from './empireTextures';
 import { createGlobeTextures } from './globeTextures';
 import {
-  ExecutiveDigitalDevices,
-  FinancialCalculatorAndLedger,
+  BusinessRegistrationDiorama,
   GlassCorporateSkyline,
-  InternationalTradeArmillary,
-  MetallicComplianceShield,
-  PaperCharterCertificate,
+  GstTaxationDiorama,
+  ImportExportDiorama,
+  LicencesPermitsDiorama,
+  SwiggyZomatoDiorama,
+  TrademarkDiorama,
+  WebsiteDigitalDiorama,
   createRoundedBoxGeo,
 } from './EmpireAssets';
 
@@ -287,11 +289,13 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
 
   const worldRef = useRef<THREE.Group>(null!);
   const skylineWrapRef = useRef<THREE.Group>(null!);
-  const charterRef = useRef<THREE.Group>(null!);
-  const calcRef = useRef<THREE.Group>(null!);
-  const shieldRef = useRef<THREE.Group>(null!);
-  const meridianRef = useRef<THREE.Group>(null!);
-  const digitalRef = useRef<THREE.Group>(null!);
+  const stage0Ref = useRef<THREE.Group>(null!);
+  const stage1Ref = useRef<THREE.Group>(null!);
+  const stage2Ref = useRef<THREE.Group>(null!);
+  const stage3Ref = useRef<THREE.Group>(null!);
+  const stage4Ref = useRef<THREE.Group>(null!);
+  const stage5Ref = useRef<THREE.Group>(null!);
+  const stage6Ref = useRef<THREE.Group>(null!);
   const sweepLightRef = useRef<THREE.PointLight>(null!);
   const keySpotRef = useRef<THREE.PointLight>(null!);
   const readyFiredRef = useRef(false);
@@ -495,98 +499,49 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
       worldRef.current.rotation.x = step(worldRef.current.rotation.x, -pY * 0.08, 3.5);
     }
 
-    const hasForegroundHero = stage >= 1 && stage <= 5;
+    const isJourneyStage = stage >= 0 && stage <= 6;
 
+    // Generic building skyline belongs ONLY to Hero (-1) & Final CTA (7) — never reused per Journey stage
     if (skylineWrapRef.current) {
-      const skyTargetZ = hasForegroundHero ? -0.45 : 0;
-      const skyTargetScale = hasForegroundHero ? 0.92 : 1.04;
-      skylineWrapRef.current.position.z = step(skylineWrapRef.current.position.z, skyTargetZ, 4.2);
-      skylineWrapRef.current.scale.setScalar(step(skylineWrapRef.current.scale.x, skyTargetScale, 4.2));
+      const skyTargetScale = isJourneyStage ? 0.001 : 1.04;
+      const skyTargetY = isJourneyStage ? -0.9 : 0;
+      const nextSkyScale = snap
+        ? skyTargetScale
+        : THREE.MathUtils.damp(skylineWrapRef.current.scale.x, skyTargetScale, 5.2, dt);
+      skylineWrapRef.current.scale.setScalar(nextSkyScale);
+      skylineWrapRef.current.position.y = step(skylineWrapRef.current.position.y, skyTargetY, 5.2);
+      skylineWrapRef.current.visible = nextSkyScale > 0.025;
     }
 
-    if (charterRef.current) {
-      const active = stage === 1;
-      const targetX = active ? 0.0 : hasForegroundHero ? -1.36 : -1.34;
-      const targetZ = active ? 1.72 : hasForegroundHero ? -0.42 : 0.38;
-      const targetY = (active ? 0.2 : 0.46) + (isAnimated ? Math.sin(t * 0.85 + 0.5) * 0.05 : 0);
-      const targetRotY = active ? 0.05 : 0.34;
-      const targetS = active ? 1.56 : hasForegroundHero ? 0.78 : 0.9;
-      charterRef.current.position.x = step(charterRef.current.position.x, targetX, 4.6);
-      charterRef.current.position.y = step(charterRef.current.position.y, targetY, 4.6);
-      charterRef.current.position.z = step(charterRef.current.position.z, targetZ, 4.6);
-      charterRef.current.rotation.y = step(
-        charterRef.current.rotation.y,
-        targetRotY + (isAnimated ? Math.sin(t * 0.4) * 0.06 : 0),
-        4.2,
-      );
-      charterRef.current.scale.setScalar(step(charterRef.current.scale.x, targetS, 4.6));
-    }
+    const stageRefs = [
+      stage0Ref.current,
+      stage1Ref.current,
+      stage2Ref.current,
+      stage3Ref.current,
+      stage4Ref.current,
+      stage5Ref.current,
+      stage6Ref.current,
+    ];
+    const stageBaseRotY = [-0.08, 0.06, -0.05, 0.06, -0.06, 0.04, -0.08];
 
-    if (calcRef.current) {
-      const active = stage === 2;
-      const targetX = active ? 0.02 : hasForegroundHero ? -1.28 : -1.22;
-      const targetZ = active ? 1.72 : hasForegroundHero ? -0.25 : 0.54;
-      const targetY = (active ? 0.14 : -0.4) + (isAnimated ? Math.sin(t * 0.9 + 1.4) * 0.05 : 0);
-      const targetRotY = active ? 0.08 : 0.28;
-      const targetS = active ? 1.52 : hasForegroundHero ? 0.74 : 0.86;
-      calcRef.current.position.x = step(calcRef.current.position.x, targetX, 4.6);
-      calcRef.current.position.y = step(calcRef.current.position.y, targetY, 4.6);
-      calcRef.current.position.z = step(calcRef.current.position.z, targetZ, 4.6);
-      calcRef.current.rotation.y = step(
-        calcRef.current.rotation.y,
-        targetRotY + (isAnimated ? Math.cos(t * 0.42) * 0.06 : 0),
-        4.2,
-      );
-      calcRef.current.scale.setScalar(step(calcRef.current.scale.x, targetS, 4.6));
-    }
+    stageRefs.forEach((grp, idx) => {
+      if (!grp) return;
+      const active = stage === idx;
+      const targetS = active ? 1.26 : 0.001;
+      const nextS = snap ? targetS : THREE.MathUtils.damp(grp.scale.x, targetS, 5.6, dt);
+      grp.scale.setScalar(nextS);
+      grp.visible = nextS > 0.025;
 
-    if (shieldRef.current) {
-      const active = stage === 3;
-      const targetX = active ? 0.0 : hasForegroundHero ? 1.38 : 1.34;
-      const targetZ = active ? 1.72 : hasForegroundHero ? -0.35 : 0.44;
-      const targetY = (active ? 0.18 : 0.36) + (isAnimated ? Math.sin(t * 1.0 + 2.2) * 0.05 : 0);
-      const targetRotY = active ? 0.06 : -0.28;
-      const targetS = active ? 1.54 : hasForegroundHero ? 0.78 : 0.9;
-      shieldRef.current.position.x = step(shieldRef.current.position.x, targetX, 4.6);
-      shieldRef.current.position.y = step(shieldRef.current.position.y, targetY, 4.6);
-      shieldRef.current.position.z = step(shieldRef.current.position.z, targetZ, 4.6);
-      shieldRef.current.rotation.y = step(
-        shieldRef.current.rotation.y,
-        targetRotY + (isAnimated ? Math.cos(t * 0.46) * 0.06 : 0),
-        4.2,
-      );
-      shieldRef.current.scale.setScalar(step(shieldRef.current.scale.x, targetS, 4.6));
-    }
+      const floatY = active && isAnimated ? Math.sin(t * 0.95 + idx * 0.9) * 0.045 : 0;
+      const targetY = (active ? 0.08 : -0.45) + floatY;
+      const targetZ = active ? 0.72 : -0.35;
+      const targetRotY = (active ? stageBaseRotY[idx] : 0) + (active && isAnimated ? Math.sin(t * 0.42 + idx) * 0.05 : 0);
 
-    if (meridianRef.current) {
-      const active = stage === 4;
-      const targetX = active ? 0.0 : hasForegroundHero ? 1.24 : 1.18;
-      const targetZ = active ? 1.72 : hasForegroundHero ? -0.72 : -0.38;
-      const targetY = (active ? 0.22 : 0.98) + (isAnimated ? Math.sin(t * 0.78 + 3.4) * 0.05 : 0);
-      const targetS = active ? 1.56 : hasForegroundHero ? 0.78 : 0.92;
-      meridianRef.current.position.x = step(meridianRef.current.position.x, targetX, 4.6);
-      meridianRef.current.position.y = step(meridianRef.current.position.y, targetY, 4.6);
-      meridianRef.current.position.z = step(meridianRef.current.position.z, targetZ, 4.6);
-      meridianRef.current.scale.setScalar(step(meridianRef.current.scale.x, targetS, 4.6));
-    }
-
-    if (digitalRef.current) {
-      const active = stage === 5;
-      const targetX = active ? 0.0 : hasForegroundHero ? 1.3 : 1.24;
-      const targetZ = active ? 1.74 : hasForegroundHero ? -0.48 : -0.22;
-      const targetY = (active ? 0.18 : -0.42) + (isAnimated ? Math.sin(t * 0.92 + 4.7) * 0.05 : 0);
-      const targetRotY = active ? 0.06 : -0.32;
-      const targetS = active ? 1.5 : hasForegroundHero ? 0.76 : 0.88;
-      digitalRef.current.position.x = step(digitalRef.current.position.x, targetX, 4.6);
-      digitalRef.current.position.y = step(digitalRef.current.position.y, targetY, 4.6);
-      digitalRef.current.position.z = step(digitalRef.current.position.z, targetZ, 4.6);
-      digitalRef.current.rotation.y = step(
-        digitalRef.current.rotation.y,
-        targetRotY + (isAnimated ? Math.sin(t * 0.34) * 0.06 : 0),
-        4.2,
-      );
-      digitalRef.current.scale.setScalar(step(digitalRef.current.scale.x, targetS, 4.6));
-    }
+      grp.position.x = step(grp.position.x, 0, 5.4);
+      grp.position.y = step(grp.position.y, targetY, 5.4);
+      grp.position.z = step(grp.position.z, targetZ, 5.4);
+      grp.rotation.y = step(grp.rotation.y, targetRotY, 4.6);
+    });
 
     if (sweepLightRef.current && isAnimated) {
       sweepLightRef.current.position.set(
@@ -627,7 +582,7 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
           <meshStandardMaterial color={accent.ringSecondary} metalness={0.82} roughness={0.24} transparent opacity={0.28} />
         </mesh>
 
-        {/* Centerpiece: Realistic Glass Corporate Skyline + Selective Growth Trajectory */}
+        {/* Centerpiece (Hero & Final CTA only): Realistic Glass Corporate Skyline + Growth Trajectory */}
         <group ref={skylineWrapRef}>
           <GlassCorporateSkyline
             textures={textures}
@@ -639,31 +594,44 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
           <GrowthTrajectory animated={isAnimated} accent={accent} />
         </group>
 
-        {/* Stage 02 Satellite: Realistic Cotton-Paper Charter Certificate + Gold Seal */}
+        {/* Stage 01: Business Registration — Shop / Storefront & Office Registration */}
         {mountStep >= 1 && (
-          <group ref={charterRef} position={[-1.36, 0.44, 0.36]}>
-            <PaperCharterCertificate textures={textures} />
+          <group ref={stage0Ref} scale={0.001} visible={false}>
+            <BusinessRegistrationDiorama textures={textures} animated={isAnimated} accent={accent} />
           </group>
         )}
 
-        {/* Stage 03 Satellite: Realistic Financial Calculator + Tax Ledger */}
+        {/* Stage 02: GST & Taxation — Prominent GST Symbol, Invoices, Calculator & Compliance */}
         {mountStep >= 1 && (
-          <group ref={calcRef} position={[-1.24, -0.42, 0.52]}>
-            <FinancialCalculatorAndLedger textures={textures} accent={accent} />
+          <group ref={stage1Ref} scale={0.001} visible={false}>
+            <GstTaxationDiorama textures={textures} animated={isAnimated} accent={accent} />
           </group>
         )}
 
-        {/* Stage 04 Satellite: CNC-Milled Metallic Compliance Shield (Selective Shield Details) */}
+        {/* Stage 03: Licences & Permits — Licence Papers, Permit Docs & Approval Stamp */}
+        {mountStep >= 1 && (
+          <group ref={stage2Ref} scale={0.001} visible={false}>
+            <LicencesPermitsDiorama textures={textures} animated={isAnimated} accent={accent} />
+          </group>
+        )}
+
+        {/* Stage 04: Trademark — ™ / ® Symbol, Shield, Seal & Certificate */}
         {mountStep >= 2 && (
-          <group ref={shieldRef} position={[1.36, 0.34, 0.42]}>
-            <MetallicComplianceShield accent={accent} highDetail={config.highDetail} />
+          <group ref={stage3Ref} scale={0.001} visible={false}>
+            <TrademarkDiorama
+              textures={textures}
+              animated={isAnimated}
+              accent={accent}
+              highDetail={config.highDetail}
+            />
           </group>
         )}
 
-        {/* Stage 05 Satellite: Trade Armillary (Selective Orbital Rings + Realistic Earth) */}
+        {/* Stage 05: Import Export — Globe, Cargo Box, Shipping Container & Directional Arrows */}
         {mountStep >= 2 && globeTextures && (
-          <group ref={meridianRef} position={[1.18, 0.94, -0.42]}>
-            <InternationalTradeArmillary
+          <group ref={stage4Ref} scale={0.001} visible={false}>
+            <ImportExportDiorama
+              textures={textures}
               globeTextures={globeTextures}
               animated={isAnimated}
               accent={accent}
@@ -672,10 +640,17 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
           </group>
         )}
 
-        {/* Stage 06 Satellite: Realistic Unibody Executive Laptop & Titanium Smartphone */}
+        {/* Stage 06: Swiggy & Zomato Onboarding — Floating App Icons & Mobile Onboarding UI */}
+        {mountStep >= 2 && (
+          <group ref={stage5Ref} scale={0.001} visible={false}>
+            <SwiggyZomatoDiorama textures={textures} animated={isAnimated} accent={accent} />
+          </group>
+        )}
+
+        {/* Stage 07: Website & Digital — Laptop, Website UI & Mobile Screen */}
         {mountStep >= 3 && (
-          <group ref={digitalRef} position={[1.26, -0.44, -0.28]}>
-            <ExecutiveDigitalDevices textures={textures} accent={accent} />
+          <group ref={stage6Ref} scale={0.001} visible={false}>
+            <WebsiteDigitalDiorama textures={textures} animated={isAnimated} accent={accent} />
           </group>
         )}
       </group>

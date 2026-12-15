@@ -12,6 +12,14 @@ export interface EmpireTextures {
   calcScreenMap: THREE.CanvasTexture;
   laptopScreenMap: THREE.CanvasTexture;
   phoneScreenMap: THREE.CanvasTexture;
+  storefrontSignMap: THREE.CanvasTexture;
+  gstInvoiceMap: THREE.CanvasTexture;
+  licencePermitMap: THREE.CanvasTexture;
+  trademarkCertMap: THREE.CanvasTexture;
+  cargoLabelMap: THREE.CanvasTexture;
+  swiggyTileMap: THREE.CanvasTexture;
+  zomatoTileMap: THREE.CanvasTexture;
+  onboardingPhoneMap: THREE.CanvasTexture;
   plinthMap: THREE.CanvasTexture;
   updatePlinth: (accent: SceneAccentTokens) => void;
   dispose: () => void;
@@ -508,7 +516,7 @@ export function createEmpireTextures(
   calcScreenMap.anisotropy = 2;
 
   // ---------------------------------------------------------------------------
-  // 5. Executive Laptop Dark Analytics & Commerce Dashboard Texture
+  // 5. Executive Laptop Website UI Texture (Browser + Responsive Landing Page)
   // ---------------------------------------------------------------------------
   const lapW = size;
   const lapH = Math.round(size * 0.625);
@@ -517,114 +525,120 @@ export function createEmpireTextures(
   lpCtx.fillStyle = '#071323';
   lpCtx.fillRect(0, 0, lapW, lapH);
 
-  lpCtx.fillStyle = '#0B1D34';
-  lpCtx.fillRect(0, 0, lapW * 0.2, lapH);
-  lpCtx.fillStyle = '#0E2440';
-  lpCtx.fillRect(0, 0, lapW, lapH * 0.12);
-
-  lpCtx.fillStyle = '#C9A66B';
-  lpCtx.beginPath();
-  lpCtx.arc(lapW * 0.04, lapH * 0.06, 10 * s, 0, Math.PI * 2);
+  // Browser Top Bar + Address Pill
+  lpCtx.fillStyle = '#0C1E36';
+  lpCtx.fillRect(0, 0, lapW, lapH * 0.125);
+  ['#E26D5A', '#E8CA8C', '#4ADE80'].forEach((dotColor, idx) => {
+    lpCtx.fillStyle = dotColor;
+    lpCtx.beginPath();
+    lpCtx.arc(lapW * (0.032 + idx * 0.022), lapH * 0.062, 6.5 * s, 0, Math.PI * 2);
+    lpCtx.fill();
+  });
+  lpCtx.fillStyle = '#071323';
+  drawRoundRect(lpCtx, lapW * 0.14, lapH * 0.028, lapW * 0.48, lapH * 0.068, 12 * s);
   lpCtx.fill();
-  lpCtx.fillStyle = '#F7F5EF';
-  lpCtx.font = `700 ${Math.round(20 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
+  lpCtx.strokeStyle = 'rgba(201, 166, 107, 0.32)';
+  lpCtx.lineWidth = 1.2 * s;
+  lpCtx.stroke();
+  lpCtx.fillStyle = '#E8CA8C';
+  lpCtx.font = `600 ${Math.round(14 * s)}px monospace`;
   lpCtx.textAlign = 'left';
-  lpCtx.fillText('GTC COMMERCE & COMPLIANCE', lapW * 0.07, lapH * 0.072);
+  lpCtx.fillText('https://yourbusiness.in', lapW * 0.165, lapH * 0.072);
 
-  for (let i = 0; i < 5; i++) {
-    lpCtx.fillStyle = i === 0 ? 'rgba(201, 166, 107, 0.24)' : 'rgba(169, 184, 201, 0.12)';
-    drawRoundRect(lpCtx, lapW * 0.025, lapH * (0.18 + i * 0.11), lapW * 0.15, lapH * 0.07, 8 * s);
+  // Nav pills
+  for (let i = 0; i < 3; i++) {
+    lpCtx.fillStyle = 'rgba(169, 184, 201, 0.22)';
+    drawRoundRect(lpCtx, lapW * (0.66 + i * 0.095), lapH * 0.044, lapW * 0.075, lapH * 0.034, 6 * s);
     lpCtx.fill();
   }
 
-  const kpis = [
-    ['MONTHLY REVENUE', '₹ 14.8L', '+24%'],
-    ['GST FILING STATUS', 'READY', '100%'],
-    ['ONLINE ORDERS', '1,240', 'LIVE'],
+  // Hero Banner Section inside Website UI
+  const heroX = lapW * 0.045;
+  const heroY = lapH * 0.165;
+  const heroW = lapW * 0.91;
+  const heroH = lapH * 0.41;
+  const heroGrad = lpCtx.createLinearGradient(heroX, heroY, heroX + heroW, heroY + heroH);
+  heroGrad.addColorStop(0, '#0F2746');
+  heroGrad.addColorStop(1, '#091A30');
+  lpCtx.fillStyle = heroGrad;
+  drawRoundRect(lpCtx, heroX, heroY, heroW, heroH, 16 * s);
+  lpCtx.fill();
+  lpCtx.strokeStyle = 'rgba(201, 166, 107, 0.38)';
+  lpCtx.lineWidth = 1.6 * s;
+  lpCtx.stroke();
+
+  lpCtx.fillStyle = '#E8CA8C';
+  lpCtx.font = `700 ${Math.round(13 * s)}px monospace`;
+  lpCtx.fillText('WEBSITE UI • CONVERSION READY', heroX + 26 * s, heroY + 38 * s);
+
+  lpCtx.fillStyle = '#F7F5EF';
+  lpCtx.font = `700 ${Math.round(32 * s)}px Georgia, serif`;
+  lpCtx.fillText('Grow Your Brand Online', heroX + 26 * s, heroY + 84 * s);
+
+  lpCtx.fillStyle = '#A9B8C9';
+  lpCtx.font = `400 ${Math.round(16 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
+  lpCtx.fillText('Fast mobile-first storefront, SEO & instant WhatsApp leads', heroX + 26 * s, heroY + 118 * s);
+
+  // Gold CTA Button
+  lpCtx.fillStyle = '#C9A66B';
+  drawRoundRect(lpCtx, heroX + 26 * s, heroY + 140 * s, 210 * s, 40 * s, 10 * s);
+  lpCtx.fill();
+  lpCtx.fillStyle = '#07111F';
+  lpCtx.font = `700 ${Math.round(15 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
+  lpCtx.fillText('BOOK CONSULTATION', heroX + 46 * s, heroY + 165 * s);
+
+  // Right Hero Mini Graphic Preview Box
+  lpCtx.fillStyle = '#09172B';
+  drawRoundRect(lpCtx, heroX + heroW * 0.64, heroY + 24 * s, heroW * 0.32, heroH - 48 * s, 12 * s);
+  lpCtx.fill();
+  lpCtx.strokeStyle = 'rgba(201, 166, 107, 0.45)';
+  lpCtx.stroke();
+  const uiBars = [0.45, 0.68, 0.86, 1.0];
+  uiBars.forEach((v, idx) => {
+    const bx = heroX + heroW * 0.675 + idx * 46 * s;
+    const bh = 95 * s * v;
+    lpCtx.fillStyle = idx === 3 ? '#E8CA8C' : '#28568E';
+    drawRoundRect(lpCtx, bx, heroY + heroH - 42 * s - bh, 30 * s, bh, 5 * s);
+    lpCtx.fill();
+  });
+
+  // 3 Feature Cards along Bottom of Website UI
+  const uiCards = [
+    ['WEB DESIGN', 'Custom UI / UX', 'LIVE'],
+    ['MOBILE FIRST', '99 Speed Score', 'FAST'],
+    ['ENQUIRIES', 'WhatsApp Ready', '24/7'],
   ];
-  kpis.forEach(([title, val, tag], i) => {
-    const kx = lapW * (0.235 + i * 0.252);
-    const ky = lapH * 0.17;
-    const kw = lapW * 0.228;
-    const kh = lapH * 0.22;
+  uiCards.forEach(([tag, title, badge], i) => {
+    const kx = lapW * (0.045 + i * 0.312);
+    const ky = lapH * 0.625;
+    const kw = lapW * 0.286;
+    const kh = lapH * 0.30;
     lpCtx.fillStyle = '#0E2542';
-    drawRoundRect(lpCtx, kx, ky, kw, kh, 12 * s);
+    drawRoundRect(lpCtx, kx, ky, kw, kh, 14 * s);
     lpCtx.fill();
     lpCtx.strokeStyle = 'rgba(201, 166, 107, 0.28)';
     lpCtx.lineWidth = 1.5 * s;
     lpCtx.stroke();
 
     lpCtx.fillStyle = '#8FA7C4';
-    lpCtx.font = `600 ${Math.round(13 * s)}px monospace`;
-    lpCtx.fillText(title, kx + 16 * s, ky + 30 * s);
+    lpCtx.font = `700 ${Math.round(13 * s)}px monospace`;
+    lpCtx.fillText(tag, kx + 18 * s, ky + 34 * s);
 
     lpCtx.fillStyle = '#F7F5EF';
-    lpCtx.font = `700 ${Math.round(30 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
-    lpCtx.fillText(val, kx + 16 * s, ky + 78 * s);
+    lpCtx.font = `700 ${Math.round(22 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
+    lpCtx.fillText(title, kx + 18 * s, ky + 76 * s);
 
     lpCtx.fillStyle = '#E8CA8C';
-    lpCtx.font = `700 ${Math.round(15 * s)}px monospace`;
-    lpCtx.fillText(tag, kx + 16 * s, ky + 110 * s);
+    lpCtx.font = `700 ${Math.round(14 * s)}px monospace`;
+    lpCtx.fillText(badge, kx + 18 * s, ky + 114 * s);
   });
-
-  const cx = lapW * 0.235;
-  const cy = lapH * 0.44;
-  const cw = lapW * 0.73;
-  const ch = lapH * 0.48;
-  lpCtx.fillStyle = '#0B1F38';
-  drawRoundRect(lpCtx, cx, cy, cw, ch, 14 * s);
-  lpCtx.fill();
-  lpCtx.strokeStyle = 'rgba(123, 167, 212, 0.2)';
-  lpCtx.stroke();
-
-  lpCtx.strokeStyle = 'rgba(123, 167, 212, 0.1)';
-  for (let g = 1; g <= 3; g++) {
-    const gy = cy + (ch / 4) * g;
-    lpCtx.beginPath();
-    lpCtx.moveTo(cx + 24 * s, gy);
-    lpCtx.lineTo(cx + cw - 24 * s, gy);
-    lpCtx.stroke();
-  }
-
-  const chartGrad = lpCtx.createLinearGradient(0, cy + 30 * s, 0, cy + ch - 20 * s);
-  chartGrad.addColorStop(0, 'rgba(201, 166, 107, 0.36)');
-  chartGrad.addColorStop(1, 'rgba(201, 166, 107, 0.0)');
-  lpCtx.beginPath();
-  lpCtx.moveTo(cx + 32 * s, cy + ch - 30 * s);
-  lpCtx.lineTo(cx + 32 * s, cy + ch * 0.72);
-  lpCtx.bezierCurveTo(
-    cx + cw * 0.28,
-    cy + ch * 0.78,
-    cx + cw * 0.52,
-    cy + ch * 0.32,
-    cx + cw - 36 * s,
-    cy + ch * 0.22,
-  );
-  lpCtx.lineTo(cx + cw - 36 * s, cy + ch - 30 * s);
-  lpCtx.closePath();
-  lpCtx.fillStyle = chartGrad;
-  lpCtx.fill();
-
-  lpCtx.strokeStyle = '#E8CA8C';
-  lpCtx.lineWidth = 5 * s;
-  lpCtx.beginPath();
-  lpCtx.moveTo(cx + 32 * s, cy + ch * 0.72);
-  lpCtx.bezierCurveTo(
-    cx + cw * 0.28,
-    cy + ch * 0.78,
-    cx + cw * 0.52,
-    cy + ch * 0.32,
-    cx + cw - 36 * s,
-    cy + ch * 0.22,
-  );
-  lpCtx.stroke();
 
   const laptopScreenMap = new THREE.CanvasTexture(lpCan);
   laptopScreenMap.colorSpace = THREE.SRGBColorSpace;
   laptopScreenMap.anisotropy = anisoMain;
 
   // ---------------------------------------------------------------------------
-  // 6. Companion Smartphone Screen Texture
+  // 6. Companion Mobile Website Screen Texture
   // ---------------------------------------------------------------------------
   const phW = Math.round(size * 0.5);
   const phH = size;
@@ -633,42 +647,445 @@ export function createEmpireTextures(
   phCtx.fillStyle = '#071324';
   phCtx.fillRect(0, 0, phW, phH);
 
+  // Dynamic Island & Mobile Browser Header
   phCtx.fillStyle = '#02060D';
-  drawRoundRect(phCtx, phW * 0.33, 24 * s, phW * 0.34, 28 * s, 14 * s);
+  drawRoundRect(phCtx, phW * 0.32, 22 * s, phW * 0.36, 26 * s, 13 * s);
   phCtx.fill();
 
+  phCtx.fillStyle = '#0D213B';
+  drawRoundRect(phCtx, 32 * s, 72 * s, phW - 64 * s, 54 * s, 14 * s);
+  phCtx.fill();
   phCtx.fillStyle = '#E8CA8C';
-  phCtx.font = `700 ${Math.round(22 * s)}px monospace`;
-  phCtx.fillText('STOREFRONT LIVE', 42 * s, 120 * s);
+  phCtx.font = `700 ${Math.round(18 * s)}px monospace`;
+  phCtx.textAlign = 'left';
+  phCtx.fillText('yourbusiness.in', 52 * s, 106 * s);
 
   phCtx.fillStyle = '#102746';
-  drawRoundRect(phCtx, 36 * s, 160 * s, phW - 72 * s, 260 * s, 22 * s);
+  drawRoundRect(phCtx, 32 * s, 148 * s, phW - 64 * s, 290 * s, 22 * s);
   phCtx.fill();
-  phCtx.fillStyle = '#F7F5EF';
-  phCtx.font = `700 ${Math.round(52 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
-  phCtx.fillText('98.4%', 64 * s, 268 * s);
-  phCtx.fillStyle = '#9BC2EB';
-  phCtx.font = `600 ${Math.round(22 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
-  phCtx.fillText('Onboarding & FSSAI Ready', 64 * s, 326 * s);
-
-  phCtx.strokeStyle = '#E8CA8C';
-  phCtx.lineWidth = 6 * s;
-  phCtx.beginPath();
-  phCtx.moveTo(46 * s, 680 * s);
-  phCtx.bezierCurveTo(phW * 0.35, 650 * s, phW * 0.65, 520 * s, phW - 46 * s, 490 * s);
+  phCtx.strokeStyle = 'rgba(201, 166, 107, 0.42)';
+  phCtx.lineWidth = 2 * s;
   phCtx.stroke();
 
+  phCtx.fillStyle = '#E8CA8C';
+  phCtx.font = `700 ${Math.round(16 * s)}px monospace`;
+  phCtx.fillText('MOBILE WEB UI', 56 * s, 196 * s);
+  phCtx.fillStyle = '#F7F5EF';
+  phCtx.font = `700 ${Math.round(38 * s)}px Georgia, serif`;
+  phCtx.fillText('Brand', 56 * s, 256 * s);
+  phCtx.fillText('Storefront', 56 * s, 302 * s);
+  phCtx.fillStyle = '#9BC2EB';
+  phCtx.font = `600 ${Math.round(19 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
+  phCtx.fillText('Responsive • Fast • SEO', 56 * s, 354 * s);
+
+  // Two mini UI block cards
+  [0, 1].forEach((col) => {
+    const bx = 32 * s + col * ((phW - 80 * s) * 0.5 + 16 * s);
+    const bw = (phW - 80 * s) * 0.5;
+    phCtx.fillStyle = '#0E2440';
+    drawRoundRect(phCtx, bx, 468 * s, bw, 175 * s, 18 * s);
+    phCtx.fill();
+    phCtx.fillStyle = '#C9A66B';
+    drawRoundRect(phCtx, bx + 20 * s, 496 * s, 44 * s, 44 * s, 10 * s);
+    phCtx.fill();
+    phCtx.fillStyle = '#F7F5EF';
+    phCtx.font = `700 ${Math.round(18 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
+    phCtx.fillText(col === 0 ? '99%' : '24/7', bx + 20 * s, 576 * s);
+    phCtx.fillStyle = '#8FA7C4';
+    phCtx.font = `600 ${Math.round(14 * s)}px monospace`;
+    phCtx.fillText(col === 0 ? 'SPEED' : 'LEADS', bx + 20 * s, 608 * s);
+  });
+
   phCtx.fillStyle = '#C9A66B';
-  drawRoundRect(phCtx, 42 * s, 820 * s, phW - 84 * s, 88 * s, 22 * s);
+  drawRoundRect(phCtx, 36 * s, 825 * s, phW - 72 * s, 86 * s, 22 * s);
   phCtx.fill();
   phCtx.fillStyle = '#07111F';
-  phCtx.font = `700 ${Math.round(24 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
+  phCtx.font = `700 ${Math.round(22 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
   phCtx.textAlign = 'center';
-  phCtx.fillText('LAUNCH DIGITAL', phW * 0.5, 874 * s);
+  phCtx.fillText('LAUNCH WEBSITE', phW * 0.5, 876 * s);
 
   const phoneScreenMap = new THREE.CanvasTexture(phCan);
   phoneScreenMap.colorSpace = THREE.SRGBColorSpace;
   phoneScreenMap.anisotropy = 2;
+
+  // ---------------------------------------------------------------------------
+  // 6B. Storefront Signage & Registered Office Plaque Texture (Stage 01)
+  // ---------------------------------------------------------------------------
+  const signW = Math.round(512 * s);
+  const signH = Math.round(160 * s);
+  const [sgCan, sgCtx] = makeCanvas(signW, signH);
+  sgCtx.fillStyle = '#0A1A30';
+  sgCtx.fillRect(0, 0, signW, signH);
+  sgCtx.strokeStyle = '#E8CA8C';
+  sgCtx.lineWidth = Math.max(2, 5 * s);
+  sgCtx.strokeRect(8 * s, 8 * s, signW - 16 * s, signH - 16 * s);
+  sgCtx.fillStyle = '#E8CA8C';
+  sgCtx.textAlign = 'center';
+  sgCtx.font = `700 ${Math.round(30 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
+  sgCtx.fillText('REGISTERED OFFICE', signW * 0.5, 68 * s);
+  sgCtx.fillStyle = '#9BC2EB';
+  sgCtx.font = `700 ${Math.round(18 * s)}px monospace`;
+  sgCtx.fillText('FIRM • COMPANY • MSME • SHOP', signW * 0.5, 112 * s);
+  const storefrontSignMap = new THREE.CanvasTexture(sgCan);
+  storefrontSignMap.colorSpace = THREE.SRGBColorSpace;
+  storefrontSignMap.anisotropy = 2;
+
+  // ---------------------------------------------------------------------------
+  // 6C. GST Tax Invoice Paper Texture (Stage 02)
+  // ---------------------------------------------------------------------------
+  const docW = Math.round(512 * s);
+  const docH = Math.round(640 * s);
+  const [giCan, giCtx] = makeCanvas(docW, docH);
+  giCtx.fillStyle = '#FBF8EF';
+  giCtx.fillRect(0, 0, docW, docH);
+  drawPaperGrain(giCtx, docW, docH, 0.04);
+
+  giCtx.fillStyle = '#0F243E';
+  giCtx.fillRect(28 * s, 28 * s, docW - 56 * s, 88 * s);
+  giCtx.fillStyle = '#E8CA8C';
+  giCtx.textAlign = 'left';
+  giCtx.font = `700 ${Math.round(28 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
+  giCtx.fillText('GST TAX INVOICE', 46 * s, 74 * s);
+  giCtx.fillStyle = '#9BC2EB';
+  giCtx.font = `700 ${Math.round(14 * s)}px monospace`;
+  giCtx.fillText('GSTIN: 27AABCG9012K1Z5', 46 * s, 100 * s);
+
+  const gstLines: [string, string][] = [
+    ['Taxable Value', '₹ 1,00,000'],
+    ['CGST @ 9%', '₹ 9,000'],
+    ['SGST @ 9%', '₹ 9,000'],
+    ['Total (GST 18%)', '₹ 1,18,000'],
+  ];
+  gstLines.forEach(([k, v], idx) => {
+    const ry = 166 * s + idx * 64 * s;
+    if (idx === 3) {
+      giCtx.fillStyle = 'rgba(201, 166, 107, 0.2)';
+      giCtx.fillRect(34 * s, ry - 28 * s, docW - 68 * s, 48 * s);
+    }
+    giCtx.textAlign = 'left';
+    giCtx.fillStyle = idx === 3 ? '#0F243E' : '#334863';
+    giCtx.font = `${idx === 3 ? 700 : 600} ${Math.round(18 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
+    giCtx.fillText(k, 46 * s, ry + 4 * s);
+    giCtx.textAlign = 'right';
+    giCtx.fillStyle = idx === 3 ? '#79551F' : '#132B4C';
+    giCtx.font = `700 ${Math.round(18 * s)}px monospace`;
+    giCtx.fillText(v, docW - 46 * s, ry + 4 * s);
+  });
+
+  // Circular GST Compliant Stamp on Invoice
+  giCtx.save();
+  giCtx.translate(docW * 0.72, docH * 0.78);
+  giCtx.rotate(-0.18);
+  giCtx.strokeStyle = '#0F766E';
+  giCtx.lineWidth = 4 * s;
+  giCtx.beginPath();
+  giCtx.arc(0, 0, 56 * s, 0, Math.PI * 2);
+  giCtx.stroke();
+  giCtx.textAlign = 'center';
+  giCtx.fillStyle = '#0F766E';
+  giCtx.font = `700 ${Math.round(18 * s)}px monospace`;
+  giCtx.fillText('GSTR FILED', 0, -4 * s);
+  giCtx.font = `700 ${Math.round(14 * s)}px monospace`;
+  giCtx.fillText('VERIFIED ✓', 0, 18 * s);
+  giCtx.restore();
+
+  const gstInvoiceMap = new THREE.CanvasTexture(giCan);
+  gstInvoiceMap.colorSpace = THREE.SRGBColorSpace;
+  gstInvoiceMap.anisotropy = anisoMain;
+
+  // ---------------------------------------------------------------------------
+  // 6D. Official Licence & Permit Document Texture (Stage 03)
+  // ---------------------------------------------------------------------------
+  const [lpDocCan, lpDocCtx] = makeCanvas(docW, docH);
+  lpDocCtx.fillStyle = '#F7F9FC';
+  lpDocCtx.fillRect(0, 0, docW, docH);
+  drawPaperGrain(lpDocCtx, docW, docH, 0.035);
+
+  lpDocCtx.strokeStyle = '#132B4C';
+  lpDocCtx.lineWidth = 5 * s;
+  lpDocCtx.strokeRect(18 * s, 18 * s, docW - 36 * s, docH - 36 * s);
+  lpDocCtx.strokeStyle = '#C9A66B';
+  lpDocCtx.lineWidth = 2.5 * s;
+  lpDocCtx.strokeRect(26 * s, 26 * s, docW - 52 * s, docH - 52 * s);
+
+  lpDocCtx.fillStyle = '#0F243E';
+  lpDocCtx.fillRect(36 * s, 38 * s, docW - 72 * s, 96 * s);
+  lpDocCtx.fillStyle = '#C9A66B';
+  lpDocCtx.fillRect(36 * s, 128 * s, docW - 72 * s, 6 * s);
+
+  lpDocCtx.textAlign = 'center';
+  lpDocCtx.fillStyle = '#FFFFFF';
+  lpDocCtx.font = `700 ${Math.round(26 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
+  lpDocCtx.fillText('LICENCE & PERMIT', docW * 0.5, 82 * s);
+  lpDocCtx.fillStyle = '#E8CA8C';
+  lpDocCtx.font = `700 ${Math.round(14 * s)}px monospace`;
+  lpDocCtx.fillText('FSSAI • MUNICIPAL TRADE • LABOUR', docW * 0.5, 112 * s);
+
+  lpDocCtx.fillStyle = '#E8F0FA';
+  drawRoundRect(lpDocCtx, 64 * s, 162 * s, docW - 128 * s, 44 * s, 10 * s);
+  lpDocCtx.fill();
+  lpDocCtx.fillStyle = '#10243E';
+  lpDocCtx.font = `700 ${Math.round(17 * s)}px monospace`;
+  lpDocCtx.fillText('PERMIT NO: LIC-2026-0482', docW * 0.5, 190 * s);
+
+  [245, 305, 365].forEach((yPos, idx) => {
+    const cy = yPos * s;
+    lpDocCtx.fillStyle = 'rgba(201, 166, 107, 0.25)';
+    lpDocCtx.beginPath();
+    lpDocCtx.arc(76 * s, cy, 14 * s, 0, Math.PI * 2);
+    lpDocCtx.fill();
+    lpDocCtx.strokeStyle = '#0F243E';
+    lpDocCtx.lineWidth = 3 * s;
+    lpDocCtx.beginPath();
+    lpDocCtx.moveTo(69 * s, cy);
+    lpDocCtx.lineTo(74 * s, cy + 5 * s);
+    lpDocCtx.lineTo(84 * s, cy - 6 * s);
+    lpDocCtx.stroke();
+
+    lpDocCtx.textAlign = 'left';
+    lpDocCtx.fillStyle = '#1E385B';
+    lpDocCtx.font = `600 ${Math.round(17 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
+    const labels = ['Premises & Safety Verified', 'Municipal Trade Clearance', 'Statutory Permit Active'];
+    lpDocCtx.fillText(labels[idx], 108 * s, cy + 6 * s);
+  });
+
+  // Bold "APPROVED" Stamp Impression on Bottom-Right
+  lpDocCtx.save();
+  lpDocCtx.translate(docW * 0.68, docH * 0.79);
+  lpDocCtx.rotate(-0.2);
+  lpDocCtx.strokeStyle = '#0F766E';
+  lpDocCtx.lineWidth = 5 * s;
+  drawRoundRect(lpDocCtx, -88 * s, -34 * s, 176 * s, 68 * s, 12 * s);
+  lpDocCtx.stroke();
+  lpDocCtx.fillStyle = 'rgba(15, 118, 110, 0.1)';
+  lpDocCtx.fill();
+  lpDocCtx.textAlign = 'center';
+  lpDocCtx.fillStyle = '#0F766E';
+  lpDocCtx.font = `800 ${Math.round(25 * s)}px monospace`;
+  lpDocCtx.fillText('APPROVED', 0, 9 * s);
+  lpDocCtx.restore();
+
+  const licencePermitMap = new THREE.CanvasTexture(lpDocCan);
+  licencePermitMap.colorSpace = THREE.SRGBColorSpace;
+  licencePermitMap.anisotropy = anisoMain;
+
+  // ---------------------------------------------------------------------------
+  // 6E. Trademark Certificate Texture (Stage 04)
+  // ---------------------------------------------------------------------------
+  const [tmCan, tmCtx] = makeCanvas(docW, docH);
+  tmCtx.fillStyle = '#F7F1E2';
+  tmCtx.fillRect(0, 0, docW, docH);
+  drawPaperGrain(tmCtx, docW, docH, 0.045);
+
+  tmCtx.strokeStyle = '#B8924E';
+  tmCtx.lineWidth = 6 * s;
+  tmCtx.strokeRect(20 * s, 20 * s, docW - 40 * s, docH - 40 * s);
+  tmCtx.strokeStyle = '#132B4C';
+  tmCtx.lineWidth = 2 * s;
+  tmCtx.strokeRect(32 * s, 32 * s, docW - 64 * s, docH - 64 * s);
+
+  tmCtx.textAlign = 'center';
+  tmCtx.fillStyle = '#10243E';
+  tmCtx.font = `700 ${Math.round(16 * s)}px monospace`;
+  tmCtx.fillText('INTELLECTUAL PROPERTY • INDIA', docW * 0.5, 86 * s);
+
+  tmCtx.fillStyle = '#0D1E36';
+  tmCtx.font = `700 ${Math.round(32 * s)}px Georgia, serif`;
+  tmCtx.fillText('TRADEMARK', docW * 0.5, 138 * s);
+  tmCtx.fillText('CERTIFICATE', docW * 0.5, 178 * s);
+
+  tmCtx.fillStyle = '#10243E';
+  tmCtx.beginPath();
+  tmCtx.arc(docW * 0.5, 290 * s, 66 * s, 0, Math.PI * 2);
+  tmCtx.fill();
+  tmCtx.strokeStyle = '#E8CA8C';
+  tmCtx.lineWidth = 5 * s;
+  tmCtx.stroke();
+  tmCtx.fillStyle = '#E8CA8C';
+  tmCtx.font = `800 ${Math.round(54 * s)}px Georgia, serif`;
+  tmCtx.fillText('®', docW * 0.5, 310 * s);
+
+  tmCtx.fillStyle = '#79551F';
+  tmCtx.font = `700 ${Math.round(19 * s)}px monospace`;
+  tmCtx.fillText('BRAND NAME & LOGO PROTECTED', docW * 0.5, 412 * s);
+  tmCtx.fillStyle = '#334863';
+  tmCtx.font = `600 ${Math.round(16 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
+  tmCtx.fillText('CLASS 35 • CLASS 42 • TM-A FILED', docW * 0.5, 452 * s);
+
+  const trademarkCertMap = new THREE.CanvasTexture(tmCan);
+  trademarkCertMap.colorSpace = THREE.SRGBColorSpace;
+  trademarkCertMap.anisotropy = anisoMain;
+
+  // ---------------------------------------------------------------------------
+  // 6F. Shipping Container & Cargo Crate Marking Texture (Stage 05)
+  // ---------------------------------------------------------------------------
+  const cgW = Math.round(384 * s);
+  const cgH = Math.round(256 * s);
+  const [cgCan, cgCtx] = makeCanvas(cgW, cgH);
+  cgCtx.fillStyle = '#112947';
+  cgCtx.fillRect(0, 0, cgW, cgH);
+  cgCtx.strokeStyle = '#E8CA8C';
+  cgCtx.lineWidth = Math.max(2, 4 * s);
+  cgCtx.strokeRect(10 * s, 10 * s, cgW - 20 * s, cgH - 20 * s);
+  cgCtx.fillStyle = '#E8CA8C';
+  cgCtx.textAlign = 'center';
+  cgCtx.font = `800 ${Math.round(42 * s)}px monospace`;
+  cgCtx.fillText('IEC • CARGO', cgW * 0.5, 114 * s);
+  cgCtx.fillStyle = '#F7F5EF';
+  cgCtx.font = `700 ${Math.round(20 * s)}px monospace`;
+  cgCtx.fillText('IMPORT ⇄ EXPORT', cgW * 0.5, 162 * s);
+  cgCtx.fillStyle = '#9BC2EB';
+  cgCtx.font = `600 ${Math.round(14 * s)}px monospace`;
+  cgCtx.fillText('DGFT REGISTERED SHIPPER', cgW * 0.5, 204 * s);
+
+  const cargoLabelMap = new THREE.CanvasTexture(cgCan);
+  cargoLabelMap.colorSpace = THREE.SRGBColorSpace;
+  cargoLabelMap.anisotropy = 2;
+
+  // ---------------------------------------------------------------------------
+  // 6G. Swiggy & Zomato Floating App Icon Tiles + Onboarding Phone UI (Stage 06)
+  // ---------------------------------------------------------------------------
+  const tileSize = Math.round(256 * s);
+  const [swCan, swCtx] = makeCanvas(tileSize, tileSize);
+  const swGrad = swCtx.createLinearGradient(0, 0, tileSize, tileSize);
+  swGrad.addColorStop(0, '#FF912E');
+  swGrad.addColorStop(1, '#EA6A0A');
+  swCtx.fillStyle = swGrad;
+  swCtx.fillRect(0, 0, tileSize, tileSize);
+  // Crisp white location-pin / food-drop emblem
+  swCtx.fillStyle = '#FFFFFF';
+  swCtx.beginPath();
+  swCtx.arc(tileSize * 0.5, tileSize * 0.39, tileSize * 0.2, Math.PI, 0);
+  swCtx.quadraticCurveTo(tileSize * 0.7, tileSize * 0.56, tileSize * 0.5, tileSize * 0.75);
+  swCtx.quadraticCurveTo(tileSize * 0.3, tileSize * 0.56, tileSize * 0.5, tileSize * 0.39);
+  swCtx.fill();
+  swCtx.fillStyle = '#FC8019';
+  swCtx.beginPath();
+  swCtx.arc(tileSize * 0.5, tileSize * 0.39, tileSize * 0.075, 0, Math.PI * 2);
+  swCtx.fill();
+  swCtx.fillStyle = '#FFFFFF';
+  swCtx.textAlign = 'center';
+  swCtx.font = `800 ${Math.round(28 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
+  swCtx.fillText('SWIGGY', tileSize * 0.5, tileSize * 0.89);
+
+  const swiggyTileMap = new THREE.CanvasTexture(swCan);
+  swiggyTileMap.colorSpace = THREE.SRGBColorSpace;
+  swiggyTileMap.anisotropy = 2;
+
+  const [zmCan, zmCtx] = makeCanvas(tileSize, tileSize);
+  const zmGrad = zmCtx.createLinearGradient(0, 0, tileSize, tileSize);
+  zmGrad.addColorStop(0, '#F04754');
+  zmGrad.addColorStop(1, '#CB202D');
+  zmCtx.fillStyle = zmGrad;
+  zmCtx.fillRect(0, 0, tileSize, tileSize);
+  // Crisp bold Zomato medallion + wordmark
+  zmCtx.strokeStyle = 'rgba(255, 255, 255, 0.32)';
+  zmCtx.lineWidth = Math.max(2, 4 * s);
+  zmCtx.beginPath();
+  zmCtx.arc(tileSize * 0.5, tileSize * 0.42, tileSize * 0.25, 0, Math.PI * 2);
+  zmCtx.stroke();
+  zmCtx.fillStyle = '#FFFFFF';
+  zmCtx.textAlign = 'center';
+  zmCtx.font = `italic 900 ${Math.round(78 * s)}px Georgia, serif`;
+  zmCtx.fillText('Z', tileSize * 0.5, tileSize * 0.52);
+  zmCtx.font = `italic 800 ${Math.round(30 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
+  zmCtx.fillText('zomato', tileSize * 0.5, tileSize * 0.88);
+
+  const zomatoTileMap = new THREE.CanvasTexture(zmCan);
+  zomatoTileMap.colorSpace = THREE.SRGBColorSpace;
+  zomatoTileMap.anisotropy = 2;
+
+  // Onboarding Phone UI Texture
+  const [obCan, obCtx] = makeCanvas(phW, phH);
+  obCtx.fillStyle = '#071324';
+  obCtx.fillRect(0, 0, phW, phH);
+  obCtx.fillStyle = '#02060D';
+  drawRoundRect(obCtx, phW * 0.32, 22 * s, phW * 0.36, 26 * s, 13 * s);
+  obCtx.fill();
+
+  obCtx.textAlign = 'left';
+  obCtx.fillStyle = '#E8CA8C';
+  obCtx.font = `700 ${Math.round(18 * s)}px monospace`;
+  obCtx.fillText('PARTNER ONBOARDING', 36 * s, 108 * s);
+
+  // Swiggy Partner Row Card
+  obCtx.fillStyle = '#112744';
+  drawRoundRect(obCtx, 32 * s, 140 * s, phW - 64 * s, 175 * s, 20 * s);
+  obCtx.fill();
+  obCtx.strokeStyle = '#FC8019';
+  obCtx.lineWidth = 3 * s;
+  obCtx.stroke();
+  obCtx.fillStyle = '#FC8019';
+  drawRoundRect(obCtx, 52 * s, 166 * s, 68 * s, 68 * s, 16 * s);
+  obCtx.fill();
+  obCtx.fillStyle = '#FFFFFF';
+  obCtx.font = `800 ${Math.round(34 * s)}px sans-serif`;
+  obCtx.textAlign = 'center';
+  obCtx.fillText('S', 86 * s, 212 * s);
+  obCtx.textAlign = 'left';
+  obCtx.fillStyle = '#F7F5EF';
+  obCtx.font = `700 ${Math.round(26 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
+  obCtx.fillText('Swiggy Partner', 138 * s, 198 * s);
+  obCtx.fillStyle = '#4ADE80';
+  obCtx.font = `700 ${Math.round(17 * s)}px monospace`;
+  obCtx.fillText('FSSAI & MENU ✓', 138 * s, 232 * s);
+  obCtx.fillStyle = '#9BC2EB';
+  obCtx.font = `600 ${Math.round(16 * s)}px sans-serif`;
+  obCtx.fillText('Outlet KYC Approved', 54 * s, 286 * s);
+
+  // Zomato Partner Row Card
+  obCtx.fillStyle = '#112744';
+  drawRoundRect(obCtx, 32 * s, 344 * s, phW - 64 * s, 175 * s, 20 * s);
+  obCtx.fill();
+  obCtx.strokeStyle = '#E23744';
+  obCtx.lineWidth = 3 * s;
+  obCtx.stroke();
+  obCtx.fillStyle = '#E23744';
+  drawRoundRect(obCtx, 52 * s, 370 * s, 68 * s, 68 * s, 16 * s);
+  obCtx.fill();
+  obCtx.fillStyle = '#FFFFFF';
+  obCtx.font = `italic 900 ${Math.round(36 * s)}px Georgia, serif`;
+  obCtx.textAlign = 'center';
+  obCtx.fillText('Z', 86 * s, 417 * s);
+  obCtx.textAlign = 'left';
+  obCtx.fillStyle = '#F7F5EF';
+  obCtx.font = `700 ${Math.round(26 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
+  obCtx.fillText('Zomato Partner', 138 * s, 402 * s);
+  obCtx.fillStyle = '#4ADE80';
+  obCtx.font = `700 ${Math.round(17 * s)}px monospace`;
+  obCtx.fillText('LISTING ACTIVE ✓', 138 * s, 436 * s);
+  obCtx.fillStyle = '#9BC2EB';
+  obCtx.font = `600 ${Math.round(16 * s)}px sans-serif`;
+  obCtx.fillText('GST & Bank Linked', 54 * s, 490 * s);
+
+  // Checklist progress bar
+  obCtx.fillStyle = '#0E2440';
+  drawRoundRect(obCtx, 32 * s, 554 * s, phW - 64 * s, 190 * s, 20 * s);
+  obCtx.fill();
+  obCtx.fillStyle = '#E8CA8C';
+  obCtx.font = `700 ${Math.round(18 * s)}px monospace`;
+  obCtx.fillText('ONBOARDING: 100%', 54 * s, 604 * s);
+  obCtx.fillStyle = '#18365D';
+  drawRoundRect(obCtx, 54 * s, 630 * s, phW - 108 * s, 22 * s, 11 * s);
+  obCtx.fill();
+  obCtx.fillStyle = '#C9A66B';
+  drawRoundRect(obCtx, 54 * s, 630 * s, phW - 108 * s, 22 * s, 11 * s);
+  obCtx.fill();
+  obCtx.fillStyle = '#9BC2EB';
+  obCtx.font = `600 ${Math.round(17 * s)}px sans-serif`;
+  obCtx.fillText('Ready for Live Orders', 54 * s, 696 * s);
+
+  obCtx.fillStyle = '#C9A66B';
+  drawRoundRect(obCtx, 36 * s, 825 * s, phW - 72 * s, 86 * s, 22 * s);
+  obCtx.fill();
+  obCtx.fillStyle = '#07111F';
+  obCtx.font = `700 ${Math.round(22 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
+  obCtx.textAlign = 'center';
+  obCtx.fillText('GO LIVE ON APPS', phW * 0.5, 876 * s);
+
+  const onboardingPhoneMap = new THREE.CanvasTexture(obCan);
+  onboardingPhoneMap.colorSpace = THREE.SRGBColorSpace;
+  onboardingPhoneMap.anisotropy = 2;
 
   // ---------------------------------------------------------------------------
   // 7. Architectural Obsidian Plinth Compass Paving (Selective Accent Rings)
@@ -693,6 +1110,14 @@ export function createEmpireTextures(
     calcScreenMap,
     laptopScreenMap,
     phoneScreenMap,
+    storefrontSignMap,
+    gstInvoiceMap,
+    licencePermitMap,
+    trademarkCertMap,
+    cargoLabelMap,
+    swiggyTileMap,
+    zomatoTileMap,
+    onboardingPhoneMap,
     plinthMap,
     updatePlinth: (nextAccent: SceneAccentTokens) => {
       drawPlinthCompass(pCtx, plinthSize, plinthS, nextAccent);
@@ -709,6 +1134,14 @@ export function createEmpireTextures(
       calcScreenMap.dispose();
       laptopScreenMap.dispose();
       phoneScreenMap.dispose();
+      storefrontSignMap.dispose();
+      gstInvoiceMap.dispose();
+      licencePermitMap.dispose();
+      trademarkCertMap.dispose();
+      cargoLabelMap.dispose();
+      swiggyTileMap.dispose();
+      zomatoTileMap.dispose();
+      onboardingPhoneMap.dispose();
       plinthMap.dispose();
     },
   };
