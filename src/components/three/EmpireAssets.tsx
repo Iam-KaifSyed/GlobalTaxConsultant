@@ -814,11 +814,11 @@ export function MetallicComplianceShield({
   );
 }
 
-/** Precision Engraved Orbital Armillary Meridian + Realistic Etched Earth Globe with Atmospheric Fresnel */
+/** Precision Brushed-Silver Orbital Armillary Meridian + Natural Blue-Green Earth Globe with Atmospheric Fresnel */
 export function InternationalTradeArmillary({
   globeTextures,
   animated,
-  accent = DEFAULT_ACCENT,
+  accent: _accent = DEFAULT_ACCENT,
   sphereSegments = [28, 22],
 }: {
   globeTextures: GlobeTextureSet;
@@ -834,7 +834,7 @@ export function InternationalTradeArmillary({
   const atmoMat = useMemo(() => {
     return new THREE.ShaderMaterial({
       uniforms: {
-        uColor: { value: new THREE.Color(accent.haloPrimary) },
+        uColor: { value: new THREE.Color('#4DC3FF') },
       },
       transparent: true,
       depthWrite: false,
@@ -855,16 +855,12 @@ export function InternationalTradeArmillary({
         varying vec3 vNormal;
         varying vec3 vViewPos;
         void main() {
-          float fresnel = pow(1.0 - max(0.0, dot(normalize(-vNormal), normalize(vViewPos))), 2.8);
-          gl_FragColor = vec4(uColor, fresnel * 0.48);
+          float fresnel = pow(1.0 - max(0.0, dot(normalize(-vNormal), normalize(vViewPos))), 2.6);
+          gl_FragColor = vec4(uColor, fresnel * 0.52);
         }
       `,
     });
   }, []);
-
-  useEffect(() => {
-    atmoMat.uniforms.uColor.value.set(accent.haloPrimary);
-  }, [accent.haloPrimary, atmoMat]);
 
   useEffect(() => () => atmoMat.dispose(), [atmoMat]);
 
@@ -872,7 +868,7 @@ export function InternationalTradeArmillary({
     if (!ticksRef.current) return;
     const dummy = new THREE.Object3D();
     const count = 36;
-    const r = 0.368;
+    const r = 0.386;
     for (let i = 0; i < count; i++) {
       const a = (i / count) * Math.PI * 2;
       const major = i % 3 === 0;
@@ -890,58 +886,58 @@ export function InternationalTradeArmillary({
     const dt = Math.min(delta, 0.05);
     if (outerRingRef.current) outerRingRef.current.rotation.y += dt * 0.28;
     if (innerRingRef.current) innerRingRef.current.rotation.x -= dt * 0.22;
-    if (globeRef.current) globeRef.current.rotation.y += dt * 0.36;
+    if (globeRef.current) globeRef.current.rotation.y += dt * 0.38;
   });
 
   return (
     <group>
-      {/* Precision Outer Engraved Meridian Ring + Degree Ticks */}
+      {/* Brushed-Silver Engraved Meridian Ring + Degree Ticks */}
       <group ref={outerRingRef} rotation={[0.32, 0.25, 0.1]}>
         <mesh>
-          <torusGeometry args={[0.38, 0.01, 12, 60]} />
+          <torusGeometry args={[0.398, 0.01, 12, 60]} />
           <meshStandardMaterial
-            color={accent.ringPrimary}
-            metalness={0.95}
+            color="#D8E2EE"
+            metalness={0.92}
             roughness={0.18}
             envMapIntensity={1.75}
           />
         </mesh>
         <instancedMesh ref={ticksRef} args={[undefined, undefined, 36]}>
           <boxGeometry args={[1, 1, 1]} />
-          <meshStandardMaterial color={accent.accentBright} metalness={0.96} roughness={0.15} />
+          <meshStandardMaterial color="#E6EEF8" metalness={0.94} roughness={0.16} />
         </instancedMesh>
       </group>
 
-      {/* Tilted Secondary Equatorial Gimbal Ring */}
+      {/* Tilted Secondary Platinum Gimbal Ring */}
       <mesh ref={innerRingRef} rotation={[1.18, -0.35, 0.45]}>
-        <torusGeometry args={[0.3, 0.008, 12, 52]} />
-        <meshStandardMaterial color={accent.ringSecondary} metalness={0.9} roughness={0.2} envMapIntensity={1.55} />
+        <torusGeometry args={[0.325, 0.0075, 12, 52]} />
+        <meshStandardMaterial color="#B5C4D6" metalness={0.88} roughness={0.22} envMapIntensity={1.55} />
       </mesh>
 
       {/* Fine Ecliptic Band */}
       <mesh rotation={[0.2, 0.85, 1.15]}>
-        <torusGeometry args={[0.25, 0.005, 10, 48]} />
-        <meshStandardMaterial color={accent.accentBright} metalness={0.94} roughness={0.18} />
+        <torusGeometry args={[0.275, 0.0048, 10, 48]} />
+        <meshStandardMaterial color="#DCE6F2" metalness={0.9} roughness={0.2} />
       </mesh>
 
-      {/* Miniature Etched Earth Globe Core + Atmospheric Fresnel Shell */}
+      {/* Realistic Blue-Green Earth Globe Core + Sky-Blue Atmospheric Fresnel Shell */}
       <mesh ref={globeRef} rotation={[0.22, 3.2, -0.08]}>
-        <sphereGeometry args={[0.19, sphereSegments[0], sphereSegments[1]]} />
+        <sphereGeometry args={[0.225, sphereSegments[0], sphereSegments[1]]} />
         <meshStandardMaterial
           map={globeTextures.colorMap}
           bumpMap={globeTextures.bumpMap}
-          bumpScale={0.016}
+          bumpScale={0.014}
           roughnessMap={globeTextures.roughnessMap}
-          roughness={0.72}
-          metalness={0.38}
+          roughness={0.68}
+          metalness={0.08}
           emissive="#FFFFFF"
           emissiveMap={globeTextures.emissiveMap}
-          emissiveIntensity={0.48}
-          envMapIntensity={1.55}
+          emissiveIntensity={0.42}
+          envMapIntensity={1.38}
         />
       </mesh>
       <mesh material={atmoMat}>
-        <sphereGeometry args={[0.205, sphereSegments[0], sphereSegments[1]]} />
+        <sphereGeometry args={[0.242, sphereSegments[0], sphereSegments[1]]} />
       </mesh>
     </group>
   );
@@ -2551,14 +2547,96 @@ export function TrademarkDiorama({
   );
 }
 
+/** Shared corrugated intermodal shipping container sub-assembly for Stage 05 */
+function CorrugatedShippingContainer({
+  containerBodyGeo,
+  ribGeo,
+  textures,
+  bodyColor,
+  ribColor,
+  frameColor,
+}: {
+  containerBodyGeo: THREE.BufferGeometry;
+  ribGeo: THREE.BufferGeometry;
+  textures: EmpireTextures;
+  bodyColor: string;
+  ribColor: string;
+  frameColor: string;
+}) {
+  const ribsRef = useRef<THREE.InstancedMesh>(null!);
+  const lockBarsRef = useRef<THREE.InstancedMesh>(null!);
+
+  useEffect(() => {
+    if (ribsRef.current) {
+      const dummy = new THREE.Object3D();
+      for (let i = 0; i < 10; i++) {
+        dummy.position.set(-0.28 + i * 0.062, 0, 0);
+        dummy.updateMatrix();
+        ribsRef.current.setMatrixAt(i, dummy.matrix);
+      }
+      ribsRef.current.instanceMatrix.needsUpdate = true;
+    }
+    if (lockBarsRef.current) {
+      const dummy = new THREE.Object3D();
+      [-0.075, -0.025, 0.025, 0.075].forEach((zOff, i) => {
+        dummy.position.set(0.344, 0, zOff);
+        dummy.scale.set(0.0085, 0.255, 0.0085);
+        dummy.updateMatrix();
+        lockBarsRef.current.setMatrixAt(i, dummy.matrix);
+      });
+      lockBarsRef.current.instanceMatrix.needsUpdate = true;
+    }
+  }, []);
+
+  return (
+    <group>
+      <mesh geometry={containerBodyGeo}>
+        <meshPhysicalMaterial
+          color={bodyColor}
+          metalness={0.28}
+          roughness={0.34}
+          clearcoat={0.38}
+          clearcoatRoughness={0.28}
+          bumpMap={textures.containerCorrugationBump}
+          bumpScale={0.011}
+          roughnessMap={textures.metalBrushRoughness}
+          envMapIntensity={1.45}
+        />
+      </mesh>
+      <instancedMesh ref={ribsRef} args={[ribGeo, undefined, 10]}>
+        <meshStandardMaterial color={ribColor} metalness={0.34} roughness={0.36} envMapIntensity={1.25} />
+      </instancedMesh>
+      {/* Stainless-Steel Container Door Locking Rods */}
+      <instancedMesh ref={lockBarsRef} args={[undefined, undefined, 4]}>
+        <cylinderGeometry args={[1, 1, 1, 8]} />
+        <meshStandardMaterial color="#DDE5EE" metalness={0.92} roughness={0.18} envMapIntensity={1.7} />
+      </instancedMesh>
+      {/* Brushed Steel Top & Bottom Structural Corner Rails */}
+      <mesh position={[0, 0.142, 0]}>
+        <boxGeometry args={[0.692, 0.02, 0.32]} />
+        <meshStandardMaterial color={frameColor} metalness={0.85} roughness={0.24} envMapIntensity={1.5} />
+      </mesh>
+      <mesh position={[0, -0.142, 0]}>
+        <boxGeometry args={[0.692, 0.02, 0.32]} />
+        <meshStandardMaterial color={frameColor} metalness={0.85} roughness={0.24} envMapIntensity={1.5} />
+      </mesh>
+      <mesh position={[0, 0, 0.163]}>
+        <planeGeometry args={[0.37, 0.21]} />
+        <meshStandardMaterial map={textures.cargoLabelMap} roughness={0.44} metalness={0.06} envMapIntensity={1.1} />
+      </mesh>
+    </group>
+  );
+}
+
 /**
- * Stage 05: Import Export — Atmospheric Earth Globe + Great-Circle Trade Arcs + Corrugated Steel Container + Timber Crate
+ * Stage 05: Import Export — Blue-Green Earth Globe + Orbiting Cargo Ship & Aeroplane +
+ * Glowing International Trade Routes & Animated Arrows + Orange & Blue Containers + Kraft Parcels with Packaging Tape
  */
 export function ImportExportDiorama({
   textures,
   globeTextures,
   animated,
-  accent = DEFAULT_ACCENT,
+  accent: _accent = DEFAULT_ACCENT,
   sphereSegments = [28, 22],
 }: {
   textures: EmpireTextures;
@@ -2567,150 +2645,526 @@ export function ImportExportDiorama({
   accent?: SceneAccentTokens;
   sphereSegments?: [number, number];
 }) {
-  const pulseExportRef = useRef<THREE.Mesh>(null!);
-  const pulseImportRef = useRef<THREE.Mesh>(null!);
-  const ribsRef = useRef<THREE.InstancedMesh>(null!);
-  const lockBarsRef = useRef<THREE.InstancedMesh>(null!);
+  const globeWrapRef = useRef<THREE.Group>(null!);
+  const shipRef = useRef<THREE.Group>(null!);
+  const planeRef = useRef<THREE.Group>(null!);
+  const orangeContainerRef = useRef<THREE.Group>(null!);
+  const blueContainerRef = useRef<THREE.Group>(null!);
+  const parcelMainRef = useRef<THREE.Group>(null!);
+  const parcelSmallRef = useRef<THREE.Group>(null!);
+  const exportArrow1Ref = useRef<THREE.Group>(null!);
+  const exportArrow2Ref = useRef<THREE.Group>(null!);
+  const importArrow1Ref = useRef<THREE.Group>(null!);
+  const importArrow2Ref = useRef<THREE.Group>(null!);
+
+  const tmpPos = useMemo(() => new THREE.Vector3(), []);
+  const tmpTan = useMemo(() => new THREE.Vector3(), []);
+  const tmpTarget = useMemo(() => new THREE.Vector3(), []);
 
   const geos = useMemo(() => {
-    const containerBody = createRoundedBoxGeo(0.76, 0.36, 0.36, 0.012, 0.003);
-    const cargoBox = createRoundedBoxGeo(0.36, 0.32, 0.34, 0.008, 0.003);
-    const rib = new THREE.BoxGeometry(0.016, 0.31, 0.372);
+    const containerBody = createRoundedBoxGeo(0.68, 0.29, 0.31, 0.014, 0.0045, 3, 8);
+    const rib = new THREE.BoxGeometry(0.015, 0.248, 0.322);
 
+    const parcelMain = createRoundedBoxGeo(0.38, 0.3, 0.34, 0.012, 0.004, 3, 8);
+    const parcelSmall = createRoundedBoxGeo(0.25, 0.18, 0.23, 0.01, 0.0035, 3, 8);
+
+    // Tapered beveled miniature cargo ship hull (bow pointing +Z)
+    const hullShape = new THREE.Shape();
+    hullShape.moveTo(-0.026, -0.072);
+    hullShape.lineTo(0.026, -0.072);
+    hullShape.lineTo(0.028, 0.032);
+    hullShape.quadraticCurveTo(0.022, 0.068, 0, 0.088);
+    hullShape.quadraticCurveTo(-0.022, 0.068, -0.028, 0.032);
+    hullShape.closePath();
+    const shipHull = new THREE.ExtrudeGeometry(hullShape, {
+      depth: 0.018,
+      bevelEnabled: true,
+      bevelThickness: 0.004,
+      bevelSize: 0.003,
+      bevelSegments: 2,
+    });
+    shipHull.rotateX(Math.PI / 2);
+    shipHull.center();
+
+    // Swept miniature aeroplane wings & tail stabilizer (pointing +Z)
+    const wingShape = new THREE.Shape();
+    wingShape.moveTo(0, 0.026);
+    wingShape.lineTo(0.082, -0.026);
+    wingShape.lineTo(0.082, -0.04);
+    wingShape.lineTo(0, -0.008);
+    wingShape.lineTo(-0.082, -0.04);
+    wingShape.lineTo(-0.082, -0.026);
+    wingShape.closePath();
+    const planeWing = new THREE.ExtrudeGeometry(wingShape, {
+      depth: 0.004,
+      bevelEnabled: true,
+      bevelThickness: 0.0012,
+      bevelSize: 0.0012,
+      bevelSegments: 2,
+    });
+    planeWing.rotateX(Math.PI / 2);
+    planeWing.center();
+
+    const tailShape = new THREE.Shape();
+    tailShape.moveTo(0, 0.01);
+    tailShape.lineTo(0.032, -0.012);
+    tailShape.lineTo(0.032, -0.02);
+    tailShape.lineTo(0, -0.006);
+    tailShape.lineTo(-0.032, -0.02);
+    tailShape.lineTo(-0.032, -0.012);
+    tailShape.closePath();
+    const planeTail = new THREE.ExtrudeGeometry(tailShape, {
+      depth: 0.003,
+      bevelEnabled: true,
+      bevelThickness: 0.001,
+      bevelSize: 0.001,
+      bevelSegments: 2,
+    });
+    planeTail.rotateX(Math.PI / 2);
+    planeTail.center();
+
+    // Glowing Export & Import International Trade Route Curves
     const expCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(-0.32, 0.16, 0.14),
-      new THREE.Vector3(0.0, 0.72, 0.28),
-      new THREE.Vector3(0.42, 0.42, 0.16),
+      new THREE.Vector3(-0.42, -0.02, 0.2),
+      new THREE.Vector3(-0.24, 0.48, 0.26),
+      new THREE.Vector3(0.02, 0.74, 0.22),
+      new THREE.Vector3(0.44, 0.14, 0.24),
     ]);
     const impCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0.34, 0.18, -0.08),
-      new THREE.Vector3(-0.04, 0.62, 0.36),
-      new THREE.Vector3(-0.42, 0.34, 0.14),
+      new THREE.Vector3(0.42, 0.02, -0.02),
+      new THREE.Vector3(0.24, 0.42, 0.32),
+      new THREE.Vector3(-0.04, 0.56, 0.38),
+      new THREE.Vector3(-0.42, 0.14, 0.18),
     ]);
-    const expArc = new THREE.TubeGeometry(expCurve, 36, 0.0065, 8, false);
-    const impArc = new THREE.TubeGeometry(impCurve, 36, 0.0055, 8, false);
-    const pulse = new THREE.SphereGeometry(0.018, 12, 12);
-    return { containerBody, cargoBox, rib, expCurve, impCurve, expArc, impArc, pulse };
+    const expArc = new THREE.TubeGeometry(expCurve, 44, 0.0075, 10, false);
+    const impArc = new THREE.TubeGeometry(impCurve, 44, 0.007, 10, false);
+
+    // Directional Arrow Head & Shaft (pointing +Z for lookAt alignment)
+    const arrowHead = new THREE.ConeGeometry(0.024, 0.056, 12);
+    arrowHead.rotateX(Math.PI / 2);
+    const arrowShaft = new THREE.CylinderGeometry(0.008, 0.008, 0.034, 10);
+    arrowShaft.rotateX(Math.PI / 2);
+
+    return {
+      containerBody,
+      rib,
+      parcelMain,
+      parcelSmall,
+      shipHull,
+      planeWing,
+      planeTail,
+      expCurve,
+      impCurve,
+      expArc,
+      impArc,
+      arrowHead,
+      arrowShaft,
+    };
   }, []);
 
   useEffect(() => () => {
     geos.containerBody.dispose();
-    geos.cargoBox.dispose();
     geos.rib.dispose();
+    geos.parcelMain.dispose();
+    geos.parcelSmall.dispose();
+    geos.shipHull.dispose();
+    geos.planeWing.dispose();
+    geos.planeTail.dispose();
     geos.expArc.dispose();
     geos.impArc.dispose();
-    geos.pulse.dispose();
+    geos.arrowHead.dispose();
+    geos.arrowShaft.dispose();
   }, [geos]);
-
-  useEffect(() => {
-    if (ribsRef.current) {
-      const dummy = new THREE.Object3D();
-      for (let i = 0; i < 10; i++) {
-        dummy.position.set(-0.315 + i * 0.07, 0, 0);
-        dummy.updateMatrix();
-        ribsRef.current.setMatrixAt(i, dummy.matrix);
-      }
-      ribsRef.current.instanceMatrix.needsUpdate = true;
-    }
-    if (lockBarsRef.current) {
-      const dummy = new THREE.Object3D();
-      [-0.08, -0.025, 0.025, 0.08].forEach((zOff, i) => {
-        dummy.position.set(0.384, 0, zOff);
-        dummy.scale.set(0.009, 0.32, 0.009);
-        dummy.updateMatrix();
-        lockBarsRef.current.setMatrixAt(i, dummy.matrix);
-      });
-      lockBarsRef.current.instanceMatrix.needsUpdate = true;
-    }
-  }, []);
 
   useFrame((state) => {
     if (!animated) return;
     const t = state.clock.elapsedTime;
-    if (pulseExportRef.current) geos.expCurve.getPointAt((t * 0.32) % 1, pulseExportRef.current.position);
-    if (pulseImportRef.current) geos.impCurve.getPointAt((t * 0.28 + 0.4) % 1, pulseImportRef.current.position);
+
+    // 1. Globe & Armillary gentle independent float
+    if (globeWrapRef.current) {
+      globeWrapRef.current.position.y = 0.34 + Math.sin(t * 0.85) * 0.026;
+      globeWrapRef.current.rotation.z = Math.sin(t * 0.45) * 0.025;
+    }
+
+    // 2. Orbiting Miniature Cargo Ship
+    if (shipRef.current) {
+      const shipAngle = t * 0.52;
+      const shipR = 0.445;
+      shipRef.current.position.set(Math.cos(shipAngle) * shipR, 0, Math.sin(shipAngle) * shipR);
+      shipRef.current.rotation.y = -shipAngle;
+      shipRef.current.rotation.x = Math.sin(t * 2.6) * 0.05;
+    }
+
+    // 3. Orbiting Miniature Commercial Cargo Aeroplane
+    if (planeRef.current) {
+      const planeAngle = t * 0.78 + 2.2;
+      const planeR = 0.485;
+      planeRef.current.position.set(Math.cos(planeAngle) * planeR, 0, Math.sin(planeAngle) * planeR);
+      planeRef.current.rotation.y = -planeAngle;
+      planeRef.current.rotation.z = 0.26;
+    }
+
+    // 4. Independent smooth floating animations for Containers & Kraft Parcels
+    if (orangeContainerRef.current) {
+      orangeContainerRef.current.position.y = -0.4 + Math.sin(t * 1.05 + 0.6) * 0.024;
+      orangeContainerRef.current.rotation.z = Math.sin(t * 0.7 + 0.3) * 0.022;
+    }
+    if (blueContainerRef.current) {
+      blueContainerRef.current.position.y = -0.09 + Math.sin(t * 1.18 + 2.1) * 0.026;
+      blueContainerRef.current.rotation.z = -0.03 + Math.cos(t * 0.78 + 1.4) * 0.024;
+    }
+    if (parcelMainRef.current) {
+      parcelMainRef.current.position.y = -0.38 + Math.sin(t * 0.96 + 1.4) * 0.025;
+      parcelMainRef.current.rotation.z = Math.cos(t * 0.68 + 0.8) * 0.022;
+    }
+    if (parcelSmallRef.current) {
+      parcelSmallRef.current.position.y = -0.11 + Math.sin(t * 1.26 + 3.0) * 0.028;
+      parcelSmallRef.current.rotation.y = -0.56 + Math.sin(t * 0.82 + 1.7) * 0.05;
+    }
+
+    // 5. Animated Export & Import Directional Arrows gliding along trade arcs
+    const updateArrow = (
+      arrowGrp: THREE.Group | null,
+      curve: THREE.CatmullRomCurve3,
+      uRaw: number,
+    ) => {
+      if (!arrowGrp) return;
+      const u = ((uRaw % 1) + 1) % 1;
+      curve.getPointAt(u, tmpPos);
+      curve.getTangentAt(u, tmpTan);
+      arrowGrp.position.copy(tmpPos);
+      tmpTarget.copy(tmpPos).add(tmpTan);
+      arrowGrp.lookAt(tmpTarget);
+      const fadeIn = THREE.MathUtils.smoothstep(u, 0.0, 0.1);
+      const fadeOut = 1 - THREE.MathUtils.smoothstep(u, 0.9, 1.0);
+      arrowGrp.scale.setScalar(Math.max(0.01, fadeIn * fadeOut));
+    };
+
+    updateArrow(exportArrow1Ref.current, geos.expCurve, t * 0.28);
+    updateArrow(exportArrow2Ref.current, geos.expCurve, t * 0.28 + 0.5);
+    updateArrow(importArrow1Ref.current, geos.impCurve, t * 0.25 + 0.2);
+    updateArrow(importArrow2Ref.current, geos.impCurve, t * 0.25 + 0.7);
   });
+
+  // Static fallback transforms for non-animated / demand frameloop
+  const staticExp1Pos = useMemo(() => geos.expCurve.getPointAt(0.36), [geos]);
+  const staticExp1Quat = useMemo(() => {
+    const p = geos.expCurve.getPointAt(0.36);
+    const dir = geos.expCurve.getTangentAt(0.36);
+    const m = new THREE.Matrix4().lookAt(p.clone().add(dir), p, new THREE.Vector3(0, 1, 0));
+    return new THREE.Quaternion().setFromRotationMatrix(m);
+  }, [geos]);
+  const staticImp1Pos = useMemo(() => geos.impCurve.getPointAt(0.58), [geos]);
+  const staticImp1Quat = useMemo(() => {
+    const p = geos.impCurve.getPointAt(0.58);
+    const dir = geos.impCurve.getTangentAt(0.58);
+    const m = new THREE.Matrix4().lookAt(p.clone().add(dir), p, new THREE.Vector3(0, 1, 0));
+    return new THREE.Quaternion().setFromRotationMatrix(m);
+  }, [geos]);
 
   return (
     <group position={[0, -0.04, 0]}>
-      {/* Earth Globe & Trade Armillary Top-Center */}
-      <group position={[0, 0.34, 0.05]} scale={1.12}>
+      {/* Balanced Neutral Studio Lighting local to IEC Stage (preserves natural colours across all themes) */}
+      <pointLight position={[-0.75, 0.95, 1.55]} intensity={1.35} distance={4.2} color="#FFFBF2" />
+      <pointLight position={[0.95, -0.25, 1.35]} intensity={0.85} distance={3.8} color="#E6F2FF" />
+      <pointLight position={[0.05, 1.05, -0.6]} intensity={0.72} distance={3.4} color="#FFFFFF" />
+
+      {/* Rotating Blue-Green Earth Globe, Brushed-Silver Armillary + Orbiting Cargo Ship & Aeroplane */}
+      <group ref={globeWrapRef} position={[0, 0.34, 0.04]} scale={1.12}>
         <InternationalTradeArmillary
           globeTextures={globeTextures}
           animated={animated}
-          accent={accent}
           sphereSegments={sphereSegments}
+        />
+
+        {/* Orbiting Miniature Cargo Ship */}
+        <group rotation={[0.24, 0.08, -0.18]}>
+          <group ref={shipRef} position={[0.445 * Math.cos(0.75), 0, 0.445 * Math.sin(0.75)]} rotation={[0, -0.75, 0]}>
+            {/* Red-Oxide Tapered Hull */}
+            <mesh geometry={geos.shipHull}>
+              <meshPhysicalMaterial color="#C23026" roughness={0.32} metalness={0.14} clearcoat={0.5} envMapIntensity={1.4} />
+            </mesh>
+            {/* White Main Deck */}
+            <mesh position={[0, 0.012, -0.004]}>
+              <boxGeometry args={[0.044, 0.006, 0.112]} />
+              <meshStandardMaterial color="#F4F7FA" roughness={0.4} metalness={0.08} />
+            </mesh>
+            {/* Stern Bridge Superstructure & Smokestack */}
+            <mesh position={[0, 0.025, -0.044]}>
+              <boxGeometry args={[0.036, 0.024, 0.024]} />
+              <meshStandardMaterial color="#FFFFFF" roughness={0.35} />
+            </mesh>
+            <mesh position={[0, 0.029, -0.031]}>
+              <boxGeometry args={[0.032, 0.007, 0.004]} />
+              <meshStandardMaterial color="#1E2E3E" roughness={0.15} metalness={0.4} />
+            </mesh>
+            <mesh position={[0, 0.041, -0.052]}>
+              <cylinderGeometry args={[0.0055, 0.007, 0.016, 10]} />
+              <meshStandardMaterial color="#EB5E16" roughness={0.35} />
+            </mesh>
+            {/* Miniature Deck Cargo Containers (Orange, Blue, Green) */}
+            <mesh position={[-0.009, 0.022, 0.016]}>
+              <boxGeometry args={[0.016, 0.014, 0.032]} />
+              <meshStandardMaterial color="#F26419" roughness={0.38} />
+            </mesh>
+            <mesh position={[0.009, 0.022, 0.016]}>
+              <boxGeometry args={[0.016, 0.014, 0.032]} />
+              <meshStandardMaterial color="#1668C4" roughness={0.38} />
+            </mesh>
+            <mesh position={[0, 0.035, 0.018]}>
+              <boxGeometry args={[0.018, 0.013, 0.028]} />
+              <meshStandardMaterial color="#149E5A" roughness={0.38} />
+            </mesh>
+          </group>
+        </group>
+
+        {/* Orbiting Miniature Commercial Cargo Aeroplane */}
+        <group rotation={[-0.36, 0.22, 0.34]}>
+          <group ref={planeRef} position={[0.485 * Math.cos(2.2), 0, 0.485 * Math.sin(2.2)]} rotation={[0, -2.2, 0.26]}>
+            {/* Glossy White Fuselage */}
+            <mesh rotation={[Math.PI / 2, 0, 0]}>
+              <cylinderGeometry args={[0.012, 0.01, 0.115, 14]} />
+              <meshPhysicalMaterial color="#FFFFFF" roughness={0.2} metalness={0.1} clearcoat={0.8} envMapIntensity={1.5} />
+            </mesh>
+            {/* Aerodynamic Nose Cone */}
+            <mesh position={[0, 0, 0.068]} rotation={[Math.PI / 2, 0, 0]}>
+              <coneGeometry args={[0.012, 0.024, 14]} />
+              <meshStandardMaterial color="#1662C4" roughness={0.26} metalness={0.16} />
+            </mesh>
+            {/* Vibrant Orange Fuselage Accent Stripe */}
+            <mesh position={[0, -0.003, 0]} rotation={[Math.PI / 2, 0, 0]}>
+              <cylinderGeometry args={[0.0124, 0.0104, 0.088, 14]} />
+              <meshStandardMaterial color="#F26419" roughness={0.28} />
+            </mesh>
+            {/* Swept Main Wings & Tail Stabilizers */}
+            <mesh geometry={geos.planeWing} position={[0, 0, 0.002]}>
+              <meshPhysicalMaterial color="#F8FAFC" roughness={0.22} metalness={0.15} clearcoat={0.7} />
+            </mesh>
+            <mesh geometry={geos.planeTail} position={[0, 0.002, -0.05]}>
+              <meshStandardMaterial color="#F8FAFC" roughness={0.25} metalness={0.15} />
+            </mesh>
+            {/* Royal-Blue Vertical Tail Fin */}
+            <mesh position={[0, 0.018, -0.048]} rotation={[-0.32, 0, 0]}>
+              <boxGeometry args={[0.004, 0.028, 0.022]} />
+              <meshStandardMaterial color="#1662C4" roughness={0.28} />
+            </mesh>
+            {/* Twin Under-Wing Jet Turbines */}
+            <mesh position={[-0.032, -0.008, 0.006]} rotation={[Math.PI / 2, 0, 0]}>
+              <cylinderGeometry args={[0.005, 0.0045, 0.022, 10]} />
+              <meshStandardMaterial color="#CFD8E3" metalness={0.85} roughness={0.22} />
+            </mesh>
+            <mesh position={[0.032, -0.008, 0.006]} rotation={[Math.PI / 2, 0, 0]}>
+              <cylinderGeometry args={[0.005, 0.0045, 0.022, 10]} />
+              <meshStandardMaterial color="#CFD8E3" metalness={0.85} roughness={0.22} />
+            </mesh>
+          </group>
+        </group>
+      </group>
+
+      {/* Glowing International Trade Routes & Animated Import / Export Directional Arrows */}
+      <group>
+        {/* Export Route Arc (Luminous Emerald-Teal) */}
+        <mesh geometry={geos.expArc}>
+          <meshStandardMaterial
+            color="#2EE6A8"
+            emissive="#12C488"
+            emissiveIntensity={0.88}
+            metalness={0.18}
+            roughness={0.18}
+          />
+        </mesh>
+        {/* Import Route Arc (Luminous Sky-Cyan) */}
+        <mesh geometry={geos.impArc}>
+          <meshStandardMaterial
+            color="#38BDF8"
+            emissive="#0EA5E9"
+            emissiveIntensity={0.88}
+            metalness={0.18}
+            roughness={0.18}
+          />
+        </mesh>
+
+        {/* Export Directional Arrows (2 smoothly spaced arrows) */}
+        <group ref={exportArrow1Ref} position={staticExp1Pos} quaternion={staticExp1Quat}>
+          <mesh geometry={geos.arrowHead} position={[0, 0, 0.018]}>
+            <meshStandardMaterial color="#9EFFDF" emissive="#2EE6A8" emissiveIntensity={1.15} roughness={0.15} />
+          </mesh>
+          <mesh geometry={geos.arrowShaft} position={[0, 0, -0.022]}>
+            <meshStandardMaterial color="#5CF5C3" emissive="#12C488" emissiveIntensity={0.95} roughness={0.18} />
+          </mesh>
+        </group>
+        <group ref={exportArrow2Ref} visible={animated}>
+          <mesh geometry={geos.arrowHead} position={[0, 0, 0.018]}>
+            <meshStandardMaterial color="#9EFFDF" emissive="#2EE6A8" emissiveIntensity={1.15} roughness={0.15} />
+          </mesh>
+          <mesh geometry={geos.arrowShaft} position={[0, 0, -0.022]}>
+            <meshStandardMaterial color="#5CF5C3" emissive="#12C488" emissiveIntensity={0.95} roughness={0.18} />
+          </mesh>
+        </group>
+
+        {/* Import Directional Arrows (2 smoothly spaced arrows) */}
+        <group ref={importArrow1Ref} position={staticImp1Pos} quaternion={staticImp1Quat}>
+          <mesh geometry={geos.arrowHead} position={[0, 0, 0.018]}>
+            <meshStandardMaterial color="#C2EEFF" emissive="#38BDF8" emissiveIntensity={1.15} roughness={0.15} />
+          </mesh>
+          <mesh geometry={geos.arrowShaft} position={[0, 0, -0.022]}>
+            <meshStandardMaterial color="#7DD3FC" emissive="#0EA5E9" emissiveIntensity={0.95} roughness={0.18} />
+          </mesh>
+        </group>
+        <group ref={importArrow2Ref} visible={animated}>
+          <mesh geometry={geos.arrowHead} position={[0, 0, 0.018]}>
+            <meshStandardMaterial color="#C2EEFF" emissive="#38BDF8" emissiveIntensity={1.15} roughness={0.15} />
+          </mesh>
+          <mesh geometry={geos.arrowShaft} position={[0, 0, -0.022]}>
+            <meshStandardMaterial color="#7DD3FC" emissive="#0EA5E9" emissiveIntensity={0.95} roughness={0.18} />
+          </mesh>
+        </group>
+      </group>
+
+      {/* Vibrant Orange Corrugated Shipping Container (Bottom-Left) */}
+      <group ref={orangeContainerRef} position={[-0.36, -0.4, 0.24]} rotation={[0.1, 0.34, 0]}>
+        <CorrugatedShippingContainer
+          containerBodyGeo={geos.containerBody}
+          ribGeo={geos.rib}
+          textures={textures}
+          bodyColor="#EA5A12"
+          ribColor="#C84608"
+          frameColor="#D2DBE6"
         />
       </group>
 
-      {/* Precision Great-Circle Trade Route Arcs + Moving Telemetry Pulses */}
-      <group>
-        <mesh geometry={geos.expArc}>
-          <meshStandardMaterial color={accent.accentBright} emissive={accent.ringPrimary} emissiveIntensity={0.35} metalness={0.92} roughness={0.18} />
-        </mesh>
-        <mesh geometry={geos.impArc}>
-          <meshStandardMaterial color={accent.ringSecondary} metalness={0.88} roughness={0.22} transparent opacity={0.78} />
-        </mesh>
-        <mesh ref={pulseExportRef} geometry={geos.pulse}>
-          <meshBasicMaterial color={accent.pulseColor} />
-        </mesh>
-        <mesh ref={pulseImportRef} geometry={geos.pulse} scale={0.82}>
-          <meshBasicMaterial color={accent.accentBright} />
-        </mesh>
+      {/* Cobalt-Blue Corrugated Shipping Container (Upper-Left) */}
+      <group ref={blueContainerRef} position={[-0.46, -0.09, 0.1]} rotation={[0.08, 0.22, -0.03]} scale={0.86}>
+        <CorrugatedShippingContainer
+          containerBodyGeo={geos.containerBody}
+          ribGeo={geos.rib}
+          textures={textures}
+          bodyColor="#1662C4"
+          ribColor="#104C9A"
+          frameColor="#D2DBE6"
+        />
       </group>
 
-      {/* Corrugated Corten-Steel Intermodal Shipping Container (Bottom-Left) */}
-      <group position={[-0.3, -0.34, 0.26]} rotation={[0.12, 0.34, 0]}>
-        <mesh geometry={geos.containerBody}>
+      {/* Primary Kraft Cardboard Parcel with Realistic Glossy Packaging Tape (Bottom-Right) */}
+      <group ref={parcelMainRef} position={[0.42, -0.38, 0.3]} rotation={[0.11, -0.36, 0]}>
+        <mesh geometry={geos.parcelMain}>
           <meshStandardMaterial
-            color="#1E303D"
-            metalness={0.58}
-            roughness={0.44}
-            bumpMap={textures.containerCorrugationBump}
-            bumpScale={0.01}
-            roughnessMap={textures.metalBrushRoughness}
-            envMapIntensity={1.35}
+            map={textures.kraftCardboardMap}
+            bumpMap={textures.paperFiberBump}
+            bumpScale={0.0032}
+            roughness={0.84}
+            metalness={0.02}
+            envMapIntensity={0.95}
           />
         </mesh>
-        <instancedMesh ref={ribsRef} args={[geos.rib, undefined, 10]}>
-          <meshStandardMaterial color="#16242E" metalness={0.65} roughness={0.4} />
-        </instancedMesh>
-        {/* Steel Container Door Locking Rods */}
-        <instancedMesh ref={lockBarsRef} args={[undefined, undefined, 4]}>
-          <cylinderGeometry args={[1, 1, 1, 8]} />
-          <meshStandardMaterial color="#AEB7C2" metalness={0.92} roughness={0.22} />
-        </instancedMesh>
-        {/* Top & Bottom Structural Corner Rails */}
-        <mesh position={[0, 0.176, 0]}>
-          <boxGeometry args={[0.77, 0.022, 0.37]} />
-          <meshStandardMaterial color={accent.ringPrimary} metalness={0.88} roughness={0.24} />
+        {/* Top Center Seam Glossy Packaging Tape */}
+        <mesh position={[0, 0.151, 0]}>
+          <boxGeometry args={[0.068, 0.005, 0.346]} />
+          <meshPhysicalMaterial
+            color="#DFBE84"
+            roughness={0.14}
+            metalness={0.04}
+            clearcoat={0.92}
+            clearcoatRoughness={0.09}
+            transparent
+            opacity={0.82}
+            envMapIntensity={1.75}
+          />
         </mesh>
-        <mesh position={[0, -0.176, 0]}>
-          <boxGeometry args={[0.77, 0.022, 0.37]} />
-          <meshStandardMaterial color={accent.ringPrimary} metalness={0.88} roughness={0.24} />
+        {/* Front & Back Folded Packaging Tape Flaps */}
+        <mesh position={[0, 0.094, 0.171]}>
+          <boxGeometry args={[0.068, 0.116, 0.005]} />
+          <meshPhysicalMaterial
+            color="#DFBE84"
+            roughness={0.14}
+            metalness={0.04}
+            clearcoat={0.92}
+            clearcoatRoughness={0.09}
+            transparent
+            opacity={0.82}
+            envMapIntensity={1.75}
+          />
         </mesh>
-        <mesh position={[0, 0, 0.19]}>
-          <planeGeometry args={[0.42, 0.24]} />
-          <meshStandardMaterial map={textures.cargoLabelMap} roughness={0.52} metalness={0.08} />
+        <mesh position={[0, 0.094, -0.171]}>
+          <boxGeometry args={[0.068, 0.116, 0.005]} />
+          <meshPhysicalMaterial
+            color="#DFBE84"
+            roughness={0.14}
+            metalness={0.04}
+            clearcoat={0.92}
+            clearcoatRoughness={0.09}
+            transparent
+            opacity={0.82}
+            envMapIntensity={1.75}
+          />
+        </mesh>
+        {/* Cross-Seam Top Packaging Tape */}
+        <mesh position={[0, 0.152, 0]}>
+          <boxGeometry args={[0.384, 0.0045, 0.054]} />
+          <meshPhysicalMaterial
+            color="#DFBE84"
+            roughness={0.14}
+            metalness={0.04}
+            clearcoat={0.92}
+            clearcoatRoughness={0.09}
+            transparent
+            opacity={0.78}
+            envMapIntensity={1.75}
+          />
         </mesh>
       </group>
 
-      {/* Natural Birch-Wood Export Freight Crate + Anodized Steel Strapping (Bottom-Right) */}
-      <group position={[0.44, -0.34, 0.34]} rotation={[0.12, -0.38, 0]}>
-        <mesh geometry={geos.cargoBox}>
-          <meshStandardMaterial map={textures.woodCrateMap} roughness={0.78} metalness={0.04} envMapIntensity={1.0} />
+      {/* Secondary Stacked Kraft Cardboard Parcel with Glossy Packaging Tape */}
+      <group ref={parcelSmallRef} position={[0.46, -0.11, 0.22]} rotation={[0.09, -0.56, 0.03]}>
+        <mesh geometry={geos.parcelSmall}>
+          <meshStandardMaterial
+            map={textures.kraftCardboardMap}
+            bumpMap={textures.paperFiberBump}
+            bumpScale={0.003}
+            roughness={0.84}
+            metalness={0.02}
+            envMapIntensity={0.95}
+          />
         </mesh>
-        <mesh>
-          <boxGeometry args={[0.366, 0.036, 0.348]} />
-          <meshStandardMaterial color="#232830" metalness={0.82} roughness={0.3} />
+        {/* Glossy Packaging Tape Across Top & Sides */}
+        <mesh position={[0, 0.091, 0]}>
+          <boxGeometry args={[0.052, 0.0045, 0.234]} />
+          <meshPhysicalMaterial
+            color="#DFBE84"
+            roughness={0.14}
+            metalness={0.04}
+            clearcoat={0.92}
+            clearcoatRoughness={0.09}
+            transparent
+            opacity={0.82}
+            envMapIntensity={1.75}
+          />
         </mesh>
-        <mesh>
-          <boxGeometry args={[0.036, 0.326, 0.348]} />
-          <meshStandardMaterial color="#232830" metalness={0.82} roughness={0.3} />
+        <mesh position={[0, 0.052, 0.116]}>
+          <boxGeometry args={[0.052, 0.08, 0.0045]} />
+          <meshPhysicalMaterial
+            color="#DFBE84"
+            roughness={0.14}
+            metalness={0.04}
+            clearcoat={0.92}
+            clearcoatRoughness={0.09}
+            transparent
+            opacity={0.82}
+            envMapIntensity={1.75}
+          />
         </mesh>
-        <mesh position={[0, 0, 0.175]}>
-          <planeGeometry args={[0.24, 0.16]} />
-          <meshStandardMaterial map={textures.cargoLabelMap} roughness={0.55} />
+        <mesh position={[0, 0.052, -0.116]}>
+          <boxGeometry args={[0.052, 0.08, 0.0045]} />
+          <meshPhysicalMaterial
+            color="#DFBE84"
+            roughness={0.14}
+            metalness={0.04}
+            clearcoat={0.92}
+            clearcoatRoughness={0.09}
+            transparent
+            opacity={0.82}
+            envMapIntensity={1.75}
+          />
         </mesh>
       </group>
     </group>

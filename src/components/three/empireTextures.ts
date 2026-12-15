@@ -29,6 +29,7 @@ export interface EmpireTextures {
   stampShadowMap: THREE.CanvasTexture;
   trademarkCertMap: THREE.CanvasTexture;
   cargoLabelMap: THREE.CanvasTexture;
+  kraftCardboardMap: THREE.CanvasTexture;
   swiggyTileMap: THREE.CanvasTexture;
   zomatoTileMap: THREE.CanvasTexture;
   onboardingPhoneMap: THREE.CanvasTexture;
@@ -1576,30 +1577,110 @@ export function createEmpireTextures(
   trademarkCertMap.anisotropy = anisoMain;
 
   // ---------------------------------------------------------------------------
-  // 6F. Shipping Container & Cargo Crate Marking Texture (Stage 05)
+  // 6F. Shipping Container Manifest Plate & Kraft Cardboard Parcel Texture (Stage 05)
   // ---------------------------------------------------------------------------
   const cgW = Math.round(384 * s);
   const cgH = Math.round(256 * s);
   const [cgCan, cgCtx] = makeCanvas(cgW, cgH);
-  cgCtx.fillStyle = '#1B2531';
+  cgCtx.fillStyle = '#F7FAFC';
   cgCtx.fillRect(0, 0, cgW, cgH);
-  cgCtx.strokeStyle = '#C6A15B';
-  cgCtx.lineWidth = Math.max(2, 3.5 * s);
-  cgCtx.strokeRect(10 * s, 10 * s, cgW - 20 * s, cgH - 20 * s);
-  cgCtx.fillStyle = '#E3C586';
+  cgCtx.strokeStyle = '#CBD5E1';
+  cgCtx.lineWidth = Math.max(2, 4 * s);
+  cgCtx.strokeRect(4 * s, 4 * s, cgW - 8 * s, cgH - 8 * s);
+
+  // Royal-blue header bar
+  cgCtx.fillStyle = '#1554B8';
+  cgCtx.fillRect(14 * s, 14 * s, cgW - 28 * s, 60 * s);
+  cgCtx.fillStyle = '#EA5A12';
+  cgCtx.fillRect(14 * s, 70 * s, cgW - 28 * s, 6 * s);
+
+  cgCtx.fillStyle = '#FFFFFF';
   cgCtx.textAlign = 'center';
-  cgCtx.font = `800 ${Math.round(40 * s)}px monospace`;
-  cgCtx.fillText('IEC • CARGO', cgW * 0.5, 114 * s);
-  cgCtx.fillStyle = '#F6F3EC';
-  cgCtx.font = `700 ${Math.round(19 * s)}px monospace`;
-  cgCtx.fillText('IMPORT ⇄ EXPORT', cgW * 0.5, 162 * s);
-  cgCtx.fillStyle = '#AEB9C7';
-  cgCtx.font = `600 ${Math.round(14 * s)}px monospace`;
-  cgCtx.fillText('DGFT REGISTERED SHIPPER', cgW * 0.5, 204 * s);
+  cgCtx.font = `800 ${Math.round(32 * s)}px monospace`;
+  cgCtx.fillText('IEC • CARGO', cgW * 0.5, 55 * s);
+
+  cgCtx.fillStyle = '#1E293B';
+  cgCtx.font = `800 ${Math.round(20 * s)}px monospace`;
+  cgCtx.fillText('IMPORT ⇄ EXPORT', cgW * 0.5, 118 * s);
+  cgCtx.fillStyle = '#475569';
+  cgCtx.font = `700 ${Math.round(13.5 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
+  cgCtx.fillText('DGFT REGISTERED SHIPPER', cgW * 0.5, 148 * s);
+
+  // Miniature waybill barcode strip
+  for (let b = 0; b < 34; b++) {
+    const bw = ((b * 7) % 3) + 1.5;
+    cgCtx.fillStyle = '#1E293B';
+    cgCtx.fillRect((54 + b * 8.2) * s, 174 * s, bw * s, 48 * s);
+  }
 
   const cargoLabelMap = new THREE.CanvasTexture(cgCan);
   cargoLabelMap.colorSpace = THREE.SRGBColorSpace;
   cargoLabelMap.anisotropy = 2;
+
+  // Kraft Corrugated Cardboard Texture with Handling Stencils & Waybill
+  const kbSize = Math.round(384 * s);
+  const [kbCan, kbCtx] = makeCanvas(kbSize, kbSize);
+  const kbGrad = kbCtx.createLinearGradient(0, 0, kbSize, kbSize);
+  kbGrad.addColorStop(0, '#CE9F6E');
+  kbGrad.addColorStop(0.5, '#C08F5C');
+  kbGrad.addColorStop(1, '#B17F4E');
+  kbCtx.fillStyle = kbGrad;
+  kbCtx.fillRect(0, 0, kbSize, kbSize);
+
+  // Subtle vertical corrugated cardboard fluting & recycled fiber grain
+  for (let x = 0; x < kbSize; x += Math.max(3, Math.round(6 * s))) {
+    kbCtx.fillStyle = 'rgba(92, 58, 28, 0.06)';
+    kbCtx.fillRect(x, 0, Math.max(1, 2 * s), kbSize);
+  }
+  drawPaperGrain(kbCtx, kbSize, kbSize, 0.065);
+
+  // Crisp dark-ink cargo handling stencil (top-left)
+  kbCtx.strokeStyle = 'rgba(42, 28, 16, 0.72)';
+  kbCtx.fillStyle = 'rgba(42, 28, 16, 0.76)';
+  kbCtx.lineWidth = Math.max(1.5, 3 * s);
+  kbCtx.strokeRect(24 * s, 26 * s, 82 * s, 56 * s);
+  kbCtx.font = `800 ${Math.round(22 * s)}px monospace`;
+  kbCtx.textAlign = 'center';
+  kbCtx.fillText('↑ ↑', 65 * s, 54 * s);
+  kbCtx.font = `700 ${Math.round(11 * s)}px monospace`;
+  kbCtx.fillText('HANDLE', 65 * s, 72 * s);
+
+  // Red airmail/export stamp (top-right)
+  kbCtx.strokeStyle = 'rgba(186, 36, 32, 0.8)';
+  kbCtx.fillStyle = 'rgba(186, 36, 32, 0.82)';
+  kbCtx.lineWidth = Math.max(1.5, 2.5 * s);
+  kbCtx.strokeRect(kbSize - 134 * s, 28 * s, 108 * s, 40 * s);
+  kbCtx.font = `800 ${Math.round(15 * s)}px monospace`;
+  kbCtx.fillText('AIR CARGO', kbSize - 80 * s, 54 * s);
+
+  // White shipping waybill sticker (lower-center)
+  kbCtx.fillStyle = '#F8FAFC';
+  drawRoundRect(kbCtx, 42 * s, 186 * s, kbSize - 84 * s, 152 * s, 8 * s);
+  kbCtx.fill();
+  kbCtx.strokeStyle = '#CBD5E1';
+  kbCtx.lineWidth = Math.max(1, 2 * s);
+  kbCtx.stroke();
+
+  kbCtx.fillStyle = '#1554B8';
+  kbCtx.fillRect(54 * s, 198 * s, kbSize - 108 * s, 32 * s);
+  kbCtx.fillStyle = '#FFFFFF';
+  kbCtx.font = `800 ${Math.round(17 * s)}px monospace`;
+  kbCtx.fillText('IEC WAYBILL • EXPRESS', kbSize * 0.5, 220 * s);
+
+  kbCtx.fillStyle = '#1E293B';
+  kbCtx.textAlign = 'left';
+  kbCtx.font = `700 ${Math.round(14 * s)}px monospace`;
+  kbCtx.fillText('ORIGIN: IN   DEST: GLOBAL', 58 * s, 256 * s);
+
+  for (let b = 0; b < 32; b++) {
+    const bw = ((b * 5) % 3) + 1.4;
+    kbCtx.fillStyle = '#1E293B';
+    kbCtx.fillRect((58 + b * 8.4) * s, 276 * s, bw * s, 44 * s);
+  }
+
+  const kraftCardboardMap = new THREE.CanvasTexture(kbCan);
+  kraftCardboardMap.colorSpace = THREE.SRGBColorSpace;
+  kraftCardboardMap.anisotropy = anisoMain;
 
   // ---------------------------------------------------------------------------
   // 6G. Swiggy & Zomato Sleek Smoked-Glass Partner Plaques + Onboarding Phone UI (Stage 06)
@@ -1784,6 +1865,7 @@ export function createEmpireTextures(
     stampShadowMap,
     trademarkCertMap,
     cargoLabelMap,
+    kraftCardboardMap,
     swiggyTileMap,
     zomatoTileMap,
     onboardingPhoneMap,
@@ -1820,6 +1902,7 @@ export function createEmpireTextures(
       stampShadowMap.dispose();
       trademarkCertMap.dispose();
       cargoLabelMap.dispose();
+      kraftCardboardMap.dispose();
       swiggyTileMap.dispose();
       zomatoTileMap.dispose();
       onboardingPhoneMap.dispose();
