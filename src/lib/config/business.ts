@@ -9,6 +9,19 @@ const envNumber = import.meta.env?.PUBLIC_WHATSAPP_NUMBER as string | undefined;
 const envPhone = import.meta.env?.PUBLIC_PHONE as string | undefined;
 const envEmail = import.meta.env?.PUBLIC_EMAIL as string | undefined;
 
+const DEFAULT_WHATSAPP_NUMBER = '916309657252';
+const resolvedWhatsappDigits =
+  (envNumber && envNumber.trim().replace(/\D/g, '')) || DEFAULT_WHATSAPP_NUMBER;
+const normalizedWhatsappNumber =
+  resolvedWhatsappDigits.length === 10 ? `91${resolvedWhatsappDigits}` : resolvedWhatsappDigits;
+
+function formatWhatsAppDisplay(digits: string): string {
+  if (digits.length === 12 && digits.startsWith('91')) {
+    return `+91 ${digits.slice(2, 7)} ${digits.slice(7)}`;
+  }
+  return `+${digits}`;
+}
+
 export const isPlaceholder = (v: string) => v.startsWith('[');
 
 export const businessConfig = {
@@ -20,7 +33,8 @@ export const businessConfig = {
   contact: {
     phoneDisplay: envPhone ?? '[Business phone — placeholder]',
     phoneHref: envPhone ? `tel:${envPhone.replace(/[^+\d]/g, '')}` : '#',
-    whatsappNumber: envNumber ?? '', // digits only, e.g. 919876543210 — set via PUBLIC_WHATSAPP_NUMBER
+    whatsappNumber: normalizedWhatsappNumber, // digits only, e.g. 916309657252 — overridable via PUBLIC_WHATSAPP_NUMBER
+    whatsappDisplay: formatWhatsAppDisplay(normalizedWhatsappNumber),
     email: envEmail ?? '[Business email — placeholder]',
     address: '[Office address — placeholder]',
     hours: '[Operating hours — placeholder]',

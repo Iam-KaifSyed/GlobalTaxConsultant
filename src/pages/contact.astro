@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import EnquiryForm from '../components/forms/EnquiryForm.astro';
 import { businessConfig, buildWhatsAppUrl, whatsappReady, isPlaceholder } from '../lib/config/business';
+import WhatsAppIcon from '../components/ui/WhatsAppIcon';
 
 const waReady = whatsappReady();
 const { contact } = businessConfig;
@@ -35,7 +36,8 @@ const preselected = Astro.url.searchParams.get('service') ?? undefined;
           <div class="mt-4 space-y-3">
             {waReady ? (
               <a href={buildWhatsAppUrl()} target="_blank" rel="noopener noreferrer" class="btn-primary w-full" data-track="whatsapp-contact-page">
-                Chat on WhatsApp
+                <WhatsAppIcon className="h-[18px] w-[18px]" />
+                <span>WhatsApp {contact.whatsappDisplay}</span>
               </a>
             ) : (
               <p class="rounded-lg border border-light-border bg-surface px-4 py-3 text-sm text-muted-dark">

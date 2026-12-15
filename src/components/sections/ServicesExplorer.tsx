@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ArrowRight, CornerUpLeft, FileCheck2, RotateCcw, Search } from 'lucide-react';
 import { categories, services, type ServiceCategory } from '../../lib/services';
+import { WhatsAppCardLink } from '../ui/WhatsAppIcon';
 
 const iconPaths: Record<string, string> = {
   FileText: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6 M16 13H8 M16 17H8',
@@ -189,19 +190,27 @@ export default function ServicesExplorer() {
                         </p>
                       </div>
 
-                      <div className="relative z-10 mt-5 flex items-center justify-between border-t border-light-border/70 pt-4">
+                      <div className="relative z-10 mt-5 flex items-center justify-between gap-2 border-t border-light-border/70 pt-4">
                         <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-alt px-3 py-1.5 text-xs font-semibold text-dark-gold-text transition-colors group-hover:bg-champagne/20">
                           <RotateCcw className="h-3.5 w-3.5 transition-transform duration-500 group-hover:rotate-180" aria-hidden="true" />
                           <span>Flip for docs</span>
                         </span>
-                        <a
-                          href={`/services/${s.slug}`}
-                          onClick={(e) => e.stopPropagation()}
-                          className="inline-flex items-center gap-1 text-sm font-bold text-heading hover:text-dark-gold-text hover:underline"
-                        >
-                          <span>Full guide</span>
-                          <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                        </a>
+                        <div className="flex items-center gap-2.5">
+                          <WhatsAppCardLink
+                            serviceName={s.title}
+                            dataTrack={`whatsapp-card-${s.slug}`}
+                            stopPropagation
+                          />
+                          <a
+                            href={`/services/${s.slug}`}
+                            onClick={(e) => e.stopPropagation()}
+                            onKeyDown={(e) => e.stopPropagation()}
+                            className="inline-flex items-center gap-1 text-sm font-bold text-heading hover:text-dark-gold-text hover:underline"
+                          >
+                            <span>Full guide</span>
+                            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                          </a>
+                        </div>
                       </div>
 
                       {/* Bottom champagne line on hover */}
@@ -259,11 +268,12 @@ export default function ServicesExplorer() {
                         </p>
                       </div>
 
-                      <div className="relative z-10 mt-4 grid grid-cols-2 gap-2 border-t border-dark-border pt-3.5">
+                      <div className="relative z-10 mt-4 flex items-center gap-2 border-t border-dark-border pt-3.5">
                         <a
                           href={`/services/${s.slug}`}
                           onClick={(e) => e.stopPropagation()}
-                          className="inline-flex min-h-[40px] items-center justify-center rounded-xl border border-champagne/40 bg-royal-navy/80 px-3 py-2 text-xs font-bold text-ivory transition-colors hover:border-champagne hover:text-gold-bright"
+                          onKeyDown={(e) => e.stopPropagation()}
+                          className="inline-flex min-h-[40px] flex-1 items-center justify-center rounded-xl border border-champagne/40 bg-royal-navy/80 px-3 py-2 text-xs font-bold text-ivory transition-colors hover:border-champagne hover:text-gold-bright"
                         >
                           Full Guide →
                         </a>
@@ -273,10 +283,16 @@ export default function ServicesExplorer() {
                             e.stopPropagation();
                             prefillEnquiry(s.title, `I would like guidance on ${s.title}.`);
                           }}
-                          className="inline-flex min-h-[40px] items-center justify-center rounded-xl bg-champagne px-3 py-2 text-xs font-bold text-btn-primary-fg transition-colors hover:bg-gold-bright"
+                          className="inline-flex min-h-[40px] flex-1 items-center justify-center rounded-xl bg-champagne px-3 py-2 text-xs font-bold text-btn-primary-fg transition-colors hover:bg-gold-bright"
                         >
                           Enquire Now
                         </button>
+                        <WhatsAppCardLink
+                          serviceName={s.title}
+                          variant="dark"
+                          dataTrack={`whatsapp-card-back-${s.slug}`}
+                          stopPropagation
+                        />
                       </div>
                     </div>
                   </div>

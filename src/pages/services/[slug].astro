@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import FaqAccordion from '../../components/ui/FaqAccordion.astro';
 import EnquiryForm from '../../components/forms/EnquiryForm.astro';
+import WhatsAppIcon, { WhatsAppCardLink } from '../../components/ui/WhatsAppIcon';
 import { services, getService } from '../../lib/services';
 import { businessConfig, buildWhatsAppUrl, whatsappReady, isPlaceholder } from '../../lib/config/business';
 
@@ -67,7 +68,8 @@ const serviceSchema = {
           class="btn-primary"
           data-track={`whatsapp-${service.slug}`}
         >
-          Enquire on WhatsApp
+          <WhatsAppIcon className="h-[18px] w-[18px]" />
+          <span>Enquire on WhatsApp</span>
         </a>
         <a href="#enquiry" class="btn-secondary">Use the enquiry form</a>
       </div>
@@ -149,11 +151,17 @@ const serviceSchema = {
             <ul class="mt-4 grid gap-3 sm:grid-cols-2">
               {related.map((r) => r && (
                 <li>
-                  <a href={`/services/${r.slug}`} class="group block rounded-2xl border border-light-border p-5 transition-all duration-150 hover:border-champagne hover:shadow-subtle">
-                    <span class="text-[11px] font-bold uppercase tracking-[0.14em] text-dark-gold-text">{r.category}</span>
-                    <span class="mt-1 block font-display text-base font-bold text-ink group-hover:underline">{r.title}</span>
-                    <span class="mt-1 block text-sm text-muted-dark">{r.tagline}</span>
-                  </a>
+                  <article class="group flex h-full flex-col justify-between rounded-2xl border border-light-border p-5 transition-all duration-150 hover:border-champagne hover:shadow-subtle">
+                    <div>
+                      <span class="text-[11px] font-bold uppercase tracking-[0.14em] text-dark-gold-text">{r.category}</span>
+                      <a href={`/services/${r.slug}`} class="mt-1 block font-display text-base font-bold text-ink hover:text-dark-gold-text group-hover:underline">{r.title}</a>
+                      <span class="mt-1 block text-sm text-muted-dark">{r.tagline}</span>
+                    </div>
+                    <div class="mt-4 flex items-center justify-between gap-3 border-t border-light-border/70 pt-3">
+                      <a href={`/services/${r.slug}`} class="text-xs font-bold text-dark-gold-text hover:underline">View guide →</a>
+                      <WhatsAppCardLink serviceName={r.title} size="sm" dataTrack={`whatsapp-related-${r.slug}`} />
+                    </div>
+                  </article>
                 </li>
               ))}
             </ul>
@@ -168,7 +176,8 @@ const serviceSchema = {
           <div class="mt-3 space-y-2.5 text-sm">
             {waReady ? (
               <a href={buildWhatsAppUrl(service.title)} target="_blank" rel="noopener noreferrer" class="btn-primary w-full !text-sm" data-track={`whatsapp-aside-${service.slug}`}>
-                Chat on WhatsApp
+                <WhatsAppIcon className="h-4 w-4" />
+                <span>Chat on WhatsApp</span>
               </a>
             ) : (
               <a href="/contact" class="btn-outline w-full !text-sm">See contact options</a>

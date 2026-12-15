@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
-import { Check, FileText, Layers, MessageSquare } from 'lucide-react';
+import { Check, FileText, Layers } from 'lucide-react';
 import { services } from '../../lib/services';
 import { prefillEnquiry } from './ServicesExplorer';
+import WhatsAppIcon from '../ui/WhatsAppIcon';
 
 interface StagePreset {
   id: string;
@@ -223,7 +224,7 @@ export default function StageStackBuilder({ waReady, waBaseUrl }: Props) {
                 onClick={handleProceed}
                 className="btn-primary btn-shimmer mt-6 w-full text-sm"
               >
-                <MessageSquare className="h-4 w-4" aria-hidden="true" />
+                <WhatsAppIcon className="h-4 w-4" />
                 <span>
                   {waReady
                     ? `Send ${activeServices.length}-Service Stack to WhatsApp`

@@ -11,6 +11,7 @@ import SmoothScroll from '../components/sections/SmoothScroll';
 import ScrollAnimations from '../components/sections/ScrollAnimations';
 import FaqAccordion from '../components/ui/FaqAccordion.astro';
 import EnquiryForm from '../components/forms/EnquiryForm.astro';
+import { WhatsAppCardLink } from '../components/ui/WhatsAppIcon';
 import { audiences, processSteps, whyChooseUs } from '../lib/config/content';
 import { businessConfig, buildWhatsAppUrl, whatsappReady, isPlaceholder } from '../lib/config/business';
 
@@ -130,9 +131,16 @@ const orgSchema = {
               <h3 class="mt-2 font-display text-xl font-bold text-heading">{a.title}</h3>
               <p class="mt-2.5 text-sm leading-relaxed text-muted-dark">{a.copy}</p>
             </div>
-            <a href={a.href} class="mt-5 inline-flex min-h-[44px] items-center text-sm font-bold text-dark-gold-text group-hover:underline">
-              {a.cta} →
-            </a>
+            <div class="mt-5 flex items-center justify-between gap-3">
+              <a href={a.href} class="inline-flex min-h-[44px] items-center text-sm font-bold text-dark-gold-text group-hover:underline">
+                {a.cta} →
+              </a>
+              <WhatsAppCardLink
+                serviceName={a.title}
+                ariaLabel={`Chat on WhatsApp for ${a.title}`}
+                dataTrack={`whatsapp-audience-${a.tag.toLowerCase()}`}
+              />
+            </div>
           </article>
         ))}
       </div>
