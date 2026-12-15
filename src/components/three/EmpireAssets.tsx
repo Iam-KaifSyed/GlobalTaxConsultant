@@ -399,6 +399,468 @@ export function GlassCorporateSkyline({
   );
 }
 
+/**
+ * Hero & Final CTA Service Orbit — 8 Distinct Realistic Service Satellites (4 on compact/mobile)
+ * Orbiting the Central Corporate Building with Connecting Light Trails & Mouse Parallax
+ */
+export function HeroServiceOrbit({
+  textures,
+  globeTextures,
+  animated,
+  compact = false,
+  accent = DEFAULT_ACCENT,
+  pointerRef,
+  highDetail = true,
+}: {
+  textures: EmpireTextures;
+  globeTextures: GlobeTextureSet | null;
+  animated: boolean;
+  compact?: boolean;
+  accent?: SceneAccentTokens;
+  pointerRef?: React.MutableRefObject<{ pointerX: number; pointerY: number }>;
+  highDetail?: boolean;
+}) {
+  const orbitGroupRef = useRef<THREE.Group>(null!);
+  const satRefs = useRef<(THREE.Group | null)[]>([]);
+  const pulseRefs = useRef<(THREE.Mesh | null)[]>([]);
+
+  const geos = useMemo(() => {
+    const cardSmall = createRoundedBoxGeo(0.24, 0.3, 0.008, 0.008, 0.002, 2, 6);
+    const badgeRect = createRoundedBoxGeo(0.32, 0.14, 0.02, 0.022, 0.004, 2, 8);
+    const tileSquare = createRoundedBoxGeo(0.18, 0.18, 0.018, 0.036, 0.004, 2, 8);
+    const laptopBase = createRoundedBoxGeo(0.3, 0.012, 0.2, 0.01, 0.002, 2, 6);
+    const laptopLid = createRoundedBoxGeo(0.3, 0.19, 0.008, 0.01, 0.002, 2, 6);
+    const phoneBody = createRoundedBoxGeo(0.11, 0.21, 0.01, 0.016, 0.002, 2, 6);
+    const calcBody = createRoundedBoxGeo(0.19, 0.24, 0.018, 0.014, 0.003, 2, 6);
+    const shopBody = createRoundedBoxGeo(0.28, 0.2, 0.18, 0.01, 0.003, 2, 6);
+    const cargoBox = createRoundedBoxGeo(0.16, 0.11, 0.11, 0.006, 0.002, 2, 6);
+    const tmPill = createRoundedBoxGeo(0.16, 0.088, 0.014, 0.022, 0.003, 2, 8);
+    const gGeo = createLetterGeo('G', 0.018, 0.08, 1.1, 2);
+    const sGeo = createLetterGeo('S', 0.018, 0.08, 1.1, 2);
+    const tGeo = createLetterGeo('T', 0.018, 0.08, 1.1, 2);
+    const mGeo = createLetterGeo('M', 0.018, 0.08, 1.1, 2);
+    const rGeo = createLetterGeo('R', 0.016, 0.11, 1.1, 2);
+
+    const sh = new THREE.Shape();
+    sh.moveTo(0, 0.17);
+    sh.lineTo(0.13, 0.12);
+    sh.quadraticCurveTo(0.135, -0.03, 0, -0.18);
+    sh.quadraticCurveTo(-0.135, -0.03, -0.13, 0.12);
+    sh.closePath();
+    const shieldGeo = new THREE.ExtrudeGeometry(sh, {
+      depth: 0.018,
+      bevelEnabled: true,
+      bevelThickness: 0.006,
+      bevelSize: 0.006,
+      bevelSegments: 2,
+      curveSegments: 8,
+    });
+    shieldGeo.center();
+
+    const chk = new THREE.Shape();
+    chk.moveTo(-0.055, 0.008);
+    chk.lineTo(-0.038, 0.025);
+    chk.lineTo(-0.012, -0.005);
+    chk.lineTo(0.048, 0.06);
+    chk.lineTo(0.064, 0.042);
+    chk.lineTo(-0.012, -0.04);
+    chk.closePath();
+    const checkGeo = new THREE.ExtrudeGeometry(chk, {
+      depth: 0.01,
+      bevelEnabled: true,
+      bevelThickness: 0.003,
+      bevelSize: 0.0025,
+      bevelSegments: 2,
+    });
+    checkGeo.center();
+
+    const pulseSphere = new THREE.SphereGeometry(0.014, 8, 8);
+
+    return {
+      cardSmall,
+      badgeRect,
+      tileSquare,
+      laptopBase,
+      laptopLid,
+      phoneBody,
+      calcBody,
+      shopBody,
+      cargoBox,
+      tmPill,
+      gGeo,
+      sGeo,
+      tGeo,
+      mGeo,
+      rGeo,
+      shieldGeo,
+      checkGeo,
+      pulseSphere,
+    };
+  }, []);
+
+  useEffect(() => () => Object.values(geos).forEach((g) => g.dispose()), [geos]);
+
+  // 8 Service Nodes arranged around the central skyline (on compact/mobile, 4 balanced quadrant nodes only)
+  const nodes = useMemo(() => {
+    const rx = compact ? 1.38 : 1.56;
+    const rz = compact ? 0.92 : 1.04;
+    const defs = [
+      { id: 'gst', angle: Math.PI * 0.125, y: 0.68, freq: 1.05, phase: 0.2 },
+      { id: 'tax', angle: Math.PI * 0.375, y: -0.32, freq: 1.18, phase: 1.1 },
+      { id: 'office', angle: Math.PI * 0.625, y: -0.34, freq: 0.98, phase: 2.0 },
+      { id: 'trademark', angle: Math.PI * 0.875, y: 0.64, freq: 1.12, phase: 2.9 },
+      { id: 'licence', angle: Math.PI * 1.125, y: 0.28, freq: 1.02, phase: 3.7 },
+      { id: 'iec', angle: Math.PI * 1.375, y: 1.02, freq: 1.16, phase: 4.5 },
+      { id: 'digital', angle: Math.PI * 1.625, y: 0.98, freq: 1.08, phase: 5.2 },
+      { id: 'delivery', angle: Math.PI * 1.875, y: 0.22, freq: 1.24, phase: 0.8 },
+    ];
+    const activeDefs = compact ? [defs[0], defs[2], defs[3], defs[6]] : defs;
+
+    return activeDefs.map((d) => {
+      const pos: [number, number, number] = [
+        Math.cos(d.angle) * rx,
+        d.y,
+        Math.sin(d.angle) * rz,
+      ];
+      const curve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(pos[0] * 0.22, pos[1] * 0.42 + 0.16, pos[2] * 0.22),
+        new THREE.Vector3(pos[0] * 0.62, pos[1] * 0.72 + 0.28, pos[2] * 0.62),
+        new THREE.Vector3(pos[0], pos[1], pos[2]),
+      ]);
+      const tube = new THREE.TubeGeometry(curve, highDetail ? 22 : 14, 0.0045, 6, false);
+      return { ...d, pos, curve, tube };
+    });
+  }, [compact, highDetail]);
+
+  useEffect(() => () => nodes.forEach((n) => n.tube.dispose()), [nodes]);
+
+  useFrame((state, delta) => {
+    const dt = Math.min(delta, 0.05);
+    const t = state.clock.elapsedTime;
+    const orbitYaw = animated ? t * 0.085 : 0;
+
+    if (orbitGroupRef.current) {
+      orbitGroupRef.current.rotation.y = orbitYaw;
+      const px = animated && pointerRef ? pointerRef.current.pointerX : 0;
+      const py = animated && pointerRef ? pointerRef.current.pointerY : 0;
+      orbitGroupRef.current.position.x = THREE.MathUtils.damp(orbitGroupRef.current.position.x, px * 0.14, 4.2, dt);
+      orbitGroupRef.current.position.y = THREE.MathUtils.damp(orbitGroupRef.current.position.y, -py * 0.09, 4.2, dt);
+    }
+
+    nodes.forEach((node, idx) => {
+      const sat = satRefs.current[idx];
+      if (sat) {
+        sat.position.y = node.pos[1] + (animated ? Math.sin(t * node.freq + node.phase) * 0.055 : 0);
+        // Counter-rotate by -orbitYaw so every service element remains legible and front-facing while orbiting
+        sat.rotation.y = -orbitYaw + (animated ? Math.sin(t * 0.65 + node.phase) * 0.14 : 0);
+        sat.rotation.z = animated ? Math.cos(t * 0.8 + node.phase) * 0.04 : 0;
+      }
+      const pulse = pulseRefs.current[idx];
+      if (pulse && animated) {
+        const u = (t * 0.28 + idx * 0.13) % 1;
+        node.curve.getPointAt(u, pulse.position);
+      }
+    });
+  });
+
+  const renderSatellite = (id: string) => {
+    switch (id) {
+      case 'office':
+        return (
+          <group>
+            {/* Registered Office / Storefront Shop */}
+            <mesh geometry={geos.shopBody}>
+              <meshStandardMaterial color="#F6F1E6" roughness={0.55} />
+            </mesh>
+            {/* Striped Red & Cream Canopy Awning */}
+            <mesh position={[0, 0.05, 0.105]} rotation={[0.42, 0, 0]}>
+              <boxGeometry args={[0.29, 0.022, 0.085]} />
+              <meshStandardMaterial color="#C83228" roughness={0.4} />
+            </mesh>
+            {/* Teal Registered Office Fascia */}
+            <mesh position={[0, 0.115, 0.092]}>
+              <boxGeometry args={[0.26, 0.046, 0.012]} />
+              <meshStandardMaterial color="#0E4852" roughness={0.35} />
+            </mesh>
+            {/* Warm Illuminated Shop Window */}
+            <mesh position={[0, -0.028, 0.092]}>
+              <boxGeometry args={[0.18, 0.08, 0.008]} />
+              <meshStandardMaterial color="#4EA8DE" emissive="#2563EB" emissiveIntensity={0.25} roughness={0.14} metalness={0.2} />
+            </mesh>
+          </group>
+        );
+      case 'licence':
+        return (
+          <group rotation={[0.08, 0.1, -0.06]}>
+            {/* Burgundy Portfolio + Ivory Licence Document + Red Wax Seal */}
+            <mesh geometry={geos.cardSmall} position={[-0.02, 0.01, -0.008]}>
+              <meshStandardMaterial color="#6A1827" roughness={0.46} />
+            </mesh>
+            <mesh geometry={geos.cardSmall} position={[0.01, -0.01, 0.002]}>
+              <meshStandardMaterial color="#FAF4E3" roughness={0.78} />
+            </mesh>
+            <mesh position={[0.01, -0.01, 0.007]}>
+              <planeGeometry args={[0.22, 0.28]} />
+              <meshStandardMaterial map={textures.licencePermitMap} roughness={0.8} />
+            </mesh>
+            {/* Crimson Wax Seal & Green Stamp */}
+            <mesh position={[-0.045, -0.085, 0.012]} rotation={[Math.PI / 2, 0, 0]}>
+              <cylinderGeometry args={[0.026, 0.026, 0.008, 16]} />
+              <meshStandardMaterial color="#C42724" roughness={0.28} />
+            </mesh>
+            <mesh position={[0.065, -0.075, 0.014]} rotation={[0.2, 0, -0.15]}>
+              <cylinderGeometry args={[0.024, 0.026, 0.036, 14]} />
+              <meshStandardMaterial color="#C88E68" roughness={0.3} />
+            </mesh>
+            <mesh position={[0.065, -0.095, 0.014]} rotation={[0.2, 0, -0.15]}>
+              <boxGeometry args={[0.065, 0.012, 0.04]} />
+              <meshStandardMaterial color="#15B864" roughness={0.45} />
+            </mesh>
+          </group>
+        );
+      case 'gst':
+        return (
+          <group>
+            {/* Royal-Blue GST Badge with Saffron Rim + Mini Ivory GST Invoice */}
+            <group position={[0.05, -0.04, -0.03]} rotation={[0.06, -0.18, -0.06]}>
+              <mesh geometry={geos.cardSmall}>
+                <meshStandardMaterial color="#FAF6EC" roughness={0.82} />
+              </mesh>
+              <mesh position={[0, 0, 0.005]}>
+                <planeGeometry args={[0.22, 0.28]} />
+                <meshStandardMaterial map={textures.gstInvoiceMap} roughness={0.82} />
+              </mesh>
+            </group>
+            <group position={[-0.04, 0.08, 0.03]}>
+              <mesh geometry={geos.badgeRect} scale={[1.05, 1.08, 0.8]} position={[0, 0, -0.003]}>
+                <meshStandardMaterial color="#F47F16" roughness={0.28} metalness={0.2} />
+              </mesh>
+              <mesh geometry={geos.badgeRect}>
+                <meshPhysicalMaterial color="#1554B8" roughness={0.2} clearcoat={0.8} />
+              </mesh>
+              <mesh geometry={geos.gGeo} position={[-0.09, 0, 0.014]}>
+                <meshStandardMaterial color="#FFFFFF" roughness={0.2} />
+              </mesh>
+              <mesh geometry={geos.sGeo} position={[0, 0, 0.014]}>
+                <meshStandardMaterial color="#FFFFFF" roughness={0.2} />
+              </mesh>
+              <mesh geometry={geos.tGeo} position={[0.09, 0, 0.014]}>
+                <meshStandardMaterial color="#FFFFFF" roughness={0.2} />
+              </mesh>
+            </group>
+          </group>
+        );
+      case 'trademark':
+        return (
+          <group>
+            {/* Emerald-Green Protection Shield + Royal-Blue ® & Orange ™ Badges */}
+            <group position={[-0.05, -0.02, -0.02]}>
+              <mesh geometry={geos.shieldGeo} scale={1.08} position={[0, 0, -0.003]}>
+                <meshStandardMaterial color="#DCE3EE" metalness={0.9} roughness={0.2} />
+              </mesh>
+              <mesh geometry={geos.shieldGeo}>
+                <meshPhysicalMaterial color="#0FA958" roughness={0.18} clearcoat={0.85} />
+              </mesh>
+              <mesh geometry={geos.checkGeo} position={[0.004, 0.006, 0.015]}>
+                <meshStandardMaterial color="#FFFFFF" roughness={0.2} />
+              </mesh>
+            </group>
+            <group position={[0.08, 0.04, 0.04]}>
+              <mesh rotation={[Math.PI / 2, 0, 0]}>
+                <cylinderGeometry args={[0.105, 0.105, 0.018, 24]} />
+                <meshPhysicalMaterial color="#1656CC" roughness={0.18} clearcoat={0.85} />
+              </mesh>
+              <mesh>
+                <torusGeometry args={[0.106, 0.009, 10, 28]} />
+                <meshStandardMaterial color="#DCE3EE" metalness={0.92} roughness={0.18} />
+              </mesh>
+              <mesh geometry={geos.rGeo} position={[0, 0, 0.012]}>
+                <meshStandardMaterial color="#FFFFFF" roughness={0.18} />
+              </mesh>
+            </group>
+            <group position={[0.09, 0.16, 0.05]}>
+              <mesh geometry={geos.tmPill}>
+                <meshPhysicalMaterial color="#F5630F" roughness={0.18} clearcoat={0.85} />
+              </mesh>
+              <mesh geometry={geos.tGeo} position={[-0.03, 0, 0.01]} scale={0.62}>
+                <meshStandardMaterial color="#FFFFFF" roughness={0.18} />
+              </mesh>
+              <mesh geometry={geos.mGeo} position={[0.032, 0, 0.01]} scale={0.62}>
+                <meshStandardMaterial color="#FFFFFF" roughness={0.18} />
+              </mesh>
+            </group>
+          </group>
+        );
+      case 'iec':
+        return (
+          <group>
+            {/* Blue-Green Earth Globe + Orange Shipping Container & Kraft Parcel */}
+            <mesh position={[0, 0.08, 0]} rotation={[0.2, 3.1, 0]}>
+              <sphereGeometry args={[0.13, 20, 16]} />
+              <meshStandardMaterial
+                map={globeTextures?.colorMap ?? null}
+                color={globeTextures ? '#FFFFFF' : '#1979C8'}
+                roughness={0.55}
+                metalness={0.08}
+                emissive={globeTextures ? '#FFFFFF' : '#000000'}
+                emissiveMap={globeTextures?.emissiveMap ?? null}
+                emissiveIntensity={0.35}
+              />
+            </mesh>
+            <mesh geometry={geos.cargoBox} position={[-0.08, -0.09, 0.05]} rotation={[0.08, 0.25, 0]}>
+              <meshStandardMaterial color="#EA5A12" roughness={0.35} metalness={0.22} />
+            </mesh>
+            <mesh geometry={geos.cargoBox} scale={[0.76, 0.85, 0.82]} position={[0.09, -0.09, 0.06]} rotation={[0.08, -0.3, 0]}>
+              <meshStandardMaterial map={textures.kraftCardboardMap} roughness={0.84} />
+            </mesh>
+          </group>
+        );
+      case 'delivery':
+        return (
+          <group>
+            {/* Swiggy Orange & Zomato Red Floating App Icons + Green Onboarding Indicator */}
+            <group position={[-0.09, 0.04, 0.02]} rotation={[0.04, 0.16, -0.06]}>
+              <mesh geometry={geos.tileSquare} scale={1.07} position={[0, 0, -0.002]}>
+                <meshStandardMaterial color="#EEF2F7" metalness={0.6} roughness={0.2} />
+              </mesh>
+              <mesh geometry={geos.tileSquare}>
+                <meshPhysicalMaterial color="#FC8019" roughness={0.18} clearcoat={0.88} />
+              </mesh>
+              <mesh position={[0, 0, 0.011]}>
+                <planeGeometry args={[0.158, 0.158]} />
+                <meshStandardMaterial map={textures.swiggyTileMap} emissive="#FFFFFF" emissiveMap={textures.swiggyTileMap} emissiveIntensity={0.18} roughness={0.16} />
+              </mesh>
+            </group>
+            <group position={[0.09, -0.03, -0.02]} rotation={[0.04, -0.16, 0.06]}>
+              <mesh geometry={geos.tileSquare} scale={1.07} position={[0, 0, -0.002]}>
+                <meshStandardMaterial color="#EEF2F7" metalness={0.6} roughness={0.2} />
+              </mesh>
+              <mesh geometry={geos.tileSquare}>
+                <meshPhysicalMaterial color="#E23744" roughness={0.18} clearcoat={0.88} />
+              </mesh>
+              <mesh position={[0, 0, 0.011]}>
+                <planeGeometry args={[0.158, 0.158]} />
+                <meshStandardMaterial map={textures.zomatoTileMap} emissive="#FFFFFF" emissiveMap={textures.zomatoTileMap} emissiveIntensity={0.18} roughness={0.16} />
+              </mesh>
+            </group>
+            <mesh position={[0, -0.12, 0.05]}>
+              <sphereGeometry args={[0.022, 12, 12]} />
+              <meshStandardMaterial color="#16B864" emissive="#129E54" emissiveIntensity={0.5} />
+            </mesh>
+          </group>
+        );
+      case 'digital':
+        return (
+          <group>
+            {/* Silver Aluminium Laptop & Companion Silver Smartphone */}
+            <group position={[-0.04, -0.04, 0]} rotation={[0.12, -0.18, 0]}>
+              <mesh geometry={geos.laptopBase}>
+                <meshStandardMaterial color="#DCE3EC" metalness={0.88} roughness={0.22} />
+              </mesh>
+              <mesh position={[0, 0.007, 0]}>
+                <boxGeometry args={[0.24, 0.003, 0.09]} />
+                <meshStandardMaterial color="#2A303B" roughness={0.4} />
+              </mesh>
+              <group position={[0, 0.004, -0.096]} rotation={[-0.24, 0, 0]}>
+                <mesh geometry={geos.laptopLid} position={[0, 0.095, 0]}>
+                  <meshStandardMaterial color="#DCE3EC" metalness={0.88} roughness={0.2} />
+                </mesh>
+                <mesh position={[0, 0.095, 0.0048]}>
+                  <planeGeometry args={[0.275, 0.165]} />
+                  <meshStandardMaterial map={textures.laptopScreenMap} emissive="#FFFFFF" emissiveMap={textures.laptopScreenMap} emissiveIntensity={0.42} roughness={0.1} />
+                </mesh>
+              </group>
+            </group>
+            <group position={[0.15, 0.02, 0.06]} rotation={[-0.06, -0.24, 0.05]}>
+              <mesh geometry={geos.phoneBody}>
+                <meshStandardMaterial color="#DCE3EC" metalness={0.88} roughness={0.2} />
+              </mesh>
+              <mesh position={[0, 0, 0.006]}>
+                <planeGeometry args={[0.096, 0.192]} />
+                <meshStandardMaterial map={textures.phoneScreenMap} emissive="#FFFFFF" emissiveMap={textures.phoneScreenMap} emissiveIntensity={0.42} roughness={0.1} />
+              </mesh>
+            </group>
+          </group>
+        );
+      case 'tax':
+      default:
+        return (
+          <group>
+            {/* Ivory Tax / ITR Papers + Graphite Calculator */}
+            <group position={[0.07, 0.02, -0.02]} rotation={[0.04, -0.18, -0.06]}>
+              <mesh geometry={geos.cardSmall}>
+                <meshStandardMaterial color="#FAF6EC" roughness={0.82} />
+              </mesh>
+              <mesh position={[0, 0, 0.005]}>
+                <planeGeometry args={[0.22, 0.28]} />
+                <meshStandardMaterial map={textures.taxLedgerMap} roughness={0.82} />
+              </mesh>
+            </group>
+            <group position={[-0.06, -0.03, 0.03]} rotation={[0.14, 0.18, 0.04]}>
+              <mesh geometry={geos.calcBody}>
+                <meshStandardMaterial color="#252A34" metalness={0.45} roughness={0.32} />
+              </mesh>
+              <mesh position={[0, 0.062, 0.01]}>
+                <planeGeometry args={[0.15, 0.056]} />
+                <meshStandardMaterial map={textures.calcScreenMap} emissive="#A7F3D0" emissiveMap={textures.calcScreenMap} emissiveIntensity={0.3} roughness={0.14} />
+              </mesh>
+              <mesh position={[0.045, -0.06, 0.011]}>
+                <boxGeometry args={[0.04, 0.065, 0.005]} />
+                <meshStandardMaterial color="#16B864" roughness={0.35} />
+              </mesh>
+            </group>
+          </group>
+        );
+    }
+  };
+
+  return (
+    <group>
+      {/* Subtle neutral front-fill light so realistic satellite colours stay vivid alongside royal navy & gold building */}
+      <pointLight position={[0, 1.2, 2.3]} intensity={0.62} distance={6.5} color="#FFFDF8" />
+
+      <group ref={orbitGroupRef}>
+        {/* Subtle Gold Orbital Meridian Guide Ring unifying the service satellites */}
+        <mesh position={[0, 0.25, 0]} rotation={[Math.PI / 2 - 0.12, 0.08, 0]}>
+          <torusGeometry args={[compact ? 1.26 : 1.44, 0.0045, 8, 64]} />
+          <meshStandardMaterial color={accent.ringPrimary} metalness={0.92} roughness={0.2} transparent opacity={0.26} />
+        </mesh>
+
+        {nodes.map((node, idx) => (
+          <group key={node.id}>
+            {/* Connecting Light Trail Arc from Central Building to Satellite */}
+            <mesh geometry={node.tube}>
+              <meshStandardMaterial
+                color={accent.accentBright}
+                emissive={accent.ringPrimary}
+                emissiveIntensity={0.65}
+                transparent
+                opacity={0.44}
+                roughness={0.2}
+              />
+            </mesh>
+            {highDetail && (
+              <mesh ref={(el) => { pulseRefs.current[idx] = el; }} geometry={geos.pulseSphere}>
+                <meshBasicMaterial color={accent.pulseColor} />
+              </mesh>
+            )}
+
+            {/* Floating Service Satellite */}
+            <group
+              ref={(el) => {
+                satRefs.current[idx] = el;
+              }}
+              position={node.pos}
+            >
+              {renderSatellite(node.id)}
+            </group>
+          </group>
+        ))}
+      </group>
+    </group>
+  );
+}
+
 /** Realistic Multi-Sheet Cotton-Paper Illustrative Charter Certificate with 3D Embossed Gold Foil Seal */
 export function PaperCharterCertificate({ textures }: { textures: EmpireTextures }) {
   const geos = useMemo(() => {

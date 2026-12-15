@@ -14,6 +14,7 @@ import {
   BusinessRegistrationDiorama,
   GlassCorporateSkyline,
   GstTaxationDiorama,
+  HeroServiceOrbit,
   ImportExportDiorama,
   LicencesPermitsDiorama,
   SwiggyZomatoDiorama,
@@ -622,7 +623,7 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
           <meshStandardMaterial color={accent.ringSecondary} metalness={0.82} roughness={0.24} transparent opacity={0.28} />
         </mesh>
 
-        {/* Centerpiece (Hero & Final CTA only): Realistic Glass Corporate Skyline + Growth Trajectory */}
+        {/* Centerpiece (Hero & Final CTA only): Realistic Glass Corporate Skyline + Orbiting Service Satellites */}
         <group ref={skylineWrapRef}>
           <GlassCorporateSkyline
             textures={textures}
@@ -632,6 +633,17 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
             showMullions={config.tier !== 'LOW'}
           />
           <GrowthTrajectory animated={isAnimated} accent={accent} />
+          {mountStep >= 1 && (
+            <HeroServiceOrbit
+              textures={textures}
+              globeTextures={globeTextures}
+              animated={isAnimated}
+              compact={!isDesktop || config.tier === 'LOW'}
+              accent={accent}
+              pointerRef={stateRef}
+              highDetail={config.highDetail}
+            />
+          )}
         </group>
 
         {/* Stage 01: Business Registration — Shop / Storefront & Office Registration */}
