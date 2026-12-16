@@ -96,7 +96,7 @@ function rectToStageFrame(
   r: DOMRect,
   vw: number,
   vh: number,
-  options?: { stickyRestTop?: number; clampEntering?: boolean },
+  options?: { stickyRestTop?: number; clampEntering?: boolean; bottomReservePx?: number },
 ): StageFrame {
   const safeTopBound = 84;
   const safeBottomBound = vh - 20;
@@ -117,7 +117,12 @@ function rectToStageFrame(
   }
 
   const clampedTop = Math.max(safeTopBound, top);
-  const clampedBottom = Math.min(safeBottomBound, bottom);
+  const rawClampedBottom = Math.min(safeBottomBound, bottom);
+  const reserve = options?.bottomReservePx ?? 0;
+  const clampedBottom =
+    reserve > 0 && rawClampedBottom - clampedTop > reserve + 140
+      ? rawClampedBottom - reserve
+      : rawClampedBottom;
   const visibleHeight = clampedBottom > clampedTop + 80 ? clampedBottom - clampedTop : Math.min(boxHeight, safeBottomBound - safeTopBound);
   const cy = clampedBottom > clampedTop + 80 ? (clampedTop + clampedBottom) * 0.5 : (top + bottom) * 0.5;
   const cx = r.left + r.width * 0.5;
@@ -206,10 +211,11 @@ export function recalculateEmpireStage(options?: { forceSnap?: boolean }): Empir
     } else if (nextStage >= 0 && nextStage <= 6) {
       const dr = dom.journeyDragEl?.getBoundingClientRect();
       if (dr && dr.width > 40 && dr.height > 40) {
-        const restTop = Math.max(96, vh * 0.5 - dr.height * 0.5);
+        const restTop = Math.max(84, vh * 0.5 - dr.height * 0.5);
         nextFrame = rectToStageFrame(dr, vw, vh, {
           stickyRestTop: restTop,
           clampEntering: true,
+          bottomReservePx: 56,
         });
       } else {
         nextFrame = DEFAULT_HERO_FRAME;

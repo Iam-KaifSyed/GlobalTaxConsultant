@@ -1,7 +1,6 @@
 export type ServiceCategory =
   | 'Taxation & Compliance'
-  | 'Business Registration'
-  | 'Licences & Permits'
+  | 'Business Registration & Licences'
   | 'Business Expansion'
   | 'Digital Business Solutions';
 
@@ -127,47 +126,10 @@ export const services: Service[] = [
     icon: 'Receipt',
   },
   {
-    slug: 'firm-registration',
-    title: 'Firm Registration',
-    shortTitle: 'Firm Registration',
-    category: 'Business Registration',
-    tagline: 'Start a partnership or proprietorship with proper paperwork.',
-    description:
-      'Proprietorship and partnership firm registration, partnership deed drafting and registration under the Indian Partnership Act.',
-    whatIsIt:
-      'A firm can operate as a sole proprietorship or a partnership. Partnership registration with the Registrar of Firms gives legal recognition, protects partners’ rights and is often required by banks.',
-    whoNeedsIt: [
-      'Two or more partners starting a business together',
-      'Family businesses formalising ownership and profit sharing',
-      'Sole proprietors needing a formal business identity',
-    ],
-    documents: [
-      'PAN and Aadhaar of all partners',
-      'Address proof of business place',
-      'Photographs of partners',
-      'Agreed profit‑sharing ratio and deed terms',
-    ],
-    process: baseProcess('firm registration'),
-    feesNote: 'Registrar charges are state‑specific and paid at actuals, separate from professional charges.',
-    timelineNote: 'Depends on state Registrar processing and deed readiness.',
-    faqs: [
-      {
-        q: 'Is partnership registration mandatory?',
-        a: 'Registration is optional under law, but unregistered firms face restrictions in enforcing rights. Most banks and counterparties prefer registered firms.',
-      },
-      {
-        q: 'Partnership vs LLP — which should I choose?',
-        a: 'An LLP offers separate legal personality and limited liability. We compare both for your situation before you decide.',
-      },
-    ],
-    related: ['company-registration', 'msme-registration', 'trade-licence'],
-    icon: 'Users',
-  },
-  {
     slug: 'company-registration',
     title: 'Company Registration',
     shortTitle: 'Company Incorporation',
-    category: 'Business Registration',
+    category: 'Business Registration & Licences',
     tagline: 'Incorporate a Private Limited Company or LLP professionally.',
     description:
       'End‑to‑end incorporation support — name reservation, DIN, PAN/TAN, MOA/AOA and first‑year compliance guidance.',
@@ -204,10 +166,47 @@ export const services: Service[] = [
     icon: 'Building2',
   },
   {
+    slug: 'firm-registration',
+    title: 'Firm Registration',
+    shortTitle: 'Firm Registration',
+    category: 'Business Registration & Licences',
+    tagline: 'Start a partnership or proprietorship with proper paperwork.',
+    description:
+      'Proprietorship and partnership firm registration, partnership deed drafting and registration under the Indian Partnership Act.',
+    whatIsIt:
+      'A firm can operate as a sole proprietorship or a partnership. Partnership registration with the Registrar of Firms gives legal recognition, protects partners’ rights and is often required by banks.',
+    whoNeedsIt: [
+      'Two or more partners starting a business together',
+      'Family businesses formalising ownership and profit sharing',
+      'Sole proprietors needing a formal business identity',
+    ],
+    documents: [
+      'PAN and Aadhaar of all partners',
+      'Address proof of business place',
+      'Photographs of partners',
+      'Agreed profit‑sharing ratio and deed terms',
+    ],
+    process: baseProcess('firm registration'),
+    feesNote: 'Registrar charges are state‑specific and paid at actuals, separate from professional charges.',
+    timelineNote: 'Depends on state Registrar processing and deed readiness.',
+    faqs: [
+      {
+        q: 'Is partnership registration mandatory?',
+        a: 'Registration is optional under law, but unregistered firms face restrictions in enforcing rights. Most banks and counterparties prefer registered firms.',
+      },
+      {
+        q: 'Partnership vs LLP — which should I choose?',
+        a: 'An LLP offers separate legal personality and limited liability. We compare both for your situation before you decide.',
+      },
+    ],
+    related: ['company-registration', 'msme-registration', 'trade-licence'],
+    icon: 'Users',
+  },
+  {
     slug: 'msme-registration',
     title: 'MSME / Udyam Registration',
     shortTitle: 'Udyam (MSME) Registration',
-    category: 'Business Registration',
+    category: 'Business Registration & Licences',
     tagline: 'Unlock MSME benefits with Udyam registration.',
     description:
       'Udyam registration for micro, small and medium enterprises, including eligibility checks and benefit guidance.',
@@ -245,7 +244,7 @@ export const services: Service[] = [
     slug: 'food-licence',
     title: 'Food Licence (FSSAI)',
     shortTitle: 'FSSAI Food Licence',
-    category: 'Licences & Permits',
+    category: 'Business Registration & Licences',
     tagline: 'Get your food business licensed and compliant.',
     description:
       'Basic, State and Central FSSAI licensing, including advisor‑graded guidance for restaurants, cloud kitchens, manufacturers and packers.',
@@ -285,7 +284,7 @@ export const services: Service[] = [
     slug: 'trade-licence',
     title: 'Trade Licence',
     shortTitle: 'Trade Licence',
-    category: 'Licences & Permits',
+    category: 'Business Registration & Licences',
     tagline: 'Municipal trade licence for your shop or office.',
     description:
       'Trade licence applications through your municipal corporation / gram panchayat, including renewal and amendment support.',
@@ -322,7 +321,7 @@ export const services: Service[] = [
     slug: 'labour-licence',
     title: 'Labour Licence',
     shortTitle: 'Labour Licence & Shops Act',
-    category: 'Licences & Permits',
+    category: 'Business Registration & Licences',
     tagline: 'Shops & Establishments and labour registrations handled.',
     description:
       'Shops and Establishments registration, labour licence and related state compliance filings for employers.',
@@ -527,8 +526,7 @@ export const services: Service[] = [
 
 export const categories: ServiceCategory[] = [
   'Taxation & Compliance',
-  'Business Registration',
-  'Licences & Permits',
+  'Business Registration & Licences',
   'Business Expansion',
   'Digital Business Solutions',
 ];

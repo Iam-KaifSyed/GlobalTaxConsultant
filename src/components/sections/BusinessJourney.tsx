@@ -118,7 +118,7 @@ export default function BusinessJourney() {
         aria-hidden="true"
       />
 
-      <div className="container-site relative">
+      <div className="relative mx-auto w-full px-5 md:px-8 lg:pl-[max(4rem,calc(50vw-606px))] lg:pr-[clamp(1.75rem,4vw,4.5rem)]">
         {/* Section Intro */}
         <div className="max-w-2xl">
           <p className="eyebrow eyebrow-light inline-flex items-center gap-2.5">
@@ -137,9 +137,9 @@ export default function BusinessJourney() {
         </div>
 
         {/* Two-Column Editorial Timeline + Seamless Right Sticky 3D Stage */}
-        <div className="mt-12 grid gap-10 lg:mt-20 lg:grid-cols-12 lg:gap-12">
-          {/* Left 6 Cols: 7 Clean Editorial Chapters */}
-          <div className="relative min-w-0 lg:col-span-6 lg:pb-36">
+        <div className="mt-12 grid gap-10 lg:mt-20 lg:grid-cols-[clamp(416px,38vw,560px)_minmax(0,1fr)] lg:gap-10 xl:gap-14">
+          {/* Left Column: 7 Clean Editorial Chapters */}
+          <div className="relative min-w-0 lg:pb-36">
             {/* Vertical Spine */}
             <div className="absolute bottom-8 left-4 top-5 w-[2px] bg-ivory/15 md:left-5 lg:bottom-32" aria-hidden="true">
               <div
@@ -211,11 +211,11 @@ export default function BusinessJourney() {
             </div>
           </div>
 
-          {/* Right 6 Cols: Interactive Sticky 360° Mouse-Drag Stage for Persistent 3D Icons */}
-          <div className="hidden lg:col-span-6 lg:block" aria-hidden="true">
+          {/* Right Column: Full-Width Interactive Sticky 360° Mouse-Drag Stage for Persistent 3D Icons */}
+          <div className="hidden min-w-0 lg:block" aria-hidden="true">
             <div
               data-empire-drag-zone
-              className="sticky top-[max(5.5rem,calc(50vh-330px))] flex h-[min(calc(100vh-6.5rem),660px)] cursor-grab select-none items-end justify-end pb-2 active:cursor-grabbing"
+              className="sticky top-[max(5.25rem,calc(50vh-440px))] flex h-[min(calc(100vh-6.5rem),880px)] cursor-grab select-none items-end justify-center pb-3 active:cursor-grabbing"
             >
               <span className="pointer-events-none inline-flex items-center gap-2 rounded-full border border-champagne/25 bg-midnight/65 px-3 py-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-muted-light backdrop-blur-md">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-champagne">

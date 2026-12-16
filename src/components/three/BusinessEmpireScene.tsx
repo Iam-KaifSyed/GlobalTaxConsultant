@@ -290,9 +290,17 @@ interface Props {
 
 const TAN_HALF_FOV = Math.tan(THREE.MathUtils.degToRad(38 * 0.5));
 const SKYLINE_TARGET_RADIUS = 1.92;
-const JOURNEY_TARGET_RADIUS = 1.66;
+const JOURNEY_TARGET_RADIUS = 1.88;
 const RING_PADDING = 0.18;
+const JOURNEY_RING_PADDING = 0.26;
 const OUTER_RING_RATIO = 1.095;
+const JOURNEY_OUTER_RING_RATIO = 1.085;
+const JOURNEY_BOUNDS_OPTIONS = {
+  tightVertexBounds: true,
+  balanceProminence: true,
+  maxScale: 3.2,
+  outerRingRatio: JOURNEY_OUTER_RING_RATIO,
+} as const;
 
 export default function BusinessEmpireScene({ config, stateRef, onReady }: Props) {
   const { gl, scene, camera, size, invalidate } = useThree();
@@ -340,7 +348,7 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
   const targetWasMountedRef = useRef<boolean>(false);
   const ringRadiusRef = useRef<number>(
     stateRef.current.stage >= 0 && stateRef.current.stage <= 6
-      ? JOURNEY_TARGET_RADIUS + RING_PADDING
+      ? JOURNEY_TARGET_RADIUS + JOURNEY_RING_PADDING
       : SKYLINE_TARGET_RADIUS + RING_PADDING,
   );
   const boundsMapRef = useRef<Record<number, NormalizedModelMetrics>>({});
@@ -428,8 +436,13 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
       norm6Ref.current,
     ];
     normRefs.forEach((normGrp, idx) => {
-      if (!normGrp) return;
-      const m = normalizeModelByBounds(normGrp, JOURNEY_TARGET_RADIUS, RING_PADDING);
+      if (!normGrp || boundsMapRef.current[idx]) return;
+      const m = normalizeModelByBounds(
+        normGrp,
+        JOURNEY_TARGET_RADIUS,
+        JOURNEY_RING_PADDING,
+        JOURNEY_BOUNDS_OPTIONS,
+      );
       if (m) boundsMapRef.current[idx] = m;
     });
     invalidate();
@@ -512,11 +525,15 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
     const activeKey = targetStage === 7 ? -1 : targetStage;
     const activeNorm = activeKey === -1 ? skylineNormRef.current : normGroups[activeKey];
     if (activeNorm && !boundsMapRef.current[activeKey]) {
-      const m = normalizeModelByBounds(
-        activeNorm,
-        activeKey === -1 ? SKYLINE_TARGET_RADIUS : JOURNEY_TARGET_RADIUS,
-        RING_PADDING,
-      );
+      const m =
+        activeKey === -1
+          ? normalizeModelByBounds(activeNorm, SKYLINE_TARGET_RADIUS, RING_PADDING)
+          : normalizeModelByBounds(
+              activeNorm,
+              JOURNEY_TARGET_RADIUS,
+              JOURNEY_RING_PADDING,
+              JOURNEY_BOUNDS_OPTIONS,
+            );
       if (m) boundsMapRef.current[activeKey] = m;
     }
 
@@ -604,7 +621,8 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
     const activeMetrics = boundsMapRef.current[metricsKey];
     const targetInnerRing =
       activeMetrics?.innerRingRadius ??
-      (isJourneyStage ? JOURNEY_TARGET_RADIUS + RING_PADDING : SKYLINE_TARGET_RADIUS + RING_PADDING);
+      (isJourneyStage ? JOURNEY_TARGET_RADIUS + JOURNEY_RING_PADDING : SKYLINE_TARGET_RADIUS + RING_PADDING);
+    const activeOuterRatio = isJourneyStage ? JOURNEY_OUTER_RING_RATIO : OUTER_RING_RATIO;
 
     const elapsedSinceMount = mountTimeRef.current !== null ? t - mountTimeRef.current : 2;
     const introEase = !isAnimated || targetStage >= 0 ? 1 : Math.min(1, elapsedSinceMount / 1.7);
@@ -614,10 +632,11 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
     // Smoothly fit orbital rings around the currently displayed model's bounding box
     ringRadiusRef.current = step(ringRadiusRef.current, targetInnerRing, 10);
     if (ring1Ref.current) {
+      ring1Ref.current.position.z = isJourneyStage ? 0 : -0.05;
       ring1Ref.current.scale.setScalar(ringRadiusRef.current);
     }
     if (ring2Ref.current) {
-      ring2Ref.current.scale.setScalar(ringRadiusRef.current * OUTER_RING_RATIO);
+      ring2Ref.current.scale.setScalar(ringRadiusRef.current * activeOuterRatio);
     }
 
     const liveViewportW = typeof window !== 'undefined' ? window.innerWidth : size.width;
@@ -634,13 +653,24 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
     if (liveIsDesktop) {
       const fitW = stageFrame.ndcHalfW * aspect;
       const fitH = stageFrame.ndcHalfH;
-      const outerCamZ =
-        (targetInnerRing * OUTER_RING_RATIO * activeWorldScale) /
-        (0.96 * TAN_HALF_FOV * Math.max(0.26, fitW));
-      const innerCamZ =
-        (targetInnerRing * activeWorldScale) /
-        (0.94 * TAN_HALF_FOV * Math.max(0.26, fitH));
-      targetCamZ = THREE.MathUtils.clamp(Math.max(outerCamZ, innerCamZ), 5.6, 11.4);
+      if (isJourneyStage) {
+        const innerWorldR = targetInnerRing * activeWorldScale;
+        const outerWorldR = innerWorldR * activeOuterRatio;
+        const depthClearance = 0.35 * innerWorldR;
+        const outerCamZ =
+          outerWorldR / (0.93 * TAN_HALF_FOV * Math.max(0.26, fitW)) + depthClearance;
+        const innerCamZ =
+          innerWorldR / (0.91 * TAN_HALF_FOV * Math.max(0.26, fitH)) + depthClearance;
+        targetCamZ = THREE.MathUtils.clamp(Math.max(outerCamZ, innerCamZ), 4.8, 15.0);
+      } else {
+        const outerCamZ =
+          (targetInnerRing * OUTER_RING_RATIO * activeWorldScale) /
+          (0.96 * TAN_HALF_FOV * Math.max(0.26, fitW));
+        const innerCamZ =
+          (targetInnerRing * activeWorldScale) /
+          (0.94 * TAN_HALF_FOV * Math.max(0.26, fitH));
+        targetCamZ = THREE.MathUtils.clamp(Math.max(outerCamZ, innerCamZ), 5.6, 11.4);
+      }
 
       const halfH = targetCamZ * TAN_HALF_FOV;
       const halfW = aspect * halfH;

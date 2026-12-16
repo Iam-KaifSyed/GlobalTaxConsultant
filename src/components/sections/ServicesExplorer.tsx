@@ -160,7 +160,7 @@ export default function ServicesExplorer() {
                       <div className="relative z-10">
                         <div className="flex items-start justify-between gap-3">
                           <span
-                            className="grid h-12 w-12 place-items-center rounded-xl border border-champagne/30 bg-midnight text-champagne transition-transform duration-300 group-hover:scale-110"
+                            className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-champagne/30 bg-midnight text-champagne transition-transform duration-300 group-hover:scale-110"
                             aria-hidden="true"
                           >
                             <svg
@@ -176,7 +176,7 @@ export default function ServicesExplorer() {
                               <path d={iconPaths[s.icon] ?? iconPaths.FileText} />
                             </svg>
                           </span>
-                          <span className="rounded-full border border-light-border bg-surface-alt px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-dark-gold-text">
+                          <span className="rounded-full border border-light-border bg-surface-alt px-3 py-1 text-right font-mono text-[10px] font-semibold uppercase leading-snug tracking-[0.12em] text-dark-gold-text">
                             {s.category}
                           </span>
                         </div>

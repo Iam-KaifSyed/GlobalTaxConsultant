@@ -13,44 +13,93 @@ export interface NormalizedModelMetrics {
   meshCount: number;
 }
 
+export interface NormalizeModelOptions {
+  /** Sample actual mesh vertices & instance transforms instead of inflated per-mesh AABB corners */
+  tightVertexBounds?: boolean;
+  /** Blend 3D radius with frontal XY extent so deeper vs flatter models have consistent visual prominence */
+  balanceProminence?: boolean;
+  /** Upper uniform scale clamp (default 2.6, or 3.2 when balancing compact models) */
+  maxScale?: number;
+  /** Outer-to-inner orbital ring ratio (default 1.095) */
+  outerRingRatio?: number;
+}
+
 const _mat = new THREE.Matrix4();
+const _instMat = new THREE.Matrix4();
+const _combinedMat = new THREE.Matrix4();
 const _box = new THREE.Box3();
 const _corner = new THREE.Vector3();
+const _v = new THREE.Vector3();
+const _size = new THREE.Vector3();
 
 interface MeshBoundsEntry {
   min: THREE.Vector3;
   max: THREE.Vector3;
   matrix: THREE.Matrix4;
+  posAttr?: THREE.BufferAttribute | THREE.InterleavedBufferAttribute;
+  step?: number;
 }
 
 function collectMeshEntries(
   node: THREE.Object3D,
   parentMat: THREE.Matrix4,
   out: MeshBoundsEntry[],
+  tightVertexBounds: boolean,
 ) {
   node.updateMatrix();
   const mat = parentMat.clone().multiply(node.matrix);
 
   if ((node as THREE.InstancedMesh).isInstancedMesh) {
     const inst = node as THREE.InstancedMesh;
-    if (!inst.boundingBox) inst.computeBoundingBox();
-    if (inst.boundingBox && !inst.boundingBox.isEmpty()) {
-      out.push({
-        min: inst.boundingBox.min.clone(),
-        max: inst.boundingBox.max.clone(),
-        matrix: mat,
-      });
+    if (tightVertexBounds && inst.geometry && inst.count > 0) {
+      if (!inst.geometry.boundingBox) inst.geometry.computeBoundingBox();
+      const geoBox = inst.geometry.boundingBox;
+      if (geoBox && !geoBox.isEmpty()) {
+        for (let i = 0; i < inst.count; i++) {
+          inst.getMatrixAt(i, _instMat);
+          _combinedMat.multiplyMatrices(mat, _instMat);
+          out.push({
+            min: geoBox.min.clone(),
+            max: geoBox.max.clone(),
+            matrix: _combinedMat.clone(),
+          });
+        }
+      }
+    } else {
+      if (!inst.boundingBox) inst.computeBoundingBox();
+      if (inst.boundingBox && !inst.boundingBox.isEmpty()) {
+        out.push({
+          min: inst.boundingBox.min.clone(),
+          max: inst.boundingBox.max.clone(),
+          matrix: mat,
+        });
+      }
     }
   } else if ((node as THREE.Mesh).isMesh) {
     const mesh = node as THREE.Mesh;
     if (mesh.geometry) {
-      if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
-      if (mesh.geometry.boundingBox && !mesh.geometry.boundingBox.isEmpty()) {
+      const posAttr = mesh.geometry.attributes.position as
+        | THREE.BufferAttribute
+        | THREE.InterleavedBufferAttribute
+        | undefined;
+      if (tightVertexBounds && posAttr && posAttr.count > 0) {
+        const step = posAttr.count > 2400 ? Math.ceil(posAttr.count / 1200) : 1;
         out.push({
-          min: mesh.geometry.boundingBox.min.clone(),
-          max: mesh.geometry.boundingBox.max.clone(),
+          min: new THREE.Vector3(),
+          max: new THREE.Vector3(),
           matrix: mat,
+          posAttr,
+          step,
         });
+      } else {
+        if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+        if (mesh.geometry.boundingBox && !mesh.geometry.boundingBox.isEmpty()) {
+          out.push({
+            min: mesh.geometry.boundingBox.min.clone(),
+            max: mesh.geometry.boundingBox.max.clone(),
+            matrix: mat,
+          });
+        }
       }
     }
   }
@@ -58,7 +107,7 @@ function collectMeshEntries(
   for (let i = 0; i < node.children.length; i++) {
     const child = node.children[i];
     if (!child.visible) continue;
-    collectMeshEntries(child, mat, out);
+    collectMeshEntries(child, mat, out, tightVertexBounds);
   }
 }
 
@@ -71,34 +120,45 @@ export function normalizeModelByBounds(
   normGroup: THREE.Group,
   targetRadius: number,
   ringPadding = 0.24,
+  options?: NormalizeModelOptions,
 ): NormalizedModelMetrics | null {
+  const tightVertexBounds = Boolean(options?.tightVertexBounds);
+  const balanceProminence = Boolean(options?.balanceProminence);
+  const maxScale = options?.maxScale ?? 2.6;
+  const outerRingRatio = options?.outerRingRatio ?? 1.095;
+
   const entries: MeshBoundsEntry[] = [];
   _mat.identity();
 
   for (let i = 0; i < normGroup.children.length; i++) {
     const child = normGroup.children[i];
     if (!child.visible) continue;
-    collectMeshEntries(child, _mat, entries);
+    collectMeshEntries(child, _mat, entries, tightVertexBounds);
   }
 
   if (entries.length === 0) return null;
 
   _box.makeEmpty();
-  const corners: THREE.Vector3[] = [];
 
   for (let i = 0; i < entries.length; i++) {
-    const { min, max, matrix } = entries[i];
-    for (let cx = 0; cx < 2; cx++) {
-      for (let cy = 0; cy < 2; cy++) {
-        for (let cz = 0; cz < 2; cz++) {
-          _corner.set(
-            cx === 0 ? min.x : max.x,
-            cy === 0 ? min.y : max.y,
-            cz === 0 ? min.z : max.z,
-          );
-          _corner.applyMatrix4(matrix);
-          _box.expandByPoint(_corner);
-          corners.push(_corner.clone());
+    const { min, max, matrix, posAttr, step = 1 } = entries[i];
+    if (posAttr) {
+      for (let vi = 0; vi < posAttr.count; vi += step) {
+        _v.fromBufferAttribute(posAttr, vi).applyMatrix4(matrix);
+        _box.expandByPoint(_v);
+      }
+    } else {
+      for (let cx = 0; cx < 2; cx++) {
+        for (let cy = 0; cy < 2; cy++) {
+          for (let cz = 0; cz < 2; cz++) {
+            _corner.set(
+              cx === 0 ? min.x : max.x,
+              cy === 0 ? min.y : max.y,
+              cz === 0 ? min.z : max.z,
+            );
+            _corner.applyMatrix4(matrix);
+            _box.expandByPoint(_corner);
+          }
         }
       }
     }
@@ -107,22 +167,48 @@ export function normalizeModelByBounds(
   if (_box.isEmpty()) return null;
 
   const center = _box.getCenter(new THREE.Vector3());
+  _box.getSize(_size);
+
   let maxRadius = 0;
-  for (let i = 0; i < corners.length; i++) {
-    const d = corners[i].distanceTo(center);
-    if (d > maxRadius) maxRadius = d;
+  for (let i = 0; i < entries.length; i++) {
+    const { min, max, matrix, posAttr, step = 1 } = entries[i];
+    if (posAttr) {
+      for (let vi = 0; vi < posAttr.count; vi += step) {
+        _v.fromBufferAttribute(posAttr, vi).applyMatrix4(matrix);
+        const d = _v.distanceTo(center);
+        if (d > maxRadius) maxRadius = d;
+      }
+    } else {
+      for (let cx = 0; cx < 2; cx++) {
+        for (let cy = 0; cy < 2; cy++) {
+          for (let cz = 0; cz < 2; cz++) {
+            _corner.set(
+              cx === 0 ? min.x : max.x,
+              cy === 0 ? min.y : max.y,
+              cz === 0 ? min.z : max.z,
+            );
+            _corner.applyMatrix4(matrix);
+            const d = _corner.distanceTo(center);
+            if (d > maxRadius) maxRadius = d;
+          }
+        }
+      }
+    }
   }
 
-  const rawRadius = Math.max(0.25, maxRadius);
-  const scale = THREE.MathUtils.clamp(targetRadius / rawRadius, 0.5, 2.6);
+  const frontalHalf = Math.max(_size.x, _size.y) * 0.5;
+  const effectiveRadius = balanceProminence
+    ? Math.max(0.25, 0.55 * maxRadius + 0.45 * frontalHalf)
+    : Math.max(0.25, maxRadius);
+  const scale = THREE.MathUtils.clamp(targetRadius / effectiveRadius, 0.45, maxScale);
 
   normGroup.scale.setScalar(scale);
   normGroup.position.set(-center.x * scale, -center.y * scale, -center.z * scale);
   normGroup.updateMatrix();
 
-  const fittedRadius = rawRadius * scale;
+  const fittedRadius = Math.max(0.25, maxRadius) * scale;
   const innerRingRadius = fittedRadius + ringPadding;
-  const outerRingRadius = innerRingRadius * 1.095;
+  const outerRingRadius = innerRingRadius * outerRingRatio;
 
   return {
     scale,
