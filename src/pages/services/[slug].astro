@@ -67,8 +67,8 @@ const dscUsePillars = [
   <section class="relative overflow-hidden bg-midnight">
     <div class="absolute inset-0 hero-grain" aria-hidden="true"></div>
     <div class="container-site relative pb-12 pt-28 md:pb-16 md:pt-36">
-      <div class:list={[isDsc && 'grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-center']}>
-        <div>
+      <div class="grid items-center gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12">
+        <div class="min-w-0">
           <nav aria-label="Breadcrumb" class="text-[13px] text-muted-light">
             <ol class="flex flex-wrap items-center gap-1.5">
               <li><a href="/" class="hover:text-champagne">Home</a></li>
@@ -97,15 +97,27 @@ const dscUsePillars = [
             <a href="#enquiry" class="btn-secondary">Use the enquiry form</a>
           </div>
           <p class="mt-4 text-[13px] text-muted-light">
-            Fees &amp; timelines below are indicative. Government or Certifying Authority charges are separate from professional charges.
+            Fees &amp; timelines below are indicative. {isDsc ? 'Government or Certifying Authority charges' : 'Government charges'} are separate from professional charges.
           </p>
         </div>
 
-        {isDsc && (
-          <div class="min-w-0">
-            <DscShowcaseCard client:load />
+        <div class="relative mx-auto flex w-full max-w-[300px] items-center justify-center sm:max-w-[360px] lg:max-w-[440px]">
+          <div class="pointer-events-none absolute inset-6 rounded-full bg-champagne/20 blur-3xl" aria-hidden="true"></div>
+          <div class="pointer-events-none absolute inset-10 rounded-full border border-champagne/20" aria-hidden="true"></div>
+          <div class="animate-service-float relative z-10 w-full">
+            <img
+              src={`/images/services/${service.slug}.webp`}
+              alt={`${service.title} — 3D service illustration`}
+              width="720"
+              height="720"
+              loading="eager"
+              decoding="async"
+              fetchpriority="high"
+              class="h-auto w-full select-none object-contain transition-transform duration-500 hover:scale-[1.03]"
+              style="-webkit-mask-image: radial-gradient(closest-side, #000 66%, rgba(0, 0, 0, 0.82) 82%, transparent 100%); mask-image: radial-gradient(closest-side, #000 66%, rgba(0, 0, 0, 0.82) 82%, transparent 100%);"
+            />
           </div>
-        )}
+        </div>
       </div>
     </div>
   </section>
@@ -118,6 +130,10 @@ const dscUsePillars = [
 
         {isDsc && (
           <>
+            <div class="mt-8">
+              <DscShowcaseCard client:visible />
+            </div>
+
             <h2 class="mt-10 font-display text-2xl font-bold text-heading md:text-3xl">Where a DSC is used</h2>
             <p class="mt-2 text-sm text-muted-dark">
               Key statutory, tax and procurement workflows that require a valid Class 3 Digital Signature Certificate on a USB security token:
