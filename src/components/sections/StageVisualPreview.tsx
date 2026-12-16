@@ -288,6 +288,15 @@ export function ServiceStageIcon({ slug }: { slug: string }) {
         </svg>
       );
       break;
+    case 'digital-signature-certificate':
+      content = (
+        <svg viewBox="0 0 24 24" className="h-4 w-4 text-gold-bright" fill="none" stroke="currentColor" strokeWidth="1.9">
+          <rect x="7" y="7" width="10" height="13" rx="2.5" />
+          <path d="M9.5 7V4a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v3" />
+          <path d="m10 14 1.5 1.5L14.5 12" />
+        </svg>
+      );
+      break;
     case 'food-licence':
     case 'trade-licence':
     case 'labour-licence':

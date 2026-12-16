@@ -1,6 +1,7 @@
 export type ServiceCategory =
   | 'Taxation & Compliance'
   | 'Business Registration & Licences'
+  | 'Digital Signature Certificate (DSC)'
   | 'Business Expansion'
   | 'Digital Business Solutions';
 
@@ -11,6 +12,7 @@ export interface Service {
   category: ServiceCategory;
   tagline: string;
   description: string;
+  keywords?: string[];
   whatIsIt: string;
   whoNeedsIt: string[];
   documents: string[];
@@ -161,7 +163,7 @@ export const services: Service[] = [
         a: 'The maximum share capital stated in the MOA. Fees scale with it, so structure it sensibly — it can be increased later.',
       },
     ],
-    related: ['firm-registration', 'trademark-registration'],
+    related: ['firm-registration', 'digital-signature-certificate', 'trademark-registration'],
     officialLink: { label: 'MCA Portal', href: 'https://www.mca.gov.in' },
     icon: 'Building2',
   },
@@ -434,7 +436,7 @@ export const services: Service[] = [
         a: 'IEC requires annual electronic updating with DGFT even though the code itself is permanent.',
       },
     ],
-    related: ['trademark-registration', 'gst-registration'],
+    related: ['trademark-registration', 'gst-registration', 'digital-signature-certificate'],
     officialLink: { label: 'DGFT Portal', href: 'https://www.dgft.gov.in' },
     icon: 'Globe2',
   },
@@ -522,11 +524,97 @@ export const services: Service[] = [
     related: ['swiggy-zomato-onboarding'],
     icon: 'MonitorSmartphone',
   },
+  {
+    slug: 'digital-signature-certificate',
+    title: 'Digital Signature Certificate (DSC)',
+    shortTitle: 'DSC Application & Token',
+    category: 'Digital Signature Certificate (DSC)',
+    tagline: 'USB token & Class 3 DSC support.',
+    description:
+      'DSC application support for Class 3 tokens — used for registration, taxation, statutory filings and e‑tendering.',
+    keywords: [
+      'dsc',
+      'digital signature',
+      'usb token',
+      'e-tendering',
+      'etendering',
+      'e-tender',
+      'class 3',
+      'mca',
+      'roc',
+      'itr',
+      'gst',
+      'dgft',
+      'epfo',
+      'signing',
+      'encryption',
+      'certifying authority',
+    ],
+    whatIsIt:
+      'A Digital Signature Certificate (DSC) is a legally recognised electronic credential issued by a licensed Certifying Authority (CA) under the Information Technology Act, 2000, usually stored on a FIPS‑compliant cryptographic USB security token. It authenticates your identity online and makes electronic filings, returns and bids tamper‑evident. Global Tax Consultant provides DSC application preparation, KYC coordination and USB token setup assistance — we are a private consultancy and not a licensed Certifying Authority.',
+    whoNeedsIt: [
+      'Founders, directors and designated partners incorporating a Company or LLP on the MCA portal',
+      'Taxpayers, companies and professionals filing audited Income Tax Returns, Tax Audit reports and GST forms',
+      'Businesses submitting statutory ROC annual returns, EPFO/PF filings, DGFT/IEC and IP India forms',
+      'Contractors, suppliers and agencies participating in government or PSU e‑tendering portals (GeM, CPPP)',
+    ],
+    documents: [
+      'PAN card of the applicant',
+      'Aadhaar / valid ID & address proof',
+      'Email & mobile for OTP & video e‑KYC',
+      'GST / firm proof (for organisation DSC)',
+      'Passport‑size photograph (as required by the Certifying Authority)',
+    ],
+    process: [
+      {
+        title: 'Requirement & class confirmation',
+        detail: 'We confirm whether you need an Individual or Organisation Class 3 DSC (Signing only or Signing + Encryption for e‑tendering) and preferred validity (1–3 years).',
+      },
+      {
+        title: 'Application & KYC preparation',
+        detail: 'We prepare your DSC application for a CCA‑licensed Certifying Authority and verify document readiness — never upload documents on this website.',
+      },
+      {
+        title: 'e‑KYC & video verification',
+        detail: 'You complete OTP authentication and a brief video verification directly with the Certifying Authority.',
+      },
+      {
+        title: 'USB token download & portal setup',
+        detail: 'Once the Certifying Authority approves issuance, we guide you on downloading the certificate to your USB security token and configuring portal drivers.',
+      },
+    ],
+    feesNote:
+      'Certifying Authority (CA) issuance fees, cryptographic USB token hardware charges (if a new token is needed) and our professional assistance charges depend on DSC class, validity (1–3 years) and applicant type. All charges are quoted separately before starting.',
+    timelineNote:
+      'Once e‑KYC and video verification are completed accurately, licensed Certifying Authorities typically process applications promptly; final approval and issuance rest solely with the Certifying Authority.',
+    faqs: [
+      {
+        q: 'Is Global Tax Consultant a licensed Certifying Authority?',
+        a: 'No. Global Tax Consultant is a private consultancy providing DSC application preparation, KYC guidance and USB token setup support. Digital Signature Certificates are issued exclusively by Certifying Authorities licensed by the Controller of Certifying Authorities (CCA), India.',
+      },
+      {
+        q: 'Which DSC do I need — Signing only or Signing + Encryption?',
+        a: 'Business registration (MCA), Income Tax, GST and EPFO filings typically require a Class 3 Signing DSC. Government and PSU e‑tendering portals usually require a Class 3 Combo (Signing + Encryption) DSC. We confirm the exact requirement for your portal before filing.',
+      },
+      {
+        q: 'Can I reuse an existing USB security token?',
+        a: 'If your existing FIPS‑compliant USB cryptographic token is functional and supported by the Certifying Authority’s utility, a new or renewed DSC can often be downloaded onto it without purchasing new hardware.',
+      },
+      {
+        q: 'What are the typical uses of a DSC?',
+        a: 'A DSC is used across business registration (Company/LLP incorporation on MCA), taxation (ITR e‑verification, Tax Audit and GST), statutory filings (ROC annual returns, EPFO, DGFT/IEC, trademark) and e‑tendering (GeM, CPPP and state procurement portals).',
+      },
+    ],
+    related: ['company-registration', 'gst-registration', 'income-tax-returns', 'import-export-code'],
+    officialLink: { label: 'Controller of Certifying Authorities (CCA)', href: 'https://cca.gov.in' },
+    icon: 'Usb',
+  },
 ];
 
 export const categories: ServiceCategory[] = [
   'Taxation & Compliance',
   'Business Registration & Licences',
+  'Digital Signature Certificate (DSC)',
   'Business Expansion',
   'Digital Business Solutions',
 ];

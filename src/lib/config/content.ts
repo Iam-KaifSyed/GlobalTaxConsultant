@@ -2,7 +2,7 @@ export const siteSeo = {
   defaultTitle: 'Global Tax Consultant — Build. Comply. Grow. | Tax, Registrations & Licences in India',
   titleTemplate: '%s | Global Tax Consultant',
   description:
-    'Professional assistance with income tax returns, GST registration, company & firm registration, FSSAI food licence, trade licence, trademark, IEC and digital launches in India.',
+    'Professional assistance with income tax returns, GST registration, company & firm registration, Digital Signature Certificate (DSC), FSSAI food licence, trade licence, trademark, IEC and digital launches in India.',
   ogImage: '/og-cover.jpg',
   locale: 'en_IN',
 } as const;

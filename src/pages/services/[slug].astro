@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import FaqAccordion from '../../components/ui/FaqAccordion.astro';
 import EnquiryForm from '../../components/forms/EnquiryForm.astro';
 import WhatsAppIcon, { WhatsAppCardLink } from '../../components/ui/WhatsAppIcon';
+import { DscShowcaseCard } from '../../components/sections/DscVisualCard';
 import { services, getService } from '../../lib/services';
 import { businessConfig, buildWhatsAppUrl, whatsappReady, isPlaceholder } from '../../lib/config/business';
 
@@ -29,11 +30,31 @@ const serviceSchema = {
   '@context': 'https://schema.org',
   '@type': 'Service',
   name: service.title,
+  serviceType: service.category,
   description: service.description,
   provider: { '@type': 'ProfessionalService', name: businessConfig.displayName, url: businessConfig.siteUrl },
   areaServed: 'IN',
   url: `https://globaltaxconsultant.in/services/${service.slug}`,
 };
+const isDsc = service.slug === 'digital-signature-certificate';
+const dscUsePillars = [
+  {
+    title: 'Business Registration',
+    detail: 'Private Limited & LLP incorporation on MCA (SPICe+ / FiLLiP), DIN applications and authorised signatory filings.',
+  },
+  {
+    title: 'Taxation',
+    detail: 'Income Tax Return e‑verification (audited accounts & companies), Tax Audit reports, and GST filings & amendments.',
+  },
+  {
+    title: 'Statutory Filings',
+    detail: 'ROC/MCA annual compliance (AOC‑4, MGT‑7), EPFO/PF employer approvals, DGFT/IEC and trademark filings.',
+  },
+  {
+    title: 'E‑Tendering',
+    detail: 'Class 3 Signing + Encryption DSC authentication for GeM, CPPP, state government and PSU e‑procurement portals.',
+  },
+];
 ---
 
 <BaseLayout
@@ -46,36 +67,46 @@ const serviceSchema = {
   <section class="relative overflow-hidden bg-midnight">
     <div class="absolute inset-0 hero-grain" aria-hidden="true"></div>
     <div class="container-site relative pb-12 pt-28 md:pb-16 md:pt-36">
-      <nav aria-label="Breadcrumb" class="text-[13px] text-muted-light">
-        <ol class="flex flex-wrap items-center gap-1.5">
-          <li><a href="/" class="hover:text-champagne">Home</a></li>
-          <li aria-hidden="true">/</li>
-          <li><a href="/services" class="hover:text-champagne">Services</a></li>
-          <li aria-hidden="true">/</li>
-          <li aria-current="page" class="font-semibold text-ivory">{service.title}</li>
-        </ol>
-      </nav>
-      <p class="eyebrow eyebrow-light mt-6">{service.category}</p>
-      <h1 class="mt-3 max-w-3xl font-display text-4xl font-extrabold leading-[1.1] tracking-tight text-ivory md:text-[56px]">
-        {service.title}
-      </h1>
-      <p class="mt-3 font-display text-lg font-semibold text-champagne">{service.tagline}</p>
-      <p class="mt-3 max-w-2xl text-base leading-relaxed text-muted-light md:text-lg">{service.description}</p>
-      <div class="mt-7 flex flex-wrap gap-3">
-        <a
-          href={waReady ? buildWhatsAppUrl(service.title) : '#enquiry'}
-          {...(waReady ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-          class="btn-primary"
-          data-track={`whatsapp-${service.slug}`}
-        >
-          <WhatsAppIcon className="h-[18px] w-[18px]" />
-          <span>Enquire on WhatsApp</span>
-        </a>
-        <a href="#enquiry" class="btn-secondary">Use the enquiry form</a>
+      <div class:list={[isDsc && 'grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-center']}>
+        <div>
+          <nav aria-label="Breadcrumb" class="text-[13px] text-muted-light">
+            <ol class="flex flex-wrap items-center gap-1.5">
+              <li><a href="/" class="hover:text-champagne">Home</a></li>
+              <li aria-hidden="true">/</li>
+              <li><a href="/services" class="hover:text-champagne">Services</a></li>
+              <li aria-hidden="true">/</li>
+              <li aria-current="page" class="font-semibold text-ivory">{service.title}</li>
+            </ol>
+          </nav>
+          <p class="eyebrow eyebrow-light mt-6">{service.category}</p>
+          <h1 class="mt-3 max-w-3xl font-display text-4xl font-extrabold leading-[1.1] tracking-tight text-ivory md:text-[56px]">
+            {service.title}
+          </h1>
+          <p class="mt-3 font-display text-lg font-semibold text-champagne">{service.tagline}</p>
+          <p class="mt-3 max-w-2xl text-base leading-relaxed text-muted-light md:text-lg">{service.description}</p>
+          <div class="mt-7 flex flex-wrap gap-3">
+            <a
+              href={waReady ? buildWhatsAppUrl(service.title) : '#enquiry'}
+              {...(waReady ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+              class="btn-primary"
+              data-track={`whatsapp-${service.slug}`}
+            >
+              <WhatsAppIcon className="h-[18px] w-[18px]" />
+              <span>Enquire on WhatsApp</span>
+            </a>
+            <a href="#enquiry" class="btn-secondary">Use the enquiry form</a>
+          </div>
+          <p class="mt-4 text-[13px] text-muted-light">
+            Fees &amp; timelines below are indicative. Government or Certifying Authority charges are separate from professional charges.
+          </p>
+        </div>
+
+        {isDsc && (
+          <div class="min-w-0">
+            <DscShowcaseCard client:load />
+          </div>
+        )}
       </div>
-      <p class="mt-4 text-[13px] text-muted-light">
-        Fees & timelines below are indicative. Government charges are separate from professional charges.
-      </p>
     </div>
   </section>
 
@@ -84,6 +115,30 @@ const serviceSchema = {
       <article class="min-w-0">
         <h2 class="font-display text-2xl font-bold text-heading md:text-3xl">What is {service.shortTitle.toLowerCase()}?</h2>
         <p class="mt-3 text-base leading-relaxed text-muted-dark">{service.whatIsIt}</p>
+
+        {isDsc && (
+          <>
+            <h2 class="mt-10 font-display text-2xl font-bold text-heading md:text-3xl">Where a DSC is used</h2>
+            <p class="mt-2 text-sm text-muted-dark">
+              Key statutory, tax and procurement workflows that require a valid Class 3 Digital Signature Certificate on a USB security token:
+            </p>
+            <div class="mt-4 grid gap-4 sm:grid-cols-2">
+              {dscUsePillars.map((pillar) => (
+                <div class="rounded-2xl border border-light-border bg-surface-alt p-5">
+                  <h3 class="font-display text-base font-bold text-heading">{pillar.title}</h3>
+                  <p class="mt-1.5 text-sm leading-relaxed text-muted-dark">{pillar.detail}</p>
+                </div>
+              ))}
+            </div>
+
+            <div class="mt-6 rounded-2xl border-l-4 border-champagne bg-surface-alt p-5">
+              <h3 class="font-display text-base font-bold text-heading">DSC application assistance — regulatory clarity</h3>
+              <p class="mt-1.5 text-sm leading-relaxed text-muted-dark">
+                Global Tax Consultant is a private consultancy and is <strong class="text-ink">not</strong> a licensed Certifying Authority (CA). We assist with class/validity selection, application preparation, e‑KYC coordination and USB token configuration; certificates are issued solely by Certifying Authorities licensed by the Controller of Certifying Authorities (CCA), Government of India.
+              </p>
+            </div>
+          </>
+        )}
 
         <h2 class="mt-10 font-display text-2xl font-bold text-heading md:text-3xl">Who needs it?</h2>
         <ul class="mt-4 space-y-2.5">

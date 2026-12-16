@@ -69,8 +69,8 @@ const themeMeta = THEME_LIST.map((t) => ({
                   </ul>
                 </div>
               ))}
-              <div class="col-span-3 flex items-center justify-between border-t border-dark-border pt-4">
-                <div class="flex gap-6">
+              <div class="col-span-3 flex flex-wrap items-center justify-between gap-4 border-t border-dark-border pt-4">
+                <div class="flex flex-wrap gap-6">
                   {categories.slice(3).map((cat) => (
                     <div>
                       <p class="mb-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-champagne">{cat}</p>
@@ -82,7 +82,7 @@ const themeMeta = THEME_LIST.map((t) => ({
                     </div>
                   ))}
                 </div>
-                <a href="/services" role="menuitem" class="text-sm font-semibold text-champagne hover:underline">View all services →</a>
+                <a href="/services" role="menuitem" class="shrink-0 text-sm font-semibold text-champagne hover:underline">View all services →</a>
               </div>
             </div>
           </div>

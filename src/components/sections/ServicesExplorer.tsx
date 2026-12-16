@@ -16,6 +16,7 @@ const iconPaths: Record<string, string> = {
   Globe2: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20 M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20 M2 12h20',
   Bike: 'M18.5 21a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7 M5.5 21a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7 M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2 M12 17.5V14l-3-3 4-3 2 3h2',
   MonitorSmartphone: 'M5 7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v12H5z M5 7h14 M9 21h6 M2 17v1a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-1',
+  Usb: 'M10 7a1 1 0 1 0 0-2 1 1 0 0 0 0 2 M4 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2 M4.7 19.3 19 5 M21 3l-3 1 2 2Z M9.26 7.68 5 12l2 5 M10 14l5 2 3.5-3.5',
 };
 
 export function prefillEnquiry(serviceTitle: string, extraMessage?: string) {
@@ -38,7 +39,9 @@ export default function ServicesExplorer() {
     return services.filter((s) => {
       if (active !== 'All' && s.category !== active) return false;
       if (!q) return true;
-      return `${s.title} ${s.tagline} ${s.description}`.toLowerCase().includes(q);
+      return `${s.title} ${s.shortTitle} ${s.category} ${s.tagline} ${s.description} ${s.keywords?.join(' ') ?? ''}`
+        .toLowerCase()
+        .includes(q);
     });
   }, [active, query]);
 
@@ -79,7 +82,7 @@ export default function ServicesExplorer() {
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search ITR, GST, FSSAI, IEC…"
+              placeholder="Search ITR, GST, DSC, FSSAI, IEC…"
               className="min-h-[48px] w-full rounded-xl border border-light-border bg-surface pl-11 pr-4 py-3 text-[15px] text-ink shadow-subtle placeholder:text-muted-dark/60 focus:border-champagne focus:outline-none focus:ring-2 focus:ring-champagne/40"
             />
           </label>
@@ -118,7 +121,7 @@ export default function ServicesExplorer() {
 
         {visible.length === 0 ? (
           <p className="mt-10 rounded-2xl border border-light-border bg-surface p-8 text-center text-muted-dark" role="status">
-            No service matches “{query}”. Try “GST”, “food” or “company” — or{' '}
+            No service matches “{query}”. Try “GST”, “DSC”, “food” or “company” — or{' '}
             <a href="#enquiry" className="font-semibold text-dark-gold-text underline">
               ask us on the enquiry form
             </a>

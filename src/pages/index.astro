@@ -35,7 +35,7 @@ const orgSchema = {
   '@type': 'ProfessionalService',
   name: businessConfig.displayName,
   url: businessConfig.siteUrl,
-  description: 'Professional assistance with income tax returns, GST registration, business registrations, licences and compliance in India.',
+  description: 'Professional assistance with income tax returns, GST registration, business registrations, licences, Digital Signature Certificates (DSC) and compliance in India.',
   areaServed: 'IN',
   ...(waReady ? { contactPoint: { '@type': 'ContactPoint', contactType: 'customer service', url: buildWhatsAppUrl() } } : {}),
 };
