@@ -121,22 +121,108 @@ const themeMeta = THEME_LIST.map((t) => ({
   </div>
 
   <div id="mobile-nav" class="hidden border-t border-dark-border bg-midnight/98 backdrop-blur-2xl lg:hidden" data-mobile-panel>
-    <nav class="container-site max-h-[calc(100dvh-64px)] overflow-y-auto py-5" aria-label="Mobile">
-      <div class="mb-4 grid grid-cols-2 gap-2">
-        <a href="/services" class="rounded-xl border border-dark-border bg-royal-navy/50 px-3.5 py-2.5 text-sm font-semibold text-ivory">All Services</a>
-        <a href="/#readiness" class="rounded-xl border border-dark-border bg-royal-navy/50 px-3.5 py-2.5 text-sm font-semibold text-ivory">Stage Planner</a>
+    <nav class="container-site max-h-[calc(100dvh-64px)] overflow-y-auto overflow-x-hidden py-5" aria-label="Mobile">
+      <div class="mb-3 grid grid-cols-2 gap-2">
+        <a href="/services" class="flex min-h-[44px] items-center justify-center rounded-xl border border-dark-border bg-royal-navy/50 px-3.5 py-2.5 text-sm font-semibold text-ivory transition-colors hover:border-champagne/40 hover:text-champagne">All Services</a>
+        <a href="/#readiness" class="flex min-h-[44px] items-center justify-center rounded-xl border border-dark-border bg-royal-navy/50 px-3.5 py-2.5 text-sm font-semibold text-ivory transition-colors hover:border-champagne/40 hover:text-champagne">Stage Planner</a>
       </div>
-      {categories.map((cat) => (
-        <div class="mb-4">
-          <p class="mb-1.5 px-1 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-champagne">{cat}</p>
-          <ul class="space-y-0.5">
-            {services.filter((s) => s.category === cat).map((s) => (
-              <li><a href={`/services/${s.slug}`} class="block min-h-[44px] rounded-lg px-3 py-2.5 text-[15px] font-medium text-ivory hover:bg-ivory/10">{s.title}</a></li>
-            ))}
-          </ul>
+
+      <div class="mb-3 rounded-xl border border-dark-border bg-royal-navy/35">
+        <button
+          type="button"
+          class="flex min-h-[48px] w-full items-center justify-between gap-3 rounded-xl px-3.5 py-3 text-left text-[15px] font-semibold text-ivory transition-colors hover:bg-ivory/5 hover:text-champagne aria-expanded:text-champagne"
+          aria-expanded="false"
+          aria-controls="mobile-services-accordion"
+          data-mobile-services-trigger
+        >
+          <span>Services</span>
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.4"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="mobile-acc-chevron shrink-0 text-champagne"
+            aria-hidden="true"
+          >
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </button>
+
+        <div
+          id="mobile-services-accordion"
+          class="mobile-acc-panel"
+          data-open="false"
+          aria-hidden="true"
+          data-mobile-services-panel
+        >
+          <div class="mobile-acc-inner">
+            <div class="space-y-1 border-t border-dark-border/80 px-2 pb-2.5 pt-2">
+              {categories.map((cat, idx) => {
+                const catPanelId = `mobile-service-cat-${idx}`;
+                const catServices = services.filter((s) => s.category === cat);
+                return (
+                  <div class="rounded-lg">
+                    <button
+                      type="button"
+                      class="flex min-h-[44px] w-full items-center justify-between gap-2.5 rounded-lg px-3 py-2.5 text-left text-[13px] font-semibold leading-snug text-ivory/95 transition-colors hover:bg-ivory/5 hover:text-champagne aria-expanded:bg-ivory/5 aria-expanded:text-champagne"
+                      aria-expanded="false"
+                      aria-controls={catPanelId}
+                      data-mobile-cat-trigger
+                    >
+                      <span class="min-w-0 flex-1">{cat}</span>
+                      <svg
+                        width="15"
+                        height="15"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2.4"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        class="mobile-acc-chevron shrink-0 text-champagne/85"
+                        aria-hidden="true"
+                      >
+                        <path d="m6 9 6 6 6-6" />
+                      </svg>
+                    </button>
+
+                    <div
+                      id={catPanelId}
+                      class="mobile-acc-panel"
+                      data-open="false"
+                      aria-hidden="true"
+                    >
+                      <div class="mobile-acc-inner">
+                        <ul class="ml-3 mt-1 space-y-0.5 border-l border-champagne/25 pl-2.5 pb-1.5">
+                          {catServices.map((s) => (
+                            <li>
+                              <a
+                                href={`/services/${s.slug}`}
+                                class:list={[
+                                  'flex min-h-[44px] items-center rounded-lg px-3 py-2 text-[14px] font-medium transition-colors hover:bg-ivory/10 hover:text-champagne',
+                                  currentPath === `/services/${s.slug}` ? 'bg-champagne/10 text-champagne' : 'text-ivory/90',
+                                ]}
+                              >
+                                {s.title}
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         </div>
-      ))}
-      <div class="mt-4 space-y-0.5 border-t border-dark-border pt-4">
+      </div>
+
+      <div class="space-y-0.5 border-t border-dark-border pt-3">
         <a href="/about" class="block min-h-[44px] rounded-lg px-3 py-2.5 font-semibold text-ivory hover:bg-ivory/10">About</a>
         <a href="/faqs" class="block min-h-[44px] rounded-lg px-3 py-2.5 font-semibold text-ivory hover:bg-ivory/10">FAQs</a>
         <a href="/contact" class="block min-h-[44px] rounded-lg px-3 py-2.5 font-semibold text-ivory hover:bg-ivory/10">Contact</a>
@@ -147,6 +233,51 @@ const themeMeta = THEME_LIST.map((t) => ({
     </nav>
   </div>
 </header>
+
+<style>
+  .mobile-acc-panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      grid-template-rows 260ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 200ms ease,
+      visibility 0s linear 260ms;
+  }
+
+  .mobile-acc-panel[data-open='true'] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    visibility: visible;
+    transition:
+      grid-template-rows 260ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 200ms ease,
+      visibility 0s linear 0s;
+  }
+
+  .mobile-acc-inner {
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .mobile-acc-chevron {
+    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  [aria-expanded='true'] > .mobile-acc-chevron {
+    transform: rotate(180deg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mobile-acc-panel,
+    .mobile-acc-panel[data-open='true'],
+    .mobile-acc-chevron {
+      transition-duration: 0ms;
+    }
+  }
+</style>
 
 <script is:inline>
   (function () {
@@ -165,17 +296,65 @@ const themeMeta = THEME_LIST.map((t) => ({
     var toggle = document.querySelector('[data-mobile-toggle]');
     var panel = document.getElementById('mobile-nav');
     if (toggle && panel) {
+      var servicesTrigger = panel.querySelector('[data-mobile-services-trigger]');
+      var servicesPanel = panel.querySelector('[data-mobile-services-panel]');
+      var catTriggers = Array.prototype.slice.call(panel.querySelectorAll('[data-mobile-cat-trigger]'));
+
+      var setAccordionState = function (btn, content, open) {
+        if (!btn || !content) return;
+        btn.setAttribute('aria-expanded', String(open));
+        content.setAttribute('data-open', String(open));
+        content.setAttribute('aria-hidden', String(!open));
+      };
+
+      var closeAllCategories = function (exceptId) {
+        catTriggers.forEach(function (btn) {
+          var targetId = btn.getAttribute('aria-controls');
+          if (exceptId && targetId === exceptId) return;
+          var content = targetId ? document.getElementById(targetId) : null;
+          setAccordionState(btn, content, false);
+        });
+      };
+
+      var resetMobileAccordions = function () {
+        closeAllCategories();
+        if (servicesTrigger && servicesPanel) {
+          setAccordionState(servicesTrigger, servicesPanel, false);
+        }
+      };
+
+      if (servicesTrigger && servicesPanel) {
+        servicesTrigger.addEventListener('click', function () {
+          var nextOpen = servicesTrigger.getAttribute('aria-expanded') !== 'true';
+          setAccordionState(servicesTrigger, servicesPanel, nextOpen);
+          if (!nextOpen) closeAllCategories();
+        });
+      }
+
+      catTriggers.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var targetId = btn.getAttribute('aria-controls');
+          var content = targetId ? document.getElementById(targetId) : null;
+          var nextOpen = btn.getAttribute('aria-expanded') !== 'true';
+          closeAllCategories(nextOpen ? targetId : null);
+          setAccordionState(btn, content, nextOpen);
+        });
+      });
+
       toggle.addEventListener('click', function () {
         var open = panel.classList.toggle('hidden') === false;
         toggle.setAttribute('aria-expanded', String(open));
         toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
         document.body.style.overflow = open ? 'hidden' : '';
+        if (!open) resetMobileAccordions();
       });
       panel.querySelectorAll('a').forEach(function (a) {
         a.addEventListener('click', function () {
           panel.classList.add('hidden');
           toggle.setAttribute('aria-expanded', 'false');
+          toggle.setAttribute('aria-label', 'Open menu');
           document.body.style.overflow = '';
+          resetMobileAccordions();
         });
       });
     }
