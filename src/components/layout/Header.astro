@@ -1,10 +1,12 @@
 ---
 import { services, categories } from '../../lib/services';
-import { buildWhatsAppUrl, whatsappReady } from '../../lib/config/business';
+import { businessConfig, buildWhatsAppUrl, whatsappReady, getSocialLinks } from '../../lib/config/business';
 import { THEME_LIST, THEME_STORAGE_KEY, THEME_EVENT, DEFAULT_THEME_ID } from '../../lib/config/themes';
+import { WHATSAPP_ICON_PATH } from '../ui/WhatsAppIcon';
 import ThemeSwitcher from './ThemeSwitcher.astro';
 
 const waReady = whatsappReady();
+const socialLinks = getSocialLinks();
 const currentPath = Astro.url.pathname;
 const themeMeta = THEME_LIST.map((t) => ({
   id: t.id,
@@ -16,20 +18,21 @@ const themeMeta = THEME_LIST.map((t) => ({
 ---
 
 <header id="site-header" class="fixed inset-x-0 top-0 z-50 transition-all duration-300">
-  <div class="container-site lg:px-8 xl:px-16">
-    <div class="flex h-16 items-center justify-between gap-2 sm:gap-4 md:h-[76px]">
-      <a href="/" class="group flex min-w-0 items-center gap-2.5 text-ivory sm:gap-3 lg:shrink-0" aria-label="Global Tax Consultant — home">
-        <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-champagne/40 bg-midnight/90 text-champagne shadow-[0_0_20px_color-mix(in_srgb,var(--color-champagne)_18%,transparent)] transition-transform duration-300 group-hover:scale-105 sm:h-10 sm:w-10" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+  <div class="container-site !px-2.5 min-[360px]:!px-3 min-[380px]:!px-4 sm:!px-5 md:!px-8 lg:!px-6 xl:!px-16">
+    <div class="flex h-16 items-center justify-between gap-1 min-[360px]:gap-1.5 sm:gap-4 md:h-[76px]">
+      <a href="/" class="group flex min-w-0 items-center gap-1.5 text-ivory min-[380px]:gap-2 sm:gap-3 lg:shrink-0" aria-label="Global Tax Consultant — home">
+        <span class="grid h-8 w-8 shrink-0 place-items-center rounded-xl border border-champagne/40 bg-midnight/90 text-champagne shadow-[0_0_20px_color-mix(in_srgb,var(--color-champagne)_18%,transparent)] transition-transform duration-300 group-hover:scale-105 min-[380px]:h-9 min-[380px]:w-9 sm:h-10 sm:w-10" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" class="h-[18px] w-[18px] sm:h-5 sm:w-5">
             <rect x="3" y="10" width="4" height="10" rx="0.8" stroke="currentColor" stroke-width="1.8"/>
             <rect x="10" y="4" width="4" height="16" rx="0.8" fill="currentColor"/>
             <rect x="17" y="7" width="4" height="13" rx="0.8" stroke="currentColor" stroke-width="1.8"/>
             <path d="M2 20.5H22" stroke="var(--color-ivory)" stroke-width="1.8" stroke-linecap="round"/>
           </svg>
         </span>
-        <span class="min-w-0 leading-tight">
-          <span class="block truncate font-display text-[13px] font-extrabold tracking-tight text-ivory sm:text-sm md:text-base lg:whitespace-nowrap lg:text-sm xl:text-base">
-            GLOBAL TAX <span class="text-champagne">CONSULTANT</span>
+        <span class="min-w-0 leading-[1.08] sm:leading-tight">
+          <span class="block font-display text-[10px] font-extrabold tracking-tight text-ivory min-[360px]:text-[10.5px] min-[380px]:text-[11.5px] min-[420px]:text-[12px] sm:truncate sm:text-sm md:text-base lg:whitespace-nowrap lg:text-[13px] xl:text-base">
+            <span class="block whitespace-nowrap sm:inline">GLOBAL TAX</span>{' '}
+            <span class="block whitespace-nowrap text-champagne sm:inline">CONSULTANT</span>
           </span>
           <span class="hidden font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-muted-light sm:block">
             Build • Comply • Grow
@@ -91,6 +94,57 @@ const themeMeta = THEME_LIST.map((t) => ({
         <a href="/#readiness" class="inline-flex min-h-[44px] items-center whitespace-nowrap rounded-lg px-1.5 py-2 text-[13px] font-semibold text-ivory/90 transition-colors hover:bg-ivory/5 hover:text-champagne xl:px-3 xl:text-sm">Stage Planner</a>
         <a href="/about" class:list={['inline-flex min-h-[44px] items-center whitespace-nowrap rounded-lg px-1.5 py-2 text-[13px] font-semibold transition-colors hover:bg-ivory/5 hover:text-champagne xl:px-3 xl:text-sm', currentPath === '/about' ? 'text-champagne' : 'text-ivory/90']}>About</a>
         <a href="/contact" class:list={['inline-flex min-h-[44px] items-center whitespace-nowrap rounded-lg px-1.5 py-2 text-[13px] font-semibold transition-colors hover:bg-ivory/5 hover:text-champagne xl:px-3 xl:text-sm', currentPath === '/contact' ? 'text-champagne' : 'text-ivory/90']}>Contact</a>
+        {socialLinks.length > 0 && (
+          <div class="ml-1 mr-0.5 flex shrink-0 items-center gap-1.5" aria-label="Social media">
+            {socialLinks.map((social) => (
+              <a
+                class:list={[
+                  'social-btn-nav relative inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-xl text-white xl:h-10 xl:w-10',
+                  social.id === 'instagram'
+                    ? 'social-btn-instagram'
+                    : social.id === 'facebook'
+                      ? 'social-btn-facebook'
+                      : 'social-btn-whatsapp',
+                ]}
+                data-track={`social-${social.id}-header`}
+                {...(social.configured
+                  ? {
+                      href: social.href,
+                      target: '_blank',
+                      rel: 'noopener noreferrer',
+                      'aria-label':
+                        social.id === 'whatsapp'
+                          ? `Chat with ${businessConfig.displayName} on WhatsApp (opens in a new tab)`
+                          : `Follow ${businessConfig.displayName} on ${social.label} (opens in a new tab)`,
+                      title: social.id === 'whatsapp' ? 'Chat on WhatsApp' : `Follow us on ${social.label}`,
+                    }
+                  : {
+                      role: 'link',
+                      'aria-disabled': 'true',
+                      tabindex: 0,
+                      'aria-label': `${social.label} (URL not configured)`,
+                      title: `${social.label} — configure URL in business.ts (hidden in production)`,
+                    })}
+              >
+                {social.id === 'instagram' ? (
+                  <svg class="relative z-10 h-[17px] w-[17px] xl:h-5 xl:w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" />
+                    <circle cx="12" cy="12" r="4.25" />
+                    <circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none" />
+                  </svg>
+                ) : social.id === 'facebook' ? (
+                  <svg class="relative z-10 h-[17px] w-[17px] xl:h-5 xl:w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M14.2 21.5v-8.4h2.82l.42-3.28H14.2V7.73c0-.95.26-1.6 1.63-1.6h1.74V3.2c-.3-.04-1.33-.13-2.53-.13-2.5 0-4.22 1.53-4.22 4.33v2.42H8v3.28h2.82v8.4h3.38Z" />
+                  </svg>
+                ) : (
+                  <svg class="relative z-10 h-[17px] w-[17px] xl:h-5 xl:w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d={WHATSAPP_ICON_PATH} />
+                  </svg>
+                )}
+              </a>
+            ))}
+          </div>
+        )}
         <div class="ml-1 shrink-0">
           <ThemeSwitcher variant="desktop" />
         </div>
@@ -104,7 +158,58 @@ const themeMeta = THEME_LIST.map((t) => ({
         </a>
       </nav>
 
-      <div class="flex shrink-0 items-center gap-2 lg:hidden">
+      <div class="flex shrink-0 items-center gap-1 min-[380px]:gap-1.5 sm:gap-2 lg:hidden">
+        {socialLinks.length > 0 && (
+          <div class="flex shrink-0 items-center gap-1 min-[400px]:gap-1.5" aria-label="Social media">
+            {socialLinks.map((social) => (
+              <a
+                class:list={[
+                  'social-btn-nav relative inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-white min-[360px]:h-8 min-[360px]:w-8 min-[420px]:h-9 min-[420px]:w-9 min-[420px]:rounded-xl sm:h-10 sm:w-10',
+                  social.id === 'instagram'
+                    ? 'social-btn-instagram'
+                    : social.id === 'facebook'
+                      ? 'social-btn-facebook'
+                      : 'social-btn-whatsapp',
+                ]}
+                data-track={`social-${social.id}-mobile`}
+                {...(social.configured
+                  ? {
+                      href: social.href,
+                      target: '_blank',
+                      rel: 'noopener noreferrer',
+                      'aria-label':
+                        social.id === 'whatsapp'
+                          ? `Chat with ${businessConfig.displayName} on WhatsApp (opens in a new tab)`
+                          : `Follow ${businessConfig.displayName} on ${social.label} (opens in a new tab)`,
+                      title: social.id === 'whatsapp' ? 'Chat on WhatsApp' : `Follow us on ${social.label}`,
+                    }
+                  : {
+                      role: 'link',
+                      'aria-disabled': 'true',
+                      tabindex: 0,
+                      'aria-label': `${social.label} (URL not configured)`,
+                      title: `${social.label} — configure URL in business.ts (hidden in production)`,
+                    })}
+              >
+                {social.id === 'instagram' ? (
+                  <svg class="relative z-10 h-3.5 w-3.5 min-[360px]:h-4 min-[360px]:w-4 min-[420px]:h-[17px] min-[420px]:w-[17px] sm:h-[19px] sm:w-[19px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" />
+                    <circle cx="12" cy="12" r="4.25" />
+                    <circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none" />
+                  </svg>
+                ) : social.id === 'facebook' ? (
+                  <svg class="relative z-10 h-3.5 w-3.5 min-[360px]:h-4 min-[360px]:w-4 min-[420px]:h-[17px] min-[420px]:w-[17px] sm:h-[19px] sm:w-[19px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M14.2 21.5v-8.4h2.82l.42-3.28H14.2V7.73c0-.95.26-1.6 1.63-1.6h1.74V3.2c-.3-.04-1.33-.13-2.53-.13-2.5 0-4.22 1.53-4.22 4.33v2.42H8v3.28h2.82v8.4h3.38Z" />
+                  </svg>
+                ) : (
+                  <svg class="relative z-10 h-3.5 w-3.5 min-[360px]:h-4 min-[360px]:w-4 min-[420px]:h-[17px] min-[420px]:w-[17px] sm:h-[19px] sm:w-[19px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d={WHATSAPP_ICON_PATH} />
+                  </svg>
+                )}
+              </a>
+            ))}
+          </div>
+        )}
         <ThemeSwitcher variant="mobile-icon" />
         <button
           type="button"
@@ -270,11 +375,111 @@ const themeMeta = THEME_LIST.map((t) => ({
     transform: rotate(180deg);
   }
 
+  .social-btn-nav {
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    transform: perspective(220px) translate3d(0, 0, 0);
+    transition:
+      transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
+      filter 220ms ease;
+    cursor: pointer;
+  }
+
+  .social-btn-nav::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0) 52%);
+    opacity: 0.55;
+    pointer-events: none;
+    transition: opacity 220ms ease;
+  }
+
+  .social-btn-instagram {
+    background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aeb 90%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.36),
+      0 2px 0 rgba(126, 20, 92, 0.75),
+      0 6px 14px -4px rgba(214, 36, 159, 0.42);
+  }
+
+  .social-btn-facebook {
+    background: linear-gradient(145deg, #2b8cff 0%, #1877f2 55%, #0f5fcc 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.34),
+      0 2px 0 rgba(11, 70, 156, 0.8),
+      0 6px 14px -4px rgba(24, 119, 242, 0.45);
+  }
+
+  .social-btn-whatsapp {
+    background: linear-gradient(145deg, #3be87a 0%, #25d366 52%, #128c4a 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.36),
+      0 2px 0 rgba(12, 92, 46, 0.82),
+      0 6px 14px -4px rgba(37, 211, 102, 0.45);
+  }
+
+  .social-btn-nav:hover::before,
+  .social-btn-nav:focus-visible::before {
+    opacity: 0.9;
+  }
+
+  .social-btn-instagram:hover,
+  .social-btn-instagram:focus-visible {
+    transform: perspective(220px) translate3d(0, -2.5px, 0) rotateX(9deg) rotateY(-6deg) scale(1.06);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.5),
+      0 4px 0 rgba(126, 20, 92, 0.82),
+      0 12px 22px -6px rgba(214, 36, 159, 0.62);
+    filter: brightness(1.06);
+  }
+
+  .social-btn-facebook:hover,
+  .social-btn-facebook:focus-visible {
+    transform: perspective(220px) translate3d(0, -2.5px, 0) rotateX(9deg) rotateY(6deg) scale(1.06);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.48),
+      0 4px 0 rgba(11, 70, 156, 0.85),
+      0 12px 22px -6px rgba(24, 119, 242, 0.65);
+    filter: brightness(1.06);
+  }
+
+  .social-btn-whatsapp:hover,
+  .social-btn-whatsapp:focus-visible {
+    transform: perspective(220px) translate3d(0, -2.5px, 0) rotateX(9deg) rotateY(-5deg) scale(1.06);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.5),
+      0 4px 0 rgba(12, 92, 46, 0.86),
+      0 12px 22px -6px rgba(37, 211, 102, 0.65);
+    filter: brightness(1.06);
+  }
+
+  .social-btn-nav:active {
+    transform: perspective(220px) translate3d(0, 1px, 0) scale(0.95);
+    box-shadow:
+      inset 0 1px 2px rgba(0, 0, 0, 0.2),
+      0 1px 0 rgba(0, 0, 0, 0.35),
+      0 3px 8px -3px rgba(0, 0, 0, 0.35);
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .mobile-acc-panel,
     .mobile-acc-panel[data-open='true'],
-    .mobile-acc-chevron {
+    .mobile-acc-chevron,
+    .social-btn-nav,
+    .social-btn-nav::before {
       transition-duration: 0ms;
+    }
+
+    .social-btn-instagram:hover,
+    .social-btn-instagram:focus-visible,
+    .social-btn-facebook:hover,
+    .social-btn-facebook:focus-visible,
+    .social-btn-whatsapp:hover,
+    .social-btn-whatsapp:focus-visible,
+    .social-btn-nav:active {
+      transform: none;
     }
   }
 </style>

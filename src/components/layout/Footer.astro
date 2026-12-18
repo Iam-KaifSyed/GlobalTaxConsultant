@@ -1,9 +1,10 @@
 ---
 import { services, categories } from '../../lib/services';
-import { businessConfig, buildWhatsAppUrl, whatsappReady, isPlaceholder } from '../../lib/config/business';
-import WhatsAppIcon from '../ui/WhatsAppIcon';
+import { businessConfig, buildWhatsAppUrl, whatsappReady, isPlaceholder, getSocialLinks } from '../../lib/config/business';
+import WhatsAppIcon, { WHATSAPP_ICON_PATH } from '../ui/WhatsAppIcon';
 
 const waReady = whatsappReady();
+const socialLinks = getSocialLinks();
 const year = new Date().getFullYear();
 const { contact } = businessConfig;
 ---
@@ -45,6 +46,60 @@ const { contact } = businessConfig;
             </a>
           </p>
         </div>
+        {socialLinks.length > 0 && (
+          <div class="mt-6">
+            <p class="mb-3 font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-champagne">Follow Us</p>
+            <div class="flex items-center gap-3.5" aria-label="Social media">
+              {socialLinks.map((social) => (
+                <a
+                  class:list={[
+                    'social-btn-footer relative inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-white',
+                    social.id === 'instagram'
+                      ? 'social-btn-footer-instagram'
+                      : social.id === 'facebook'
+                        ? 'social-btn-footer-facebook'
+                        : 'social-btn-footer-whatsapp',
+                  ]}
+                  data-track={`social-${social.id}-footer`}
+                  {...(social.configured
+                    ? {
+                        href: social.href,
+                        target: '_blank',
+                        rel: 'noopener noreferrer',
+                        'aria-label':
+                          social.id === 'whatsapp'
+                            ? `Chat with ${businessConfig.displayName} on WhatsApp (opens in a new tab)`
+                            : `Follow ${businessConfig.displayName} on ${social.label} (opens in a new tab)`,
+                        title: social.id === 'whatsapp' ? 'Chat on WhatsApp' : `Follow us on ${social.label}`,
+                      }
+                    : {
+                        role: 'link',
+                        'aria-disabled': 'true',
+                        tabindex: 0,
+                        'aria-label': `${social.label} (URL not configured)`,
+                        title: `${social.label} — configure URL in business.ts (hidden in production)`,
+                      })}
+                >
+                  {social.id === 'instagram' ? (
+                    <svg class="relative z-10 h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" />
+                      <circle cx="12" cy="12" r="4.25" />
+                      <circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none" />
+                    </svg>
+                  ) : social.id === 'facebook' ? (
+                    <svg class="relative z-10 h-6 w-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M14.2 21.5v-8.4h2.82l.42-3.28H14.2V7.73c0-.95.26-1.6 1.63-1.6h1.74V3.2c-.3-.04-1.33-.13-2.53-.13-2.5 0-4.22 1.53-4.22 4.33v2.42H8v3.28h2.82v8.4h3.38Z" />
+                    </svg>
+                  ) : (
+                    <svg class="relative z-10 h-6 w-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d={WHATSAPP_ICON_PATH} />
+                    </svg>
+                  )}
+                </a>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       <nav class="min-w-0 lg:col-span-5" aria-label="Services">
@@ -92,3 +147,110 @@ const { contact } = businessConfig;
     </div>
   </div>
 </footer>
+
+<style>
+  .social-btn-footer {
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    transform: perspective(260px) translate3d(0, 0, 0);
+    transition:
+      transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1),
+      filter 220ms ease;
+    cursor: pointer;
+  }
+
+  .social-btn-footer::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0) 52%);
+    opacity: 0.55;
+    pointer-events: none;
+    transition: opacity 220ms ease;
+  }
+
+  .social-btn-footer-instagram {
+    background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aeb 90%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.38),
+      0 3px 0 rgba(126, 20, 92, 0.78),
+      0 10px 20px -6px rgba(214, 36, 159, 0.45);
+  }
+
+  .social-btn-footer-facebook {
+    background: linear-gradient(145deg, #2b8cff 0%, #1877f2 55%, #0f5fcc 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.36),
+      0 3px 0 rgba(11, 70, 156, 0.82),
+      0 10px 20px -6px rgba(24, 119, 242, 0.48);
+  }
+
+  .social-btn-footer-whatsapp {
+    background: linear-gradient(145deg, #3be87a 0%, #25d366 52%, #128c4a 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.38),
+      0 3px 0 rgba(12, 92, 46, 0.84),
+      0 10px 20px -6px rgba(37, 211, 102, 0.48);
+  }
+
+  .social-btn-footer:hover::before,
+  .social-btn-footer:focus-visible::before {
+    opacity: 0.9;
+  }
+
+  .social-btn-footer-instagram:hover,
+  .social-btn-footer-instagram:focus-visible {
+    transform: perspective(260px) translate3d(0, -3.5px, 0) rotateX(9deg) rotateY(-6deg) scale(1.06);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.52),
+      0 5px 0 rgba(126, 20, 92, 0.84),
+      0 16px 28px -8px rgba(214, 36, 159, 0.65);
+    filter: brightness(1.06);
+  }
+
+  .social-btn-footer-facebook:hover,
+  .social-btn-footer-facebook:focus-visible {
+    transform: perspective(260px) translate3d(0, -3.5px, 0) rotateX(9deg) rotateY(6deg) scale(1.06);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.5),
+      0 5px 0 rgba(11, 70, 156, 0.86),
+      0 16px 28px -8px rgba(24, 119, 242, 0.68);
+    filter: brightness(1.06);
+  }
+
+  .social-btn-footer-whatsapp:hover,
+  .social-btn-footer-whatsapp:focus-visible {
+    transform: perspective(260px) translate3d(0, -3.5px, 0) rotateX(9deg) rotateY(-5deg) scale(1.06);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.52),
+      0 5px 0 rgba(12, 92, 46, 0.88),
+      0 16px 28px -8px rgba(37, 211, 102, 0.68);
+    filter: brightness(1.06);
+  }
+
+  .social-btn-footer:active {
+    transform: perspective(260px) translate3d(0, 1.5px, 0) scale(0.95);
+    box-shadow:
+      inset 0 1px 2px rgba(0, 0, 0, 0.2),
+      0 1px 0 rgba(0, 0, 0, 0.35),
+      0 4px 10px -4px rgba(0, 0, 0, 0.38);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .social-btn-footer,
+    .social-btn-footer::before {
+      transition-duration: 0ms;
+    }
+
+    .social-btn-footer-instagram:hover,
+    .social-btn-footer-instagram:focus-visible,
+    .social-btn-footer-facebook:hover,
+    .social-btn-footer-facebook:focus-visible,
+    .social-btn-footer-whatsapp:hover,
+    .social-btn-footer-whatsapp:focus-visible,
+    .social-btn-footer:active {
+      transform: none;
+    }
+  }
+</style>

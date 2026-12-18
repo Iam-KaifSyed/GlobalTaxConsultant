@@ -8,8 +8,12 @@
 const envNumber = import.meta.env?.PUBLIC_WHATSAPP_NUMBER as string | undefined;
 const envPhone = import.meta.env?.PUBLIC_PHONE as string | undefined;
 const envEmail = import.meta.env?.PUBLIC_EMAIL as string | undefined;
+const envInstagramUrl = import.meta.env?.PUBLIC_INSTAGRAM_URL as string | undefined;
+const envFacebookUrl = import.meta.env?.PUBLIC_FACEBOOK_URL as string | undefined;
 
 const DEFAULT_WHATSAPP_NUMBER = '919581400986';
+const DEFAULT_INSTAGRAM_URL = 'https://www.instagram.com/globaltax734';
+const DEFAULT_FACEBOOK_URL = 'https://www.facebook.com/globaltaxconsultanthyderabad';
 const resolvedWhatsappDigits =
   (envNumber && envNumber.trim().replace(/\D/g, '')) || DEFAULT_WHATSAPP_NUMBER;
 const normalizedWhatsappNumber =
@@ -38,6 +42,12 @@ export const businessConfig = {
     email: envEmail ?? '[Business email — placeholder]',
     address: '[Office address — placeholder]',
     hours: '[Operating hours — placeholder]',
+  },
+  social: {
+    // Public social profile URLs — overridable via PUBLIC_INSTAGRAM_URL / PUBLIC_FACEBOOK_URL.
+    // Unconfigured/placeholder URLs remain visible as previews in dev and are hidden automatically in production.
+    instagramUrl: envInstagramUrl?.trim() || DEFAULT_INSTAGRAM_URL,
+    facebookUrl: envFacebookUrl?.trim() || DEFAULT_FACEBOOK_URL,
   },
   services: {
     whatsappTemplate:
@@ -72,4 +82,45 @@ export function buildWhatsAppUrl(serviceName?: string, extra?: string): string {
 
 export function whatsappReady(): boolean {
   return businessConfig.contact.whatsappNumber.replace(/\D/g, '').length >= 10;
+}
+
+export type SocialPlatform = 'instagram' | 'facebook' | 'whatsapp';
+
+export interface SocialLinkItem {
+  id: SocialPlatform;
+  label: string;
+  href: string;
+  configured: boolean;
+}
+
+export function isValidSocialUrl(url: string): boolean {
+  const trimmed = url.trim();
+  if (!trimmed || isPlaceholder(trimmed)) return false;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
+
+export function getSocialLinks(isProd: boolean = Boolean(import.meta.env?.PROD)): SocialLinkItem[] {
+  const waUrl = whatsappReady() ? buildWhatsAppUrl() : '';
+  const entries: Array<{ id: SocialPlatform; label: string; url: string }> = [
+    { id: 'instagram', label: 'Instagram', url: businessConfig.social.instagramUrl },
+    { id: 'facebook', label: 'Facebook', url: businessConfig.social.facebookUrl },
+    { id: 'whatsapp', label: 'WhatsApp', url: waUrl },
+  ];
+
+  return entries
+    .map((entry) => {
+      const configured = isValidSocialUrl(entry.url);
+      return {
+        id: entry.id,
+        label: entry.label,
+        href: configured ? entry.url.trim() : '',
+        configured,
+      };
+    })
+    .filter((entry) => !isProd || entry.configured);
 }
