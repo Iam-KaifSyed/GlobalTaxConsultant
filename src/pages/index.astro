@@ -8,12 +8,14 @@ import TaxConsultantSection from '../components/sections/TaxConsultantSection.as
 import BusinessJourney from '../components/sections/BusinessJourney';
 import ServicesExplorer from '../components/sections/ServicesExplorer';
 import StageStackBuilder from '../components/sections/StageStackBuilder';
+import ScrollingTestimonials from '../components/ui/scrolling-testimonials';
 import SmoothScroll from '../components/sections/SmoothScroll';
 import ScrollAnimations from '../components/sections/ScrollAnimations';
 import FaqAccordion from '../components/ui/FaqAccordion.astro';
 import EnquiryForm from '../components/forms/EnquiryForm.astro';
 import { WhatsAppCardLink } from '../components/ui/WhatsAppIcon';
 import { audiences, processSteps, whyChooseUs } from '../lib/config/content';
+import { hyderabadTestimonials } from '../lib/config/testimonials';
 import { businessConfig, buildWhatsAppUrl, whatsappReady, isPlaceholder } from '../lib/config/business';
 
 const waReady = whatsappReady();
@@ -22,6 +24,15 @@ const waBaseUrl = businessConfig.contact.whatsappNumber
   : 'https://wa.me/';
 const hasPhone = !isPlaceholder(businessConfig.contact.phoneDisplay);
 const heroCtaHref = waReady ? buildWhatsAppUrl() : '#enquiry';
+
+const scrollingTestimonials = hyderabadTestimonials.map((t) => ({
+  id: t.id,
+  quote: t.review,
+  name: t.name,
+  role: t.service,
+  company: `${t.locality}, Hyderabad`,
+  rating: t.rating,
+}));
 
 const homeFaqs = [
   { q: 'How much do your services cost?', a: 'Charges depend on the service and complexity. We quote government fees and our professional charges together in a single total, which you approve before we begin. Use the enquiry form for a specific quote.' },
@@ -283,4 +294,16 @@ const orgSchema = {
       </div>
     </div>
   </section>
+
+  <!-- 10. CLIENT TESTIMONIALS (Immediately above homepage footer) -->
+  <ScrollingTestimonials
+    client:visible
+    testimonials={scrollingTestimonials}
+    columns={3}
+    speed={36000}
+    reverseColumns={[false, true, false]}
+    badge="Client Stories • Hyderabad"
+    title="Trusted by founders & taxpayers"
+    subtitle="Direct feedback from salaried professionals, startups, cloud kitchens and local traders we assisted from initial checklist to final approval."
+  />
 </BaseLayout>
