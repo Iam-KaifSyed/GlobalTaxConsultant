@@ -132,7 +132,11 @@ export default function ServicesExplorer() {
             {visible.map((s) => {
               const isFlipped = !!flipped[s.slug];
               return (
-                <li key={s.slug} className="[perspective:1200px]">
+                <li
+                  key={s.slug}
+                  className="[perspective:1200px]"
+                  style={{ perspective: '1200px', WebkitPerspective: '1200px' }}
+                >
                   <div
                     role="button"
                     tabIndex={0}
@@ -144,18 +148,26 @@ export default function ServicesExplorer() {
                       }
                     }}
                     aria-label={`${s.title}. ${isFlipped ? 'Showing document checklist. Press Enter to flip back.' : 'Press Enter to flip for typical documents and quick enquiry.'}`}
-                    className="relative min-h-[340px] w-full cursor-pointer select-none transition-transform duration-700 [transform-style:preserve-3d]"
+                    className="flip-card-stage relative min-h-[340px] w-full cursor-pointer select-none transition-transform duration-700 [transform-style:preserve-3d]"
                     style={{
+                      transformStyle: 'preserve-3d',
+                      WebkitTransformStyle: 'preserve-3d',
                       transform: isFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
+                      WebkitTransform: isFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
                       transitionTimingFunction: 'cubic-bezier(0.23, 1, 0.32, 1)',
                     }}
                   >
                     {/* FRONT FACE */}
                     <div
-                      className={`group absolute inset-0 flex flex-col justify-between overflow-hidden rounded-2xl border border-light-border bg-surface p-6 shadow-subtle transition-all duration-300 hover:border-champagne hover:shadow-large ${
-                        isFlipped ? 'pointer-events-none' : 'pointer-events-auto'
-                      }`}
-                      style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}
+                      data-active={!isFlipped ? 'true' : 'false'}
+                      aria-hidden={isFlipped}
+                      className="flip-card-face group absolute inset-0 flex flex-col justify-between overflow-hidden rounded-2xl border border-light-border bg-surface p-6 shadow-subtle hover:border-champagne hover:shadow-large"
+                      style={{
+                        backfaceVisibility: 'hidden',
+                        WebkitBackfaceVisibility: 'hidden',
+                        transform: 'rotateY(0deg) translateZ(1px)',
+                        WebkitTransform: 'rotateY(0deg) translateZ(1px)',
+                      }}
                     >
                       {/* Hover light shimmer */}
                       <div className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-champagne/10 to-transparent transition-transform duration-1000 group-hover:translate-x-full" />
@@ -222,13 +234,14 @@ export default function ServicesExplorer() {
 
                     {/* BACK FACE */}
                     <div
-                      className={`absolute inset-0 flex flex-col justify-between overflow-hidden rounded-2xl border border-champagne/55 bg-midnight p-6 text-ivory shadow-large ${
-                        isFlipped ? 'pointer-events-auto' : 'pointer-events-none'
-                      }`}
+                      data-active={isFlipped ? 'true' : 'false'}
+                      aria-hidden={!isFlipped}
+                      className="flip-card-face absolute inset-0 flex flex-col justify-between overflow-hidden rounded-2xl border border-champagne/55 bg-midnight p-6 text-ivory shadow-large"
                       style={{
                         backfaceVisibility: 'hidden',
                         WebkitBackfaceVisibility: 'hidden',
-                        transform: 'rotateY(180deg)',
+                        transform: 'rotateY(180deg) translateZ(1px)',
+                        WebkitTransform: 'rotateY(180deg) translateZ(1px)',
                       }}
                     >
                       <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-champagne/15 blur-2xl" />

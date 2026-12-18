@@ -420,8 +420,49 @@
   will-change: transform;
 }
 
+/* iOS Safari / WebKit 3D flip card layer isolation & active-face visibility */
+.flip-card-stage {
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+}
+
+.flip-card-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transition:
+    border-color 300ms ease,
+    box-shadow 300ms ease,
+    opacity 140ms ease 75ms,
+    visibility 0s linear 95ms;
+}
+
+.flip-card-face[data-active="true"] {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  z-index: 2;
+  transition:
+    border-color 300ms ease,
+    box-shadow 300ms ease,
+    opacity 140ms ease 80ms,
+    visibility 0s linear 80ms;
+}
+
+.flip-card-face[data-active="false"] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-marquee { animation-duration: 52s; }
   .animate-service-float { animation: none; will-change: auto; }
   .btn-shimmer::after { display: none; }
+  .flip-card-stage { transition-duration: 0ms !important; }
+  .flip-card-face,
+  .flip-card-face[data-active="true"] {
+    transition-duration: 0ms, 0ms, 0ms, 0s;
+    transition-delay: 0ms, 0ms, 0ms, 0s;
+  }
 }

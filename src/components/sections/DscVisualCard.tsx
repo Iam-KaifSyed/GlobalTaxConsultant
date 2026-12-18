@@ -434,9 +434,14 @@ export function DscShowcaseCard({
     }
   };
 
+  const cardTransform = reducedMotion
+    ? `rotateY(${flipped ? 180 : 0}deg)`
+    : `rotateX(${flipped ? 0 : rot.x}deg) rotateY(${(flipped ? 180 : 0) + (flipped ? 0 : rot.y)}deg)`;
+
   return (
     <div
       className="relative mx-auto w-full max-w-[460px] [perspective:1200px]"
+      style={{ perspective: '1200px', WebkitPerspective: '1200px' }}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
@@ -444,22 +449,28 @@ export function DscShowcaseCard({
       onPointerLeave={onPointerLeave}
     >
       <div
-        className={`relative min-h-[410px] w-full [transform-style:preserve-3d] ${
+        className={`flip-card-stage relative min-h-[410px] w-full [transform-style:preserve-3d] ${
           dragging ? '' : 'transition-transform duration-700'
         }`}
         style={{
-          transform: reducedMotion
-            ? `rotateY(${flipped ? 180 : 0}deg)`
-            : `rotateX(${flipped ? 0 : rot.x}deg) rotateY(${(flipped ? 180 : 0) + (flipped ? 0 : rot.y)}deg)`,
+          transformStyle: 'preserve-3d',
+          WebkitTransformStyle: 'preserve-3d',
+          transform: cardTransform,
+          WebkitTransform: cardTransform,
           transitionTimingFunction: 'cubic-bezier(0.23, 1, 0.32, 1)',
         }}
       >
         {/* FRONT FACE */}
         <div
-          className={`absolute inset-0 flex flex-col justify-between overflow-hidden rounded-3xl border border-champagne/40 bg-gradient-to-br from-royal-navy via-midnight to-[#070B12] p-5 text-ivory shadow-[0_24px_55px_-14px_rgba(0,0,0,0.65)] ${
-            flipped ? 'pointer-events-none' : 'pointer-events-auto'
-          }`}
-          style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}
+          data-active={!flipped ? 'true' : 'false'}
+          aria-hidden={flipped}
+          className="flip-card-face absolute inset-0 flex flex-col justify-between overflow-hidden rounded-3xl border border-champagne/40 bg-gradient-to-br from-royal-navy via-midnight to-[#070B12] p-5 text-ivory shadow-[0_24px_55px_-14px_rgba(0,0,0,0.65)]"
+          style={{
+            backfaceVisibility: 'hidden',
+            WebkitBackfaceVisibility: 'hidden',
+            transform: 'rotateY(0deg) translateZ(1px)',
+            WebkitTransform: 'rotateY(0deg) translateZ(1px)',
+          }}
         >
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-2 rounded-full border border-champagne/35 bg-midnight/75 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-gold-bright">
@@ -514,13 +525,14 @@ export function DscShowcaseCard({
 
         {/* BACK FACE */}
         <div
-          className={`absolute inset-0 flex flex-col justify-between overflow-hidden rounded-3xl border border-champagne/55 bg-midnight p-6 text-ivory shadow-large ${
-            flipped ? 'pointer-events-auto' : 'pointer-events-none'
-          }`}
+          data-active={flipped ? 'true' : 'false'}
+          aria-hidden={!flipped}
+          className="flip-card-face absolute inset-0 flex flex-col justify-between overflow-hidden rounded-3xl border border-champagne/55 bg-midnight p-6 text-ivory shadow-large"
           style={{
             backfaceVisibility: 'hidden',
             WebkitBackfaceVisibility: 'hidden',
-            transform: 'rotateY(180deg)',
+            transform: 'rotateY(180deg) translateZ(1px)',
+            WebkitTransform: 'rotateY(180deg) translateZ(1px)',
           }}
         >
           <div className="pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full bg-champagne/15 blur-2xl" />
