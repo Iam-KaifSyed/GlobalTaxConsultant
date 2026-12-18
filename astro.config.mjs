@@ -14,7 +14,12 @@ export default defineConfig({
     react(),
     sitemap({
       // Keep internal/utility pages out of the index surface.
-      filter: (page) => !page.endsWith('/thank-you/') && !page.endsWith('/404/') && !page.includes('404.html'),
+      filter: (page) =>
+        !page.endsWith('/thank-you/') &&
+        !page.endsWith('/404/') &&
+        !page.includes('404.html') &&
+        !page.endsWith('/500/') &&
+        !page.includes('500.html'),
       serialize: (item) => {
         const url = item.url;
         if (url === 'https://globaltaxconsultant.in/') {

@@ -2,5 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /thank-you/
 Disallow: /404/
+Disallow: /500/
 
 Sitemap: https://globaltaxconsultant.in/sitemap-index.xml

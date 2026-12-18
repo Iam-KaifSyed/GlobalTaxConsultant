@@ -1,0 +1,198 @@
+---
+import { services } from '../../lib/services';
+import { buildWhatsAppUrl, whatsappReady } from '../../lib/config/business';
+
+interface Action {
+  label: string;
+  href?: string;
+  /** Reload the current URL instead of navigating. */
+  reload?: boolean;
+  external?: boolean;
+}
+
+interface Props {
+  /** Status code, shown as the decorative watermark — e.g. "404". */
+  code: string;
+  /** Small uppercase label above the heading — e.g. "Error 404". */
+  eyebrow: string;
+  title: string;
+  description: string;
+  primaryAction: Action;
+  secondaryAction?: Action;
+  /** Reassurance line under the buttons. */
+  reassurance?: string;
+  /** Suffix for the WhatsApp click-tracking label. */
+  trackSuffix?: string;
+}
+
+const {
+  code,
+  eyebrow,
+  title,
+  description,
+  primaryAction,
+  secondaryAction = { label: 'Browse all services', href: '/services' },
+  reassurance,
+  trackSuffix = 'error',
+} = Astro.props;
+
+const waReady = whatsappReady();
+
+// Curated shortcuts rather than the full catalogue — an error page should
+// recover the visitor fast, not dump thirteen links on them.
+const FEATURED_SLUGS = [
+  'income-tax-returns',
+  'gst-registration',
+  'company-registration',
+  'food-licence',
+  'trade-licence',
+  'trademark-registration',
+];
+
+const featured = FEATURED_SLUGS.map((slug) => services.find((s) => s.slug === slug)).filter(
+  (s): s is NonNullable<typeof s> => Boolean(s),
+);
+
+const helpfulLinks = [
+  { label: 'About us', href: '/about' },
+  { label: 'FAQs', href: '/faqs' },
+  { label: 'Contact & consultation', href: '/contact' },
+  { label: 'Privacy policy', href: '/privacy' },
+  { label: 'Terms & disclaimer', href: '/terms' },
+];
+
+const actionProps = (action: Action) =>
+  action.external ? { target: '_blank', rel: 'noopener noreferrer' } : {};
+---
+
+<section class="relative overflow-hidden bg-midnight">
+  <div class="absolute inset-0 hero-grain" aria-hidden="true"></div>
+  <div class="absolute inset-0 arch-grid" aria-hidden="true"></div>
+  <p
+    class="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 select-none font-display text-[8rem] font-extrabold leading-none tracking-tight text-ivory/5 md:text-[12rem] lg:text-[15rem]"
+    aria-hidden="true"
+  >
+    {code}
+  </p>
+
+  <div class="container-site relative pb-16 pt-32 md:pb-20 md:pt-40">
+    <div class="mx-auto max-w-2xl text-center">
+      <span class="inline-flex items-center gap-2 rounded-full border border-champagne/30 bg-royal-navy/60 px-4 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-champagne">
+        <span class="h-1.5 w-1.5 rounded-full bg-champagne" aria-hidden="true"></span>
+        {eyebrow}
+      </span>
+
+      <h1 class="mt-6 text-balance font-display text-4xl font-extrabold leading-[1.1] tracking-tight text-ivory md:text-5xl">
+        {title}
+      </h1>
+      <p class="mx-auto mt-4 max-w-xl text-balance text-base leading-relaxed text-muted-light md:text-lg">
+        {description}
+      </p>
+
+      <div class="mt-8 flex flex-wrap justify-center gap-3">
+        {primaryAction.reload ? (
+          <button type="button" class="btn-primary btn-shimmer" data-error-reload data-track={`retry-${trackSuffix}`}>
+            {primaryAction.label}
+          </button>
+        ) : (
+          <a href={primaryAction.href} class="btn-primary btn-shimmer" {...actionProps(primaryAction)} data-track={`retry-${trackSuffix}`}>
+            {primaryAction.label}
+          </a>
+        )}
+        {secondaryAction && (
+          <a href={secondaryAction.href} class="btn-secondary" {...actionProps(secondaryAction)}>
+            {secondaryAction.label}
+          </a>
+        )}
+        {waReady && (
+          <a
+            href={buildWhatsAppUrl()}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-secondary"
+            data-track={`whatsapp-${trackSuffix}`}
+          >
+            Ask on WhatsApp
+          </a>
+        )}
+      </div>
+
+      {reassurance && (
+        <p class="mx-auto mt-7 max-w-lg text-[13px] leading-relaxed text-muted-light">
+          {reassurance}
+        </p>
+      )}
+    </div>
+  </div>
+</section>
+
+<section class="bg-surface py-12 md:py-16" aria-label="Ways to continue">
+  <div class="container-site">
+    <h2 class="font-display text-xl font-bold text-heading md:text-2xl">Looking for something specific?</h2>
+    <p class="mt-1 text-sm text-muted-dark">The services people ask us for most.</p>
+
+    <ul class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {featured.map((s) => (
+        <li>
+          <a
+            href={`/services/${s.slug}`}
+            class="group flex items-center justify-between gap-3 rounded-xl border border-light-border bg-surface px-4 py-3.5 transition-all duration-150 hover:-translate-y-0.5 hover:border-champagne hover:shadow-subtle"
+          >
+            <span class="min-w-0">
+              <span class="block text-sm font-bold text-ink group-hover:text-dark-gold-text">{s.title}</span>
+              <span class="block truncate text-[13px] text-muted-dark">{s.tagline}</span>
+            </span>
+            <span class="shrink-0 text-champagne transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true">→</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+
+    <div class="mt-9 border-t border-light-border pt-6">
+      <p class="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-dark-gold-text">Other pages</p>
+      <ul class="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+        {helpfulLinks.map((l) => (
+          <li>
+            <a
+              href={l.href}
+              class="font-semibold text-ink underline decoration-light-border decoration-1 underline-offset-4 transition-colors hover:text-dark-gold-text hover:decoration-champagne"
+            >
+              {l.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="mt-10 rounded-2xl bg-midnight p-8 text-center md:p-12">
+      <h2 class="font-display text-xl font-bold text-ivory md:text-2xl">Still not finding it?</h2>
+      <p class="mx-auto mt-3 max-w-lg text-[15px] leading-relaxed text-muted-light">
+        Send one line about what you need — we’ll point you to the right page or handle it directly.
+      </p>
+      <div class="mt-6 flex flex-wrap justify-center gap-3">
+        <a
+          href={waReady ? buildWhatsAppUrl() : '/contact'}
+          {...(waReady ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+          class="btn-primary"
+          data-track={`whatsapp-${trackSuffix}-cta`}
+        >
+          Ask on WhatsApp
+        </a>
+        <a href="/contact" class="btn-secondary">Use the enquiry form</a>
+      </div>
+      <p class="mx-auto mt-6 max-w-md text-xs leading-relaxed text-muted-light">
+        Please don’t share PAN, Aadhaar, bank details or tax documents in chat — we only ask for those once a consultation is arranged.
+      </p>
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  (function () {
+    document.querySelectorAll('[data-error-reload]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        window.location.reload();
+      });
+    });
+  })();
+</script>

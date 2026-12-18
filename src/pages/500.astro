@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ErrorState from '../components/ui/ErrorState.astro';
+---
+
+<BaseLayout
+  title="Something went wrong"
+  description="The server hit an unexpected error while loading this page. Please try again, or reach us on WhatsApp."
+  noindex={true}
+>
+  <ErrorState
+    code="500"
+    eyebrow="Error 500"
+    title="Something broke on our side"
+    description="The server hit an unexpected error while preparing this page. This is our problem, not yours — a quick retry usually works."
+    primaryAction={{ label: 'Try again', reload: true }}
+    reassurance="If it keeps happening, message us and we’ll sort it out. Nothing you did caused this."
+    trackSuffix="500"
+  />
+</BaseLayout>
