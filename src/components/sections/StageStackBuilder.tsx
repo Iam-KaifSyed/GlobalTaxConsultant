@@ -227,7 +227,7 @@ export default function StageStackBuilder({ waReady, waBaseUrl }: Props) {
                 )}
 
                 <div className="mt-5 rounded-xl border-l-2 border-champagne bg-royal-navy/60 px-3.5 py-2.5 text-xs leading-relaxed text-muted-light">
-                  Govt. charges & professional fees are quoted separately. Never share PAN, Aadhaar or bank details on this website.
+                  Government charges and our professional charges are quoted together in one total before work starts. Please avoid sending sensitive documents through this form.
                 </div>
               </div>
 

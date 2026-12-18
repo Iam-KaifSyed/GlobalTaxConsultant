@@ -1,8 +1,8 @@
 export const siteSeo = {
-  defaultTitle: 'Global Tax Consultant — Build. Comply. Grow. | Tax, Registrations & Licences in India',
+  defaultTitle: 'Tax Consultant in Hyderabad | Global Tax Consultant',
   titleTemplate: '%s | Global Tax Consultant',
   description:
-    'Professional assistance with income tax returns, GST registration, company & firm registration, Digital Signature Certificate (DSC), FSSAI food licence, trade licence, trademark, IEC and digital launches in India.',
+    'Expert tax consultant in Hyderabad providing income tax filing, GST registration, business registration, FSSAI food licence, trade licence, trademark, DSC and IEC services across Telangana. Build • Comply • Grow with professional tax assistance.',
   ogImage: '/og-cover.jpg',
   locale: 'en_IN',
 } as const;
@@ -19,12 +19,6 @@ export const heroContent = {
     'Income tax filings, entity incorporation, statutory licences, brand protection and digital launches — architected under one dedicated desk.',
   primaryCta: { label: 'Book a Consultation', href: '/contact' },
   secondaryCta: { label: 'Explore Services', href: '#services-explorer' },
-  trustPoints: [
-    'Confirmed advisory services',
-    'Govt. fees shown separately',
-    'PAN / Aadhaar never collected here',
-    'Clear updates at every stage',
-  ],
 } as const;
 
 export interface JourneyChapter {
@@ -191,19 +185,19 @@ export const processSteps = [
 export const whyChooseUs = [
   {
     title: 'One desk for everything',
-    copy: 'Tax, registration and licences under one roof — no juggling multiple agents.',
+    copy: 'Tax, registration and licences handled by the same desk — no juggling multiple agents.',
   },
   {
-    title: 'Transparent pricing',
-    copy: 'Government fees and professional charges shown separately, before you commit.',
-  },
-  {
-    title: 'No document risk here',
-    copy: 'This website never asks for PAN, Aadhaar, bank details or tax documents.',
+    title: 'Charges agreed upfront',
+    copy: 'Before work begins, we agree the scope, the documents needed and the total charge with you.',
   },
   {
     title: 'Plain-language advice',
     copy: 'Eligibility, timelines and obligations explained without jargon.',
+  },
+  {
+    title: 'Renewals noted',
+    copy: 'Renewal dates and compliance deadlines are flagged at handover, so nothing quietly lapses.',
   },
 ] as const;
 

@@ -39,7 +39,16 @@ export default function ServicesExplorer() {
     return services.filter((s) => {
       if (active !== 'All' && s.category !== active) return false;
       if (!q) return true;
-      return `${s.title} ${s.shortTitle} ${s.category} ${s.tagline} ${s.description} ${s.keywords?.join(' ') ?? ''}`
+      return [
+        s.title,
+        s.shortTitle,
+        s.category,
+        s.tagline,
+        s.description,
+        s.keywords.primary,
+        s.keywords.supporting.join(' '),
+      ]
+        .join(' ')
         .toLowerCase()
         .includes(q);
     });
@@ -58,7 +67,7 @@ export default function ServicesExplorer() {
       <div className="container-site">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div className="max-w-2xl">
-            <p className="eyebrow">Confirmed Services</p>
+            <p className="eyebrow">Our Services</p>
             <h2
               data-reveal-heading
               className="mt-3 font-display text-3xl font-extrabold leading-[1.08] tracking-tight text-heading sm:text-4xl md:text-5xl"
@@ -280,7 +289,7 @@ export default function ServicesExplorer() {
                         </ul>
 
                         <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.12em] text-muted-light">
-                          Govt. fees shown separately • Never upload online
+                          Indicative checklist — confirmed on consultation
                         </p>
                       </div>
 

@@ -16,7 +16,6 @@ export default function HeroHeadline({ ctaHref, ctaExternal }: Props) {
   const underlineRef = useRef<SVGPathElement>(null);
   const copyRef = useRef<HTMLParagraphElement>(null);
   const ctasRef = useRef<HTMLDivElement>(null);
-  const trustRef = useRef<HTMLUListElement>(null);
   const [motionKey, setMotionKey] = useState(0);
 
   const supportingWords = heroContent.supportingLead.split(' ');
@@ -61,14 +60,6 @@ export default function HeroHeadline({ ctaHref, ctaExternal }: Props) {
             { opacity: 0 },
             { opacity: 1, duration: 0.35, stagger: 0.05 },
             0.3,
-          );
-        }
-        if (trustRef.current) {
-          tl.fromTo(
-            trustRef.current.children,
-            { opacity: 0 },
-            { opacity: 1, duration: 0.3, stagger: 0.03 },
-            0.36,
           );
         }
         return;
@@ -208,21 +199,6 @@ export default function HeroHeadline({ ctaHref, ctaExternal }: Props) {
             ease: 'power3.out',
           },
           0.82,
-        );
-      }
-
-      if (trustRef.current) {
-        tl.fromTo(
-          trustRef.current.children,
-          { opacity: 0, y: 12 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.48,
-            stagger: 0.06,
-            ease: 'power2.out',
-          },
-          0.98,
         );
       }
 
@@ -409,23 +385,6 @@ export default function HeroHeadline({ ctaHref, ctaExternal }: Props) {
           />
         </a>
       </div>
-
-      {/* Trust Micro-Principles */}
-      <ul
-        ref={trustRef}
-        aria-label="Service principles"
-        className="mx-auto mt-5 grid max-w-xl grid-cols-1 gap-x-4 gap-y-1.5 rounded-2xl border border-champagne/20 bg-midnight/60 px-4 py-2.5 text-xs font-medium text-ivory/85 backdrop-blur-md sm:grid-cols-2 lg:mx-0 lg:mt-[clamp(1.35rem,1.65vw,3rem)] lg:max-w-none lg:gap-x-[clamp(1rem,1.1vw,2rem)] lg:gap-y-[clamp(0.45rem,0.5vw,1rem)] lg:rounded-[clamp(1rem,0.9vw,1.75rem)] lg:px-[clamp(1rem,1.1vw,2.2rem)] lg:py-[clamp(0.7rem,0.75vw,1.5rem)] lg:text-[clamp(0.75rem,0.72vw,1.45rem)]"
-      >
-        {heroContent.trustPoints.map((pt) => (
-          <li key={pt} className="flex items-center justify-center gap-2 lg:justify-start lg:gap-[clamp(0.5rem,0.55vw,1rem)]">
-            <span
-              className="h-1.5 w-1.5 shrink-0 rounded-full bg-champagne lg:h-[clamp(0.375rem,0.38vw,0.75rem)] lg:w-[clamp(0.375rem,0.38vw,0.75rem)]"
-              aria-hidden="true"
-            />
-            <span>{pt}</span>
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }

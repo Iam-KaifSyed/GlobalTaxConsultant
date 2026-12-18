@@ -35,7 +35,41 @@ const serviceSchema = {
   provider: { '@type': 'ProfessionalService', name: businessConfig.displayName, url: businessConfig.siteUrl },
   areaServed: 'IN',
   url: `https://globaltaxconsultant.in/services/${service.slug}`,
+  keywords: service.keywords.primary,
 };
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: service.faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+
+// Build meta title with primary keyword (brand suffix is added by the layout's titleTemplate)
+const metaTitle = `${service.title} - ${service.keywords.primary}`;
+
+// Meta description: tagline + one-line summary, natural wording, no stuffing
+const metaDescription = `${service.tagline} ${service.description} Based in Hyderabad, we assist clients across Telangana.`;
+
+// Lowercase only ordinary words, so acronyms (GST, FSSAI, DSC) and brand names (Swiggy, Zomato) stay readable.
+const PRESERVE_AS_IS = new Set([
+  'gst', 'fssai', 'msme', 'dsc', 'iec', 'llp', 'dgft', 'mca', 'tan', 'pan', 'roc',
+  'swiggy', 'zomato', 'udyam', 'gem', 'cppp',
+]);
+const softLower = (value: string) =>
+  value
+    .split(' ')
+    .map((word) => {
+      const bare = word.replace(/[^a-z]/gi, '').toLowerCase();
+      return PRESERVE_AS_IS.has(bare) || (word.length > 1 && word === word.toUpperCase())
+        ? word
+        : word.toLowerCase();
+    })
+    .join(' ');
+const short = softLower(service.shortTitle);
 const isDsc = service.slug === 'digital-signature-certificate';
 const dscUsePillars = [
   {
@@ -58,9 +92,9 @@ const dscUsePillars = [
 ---
 
 <BaseLayout
-  title={`${service.title} — Documents, Process & Fees`}
-  description={`${service.tagline} ${service.description}`}
-  structuredData={[breadcrumbSchema, serviceSchema]}
+  title={metaTitle}
+  description={metaDescription}
+  structuredData={[breadcrumbSchema, serviceSchema, faqSchema]}
   ogType="website"
 >
   <!-- Page header -->
@@ -78,7 +112,7 @@ const dscUsePillars = [
               <li aria-current="page" class="font-semibold text-ivory">{service.title}</li>
             </ol>
           </nav>
-          <p class="eyebrow eyebrow-light mt-6">{service.category}</p>
+          <p class="eyebrow eyebrow-light mt-6">{service.keywords.primary}</p>
           <h1 class="mt-3 max-w-3xl font-display text-4xl font-extrabold leading-[1.1] tracking-tight text-ivory md:text-[56px]">
             {service.title}
           </h1>
@@ -107,7 +141,7 @@ const dscUsePillars = [
           <div class="animate-service-float relative z-10 w-full">
             <img
               src={`/images/services/${service.slug}.webp`}
-              alt={`${service.title} — 3D service illustration`}
+              alt={`Illustration of ${service.title.toLowerCase()} services handled by a tax consultant in Hyderabad`}
               width="720"
               height="720"
               loading="eager"
@@ -125,8 +159,20 @@ const dscUsePillars = [
   <div class="bg-surface">
     <div class="container-site grid gap-10 py-12 md:py-16 lg:grid-cols-[1fr_380px] lg:gap-14">
       <article class="min-w-0">
-        <h2 class="font-display text-2xl font-bold text-heading md:text-3xl">What is {service.shortTitle.toLowerCase()}?</h2>
+        <h2 class="font-display text-2xl font-bold text-heading md:text-3xl">What is {short}?</h2>
         <p class="mt-3 text-base leading-relaxed text-muted-dark">{service.whatIsIt}</p>
+
+        <h2 class="mt-10 font-display text-2xl font-bold text-heading md:text-3xl">
+          {service.keywords.primary} — how we help
+        </h2>
+        <p class="mt-3 text-base leading-relaxed text-muted-dark">{service.localContext}</p>
+        {related.length > 1 && (
+          <p class="mt-3 text-[15px] leading-relaxed text-muted-dark">
+            Clients who complete this step often ask about{' '}
+            <a href={`/services/${related[0].slug}`} class="font-semibold text-dark-gold-text underline">{related[0].title}</a>
+            {related.length > 2 && <> and <a href={`/services/${related[1].slug}`} class="font-semibold text-dark-gold-text underline">{related[1].title}</a></>} next — we can sequence both in one plan.
+          </p>
+        )}
 
         {isDsc && (
           <>
@@ -156,7 +202,7 @@ const dscUsePillars = [
           </>
         )}
 
-        <h2 class="mt-10 font-display text-2xl font-bold text-heading md:text-3xl">Who needs it?</h2>
+        <h2 class="mt-10 font-display text-2xl font-bold text-heading md:text-3xl">Who needs {short}?</h2>
         <ul class="mt-4 space-y-2.5">
           {service.whoNeedsIt.map((item) => (
             <li class="flex gap-3 text-[15px] leading-relaxed text-ink">
@@ -177,7 +223,7 @@ const dscUsePillars = [
           ))}
         </ul>
 
-        <h2 class="mt-10 font-display text-2xl font-bold text-heading md:text-3xl">How it works</h2>
+        <h2 class="mt-10 font-display text-2xl font-bold text-heading md:text-3xl">How our {short} process works</h2>
         <ol class="mt-5 space-y-4">
           {service.process.map((step, i) => (
             <li class="flex gap-4 rounded-2xl border border-light-border p-5">
@@ -212,6 +258,9 @@ const dscUsePillars = [
         )}
 
         <h2 class="mt-12 font-display text-2xl font-bold text-heading md:text-3xl">{service.title} — FAQs</h2>
+        <p class="mt-2 text-sm text-muted-dark">
+          Answers we give most often to clients in Hyderabad and Telangana. Anything specific to your case — ask on the consultation and we’ll confirm in writing.
+        </p>
         <div class="mt-5">
           <FaqAccordion faqs={service.faqs} idPrefix={service.slug} />
         </div>

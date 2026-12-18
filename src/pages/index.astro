@@ -4,6 +4,7 @@ import EmpireCanvas from '../components/three/EmpireCanvas';
 import HeroHeadline from '../components/sections/HeroHeadline';
 import MobileHeroBackground from '../components/sections/MobileHeroBackground.astro';
 import TrustMarquee from '../components/sections/TrustMarquee.astro';
+import TaxConsultantSection from '../components/sections/TaxConsultantSection.astro';
 import BusinessJourney from '../components/sections/BusinessJourney';
 import ServicesExplorer from '../components/sections/ServicesExplorer';
 import StageStackBuilder from '../components/sections/StageStackBuilder';
@@ -23,7 +24,7 @@ const hasPhone = !isPlaceholder(businessConfig.contact.phoneDisplay);
 const heroCtaHref = waReady ? buildWhatsAppUrl() : '#enquiry';
 
 const homeFaqs = [
-  { q: 'How much do your services cost?', a: 'Charges depend on the service and complexity. Government fees are always shown separately from our professional charges, and you approve the exact total before we begin. Use the enquiry form for a specific quote.' },
+  { q: 'How much do your services cost?', a: 'Charges depend on the service and complexity. We quote government fees and our professional charges together in a single total, which you approve before we begin. Use the enquiry form for a specific quote.' },
   { q: 'How long will my registration or licence take?', a: 'Timelines depend on the authority and document readiness. We give a realistic estimate during consultation and update you at each stage — approvals themselves rest with the government.' },
   { q: 'Do you collect PAN, Aadhaar or bank details on this website?', a: 'Never. This site only collects basic enquiry details (name, phone, service, message). Sensitive documents are handled securely only after you become a client, through agreed channels.' },
   { q: 'Can you help if I’m not sure which service I need?', a: 'Yes — try our Stage Planner above, choose “Other / Not sure” in the enquiry form, or message us on WhatsApp with one line about your goal.' },
@@ -114,6 +115,9 @@ const orgSchema = {
 
   <!-- 3. CINEMATIC 7-CHAPTER BUSINESS JOURNEY (Persistent WebGL Backdrop) -->
   <BusinessJourney client:idle />
+
+  <!-- 3.5 LOCAL TAX CONSULTANT IN HYDERABAD (visible on-page SEO content) -->
+  <TaxConsultantSection />
 
   <!-- 4. INTERACTIVE 3D-FLIP 12-SERVICE EXPLORER -->
   <ServicesExplorer client:visible />

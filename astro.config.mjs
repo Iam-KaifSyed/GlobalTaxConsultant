@@ -13,7 +13,21 @@ export default defineConfig({
   integrations: [
     react(),
     sitemap({
+      // Keep internal/utility pages out of the index surface.
       filter: (page) => !page.endsWith('/thank-you/') && !page.endsWith('/404/') && !page.includes('404.html'),
+      serialize: (item) => {
+        const url = item.url;
+        if (url === 'https://globaltaxconsultant.in/') {
+          return { ...item, priority: 1.0, changefreq: 'monthly' };
+        }
+        if (url.includes('/services/')) {
+          return { ...item, priority: 0.9, changefreq: 'monthly' };
+        }
+        if (url === 'https://globaltaxconsultant.in/faqs/') {
+          return { ...item, priority: 0.7, changefreq: 'monthly' };
+        }
+        return { ...item, priority: 0.6, changefreq: 'yearly' };
+      },
     }),
   ],
   vite: {
