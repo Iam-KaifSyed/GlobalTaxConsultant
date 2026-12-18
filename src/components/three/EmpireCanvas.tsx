@@ -140,29 +140,32 @@ export default function EmpireCanvas() {
   });
 
   useEffect(() => {
-    const rm = isReducedMotionPreferred();
-    setReducedMotion(rm);
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const syncReducedMotion = () => setReducedMotion(mediaQuery.matches || isReducedMotionPreferred());
+    syncReducedMotion();
+    mediaQuery.addEventListener('change', syncReducedMotion);
 
     const nav = navigator as Navigator & {
       connection?: { saveData?: boolean; effectiveType?: string };
     };
-    if (nav.connection?.saveData) return;
-    if (nav.connection?.effectiveType === '2g' || nav.connection?.effectiveType === 'slow-2g') return;
-    if (!window.WebGLRenderingContext) return;
-    if (!window.matchMedia('(min-width: 1024px)').matches) return;
+    const isSlowConnection =
+      nav.connection?.saveData ||
+      nav.connection?.effectiveType === '2g' ||
+      nav.connection?.effectiveType === 'slow-2g';
+    const isDesktop = window.matchMedia('(min-width: 1024px)').matches;
 
-    // Progressive WebGL loading:
-    // - At top of page (Hero LCP), load on interaction or idle after 5.5s.
-    // - When refreshed mid-page/bottom (scrollY > 100), hydrate immediately after idle so the active stage 3D model appears right away.
+    if (isSlowConnection || !window.WebGLRenderingContext || !isDesktop) {
+      return () => mediaQuery.removeEventListener('change', syncReducedMotion);
+    }
+
+    // Initialise WebGL automatically right after the initial page content paints,
+    // without blocking first paint or waiting for user interaction.
     let cancelled = false;
-    let timerId: number | undefined;
-    let idleId: number | undefined;
-    let loaded = false;
+    let raf1 = 0;
+    let raf2 = 0;
 
     const triggerLoad = () => {
-      if (cancelled || loaded) return;
-      loaded = true;
-      cleanupListeners();
+      if (cancelled) return;
       const detected = detectTier();
       setTier(detected);
       if (detected !== 'FALLBACK') {
@@ -170,43 +173,16 @@ export default function EmpireCanvas() {
       }
     };
 
-    const onInteract = () => triggerLoad();
-    const interactionEvents: (keyof WindowEventMap)[] = ['pointerdown', 'pointermove', 'touchstart', 'wheel', 'scroll', 'keydown'];
-
-    const cleanupListeners = () => {
-      interactionEvents.forEach((ev) => window.removeEventListener(ev, onInteract));
-      window.removeEventListener('load', scheduleAuto);
-      if (timerId !== undefined) window.clearTimeout(timerId);
-      const w = window as Window & { cancelIdleCallback?: (id: number) => void };
-      if (idleId !== undefined && w.cancelIdleCallback) w.cancelIdleCallback(idleId);
-    };
-
-    const scheduleAuto = () => {
-      if (cancelled || loaded) return;
-      const scrolledDown = window.scrollY > 100;
-      const delayMs = scrolledDown ? 50 : 5500;
-      timerId = window.setTimeout(() => {
-        if (cancelled || loaded) return;
-        const w = window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number };
-        if (w.requestIdleCallback) {
-          idleId = w.requestIdleCallback(triggerLoad, { timeout: 1000 });
-        } else {
-          triggerLoad();
-        }
-      }, delayMs);
-    };
-
-    interactionEvents.forEach((ev) => window.addEventListener(ev, onInteract, { passive: true, once: true }));
-
-    if (document.readyState === 'complete') {
-      scheduleAuto();
-    } else {
-      window.addEventListener('load', scheduleAuto, { once: true });
-    }
+    raf1 = window.requestAnimationFrame(() => {
+      if (cancelled) return;
+      raf2 = window.requestAnimationFrame(triggerLoad);
+    });
 
     return () => {
       cancelled = true;
-      cleanupListeners();
+      mediaQuery.removeEventListener('change', syncReducedMotion);
+      window.cancelAnimationFrame(raf1);
+      window.cancelAnimationFrame(raf2);
     };
   }, []);
 
