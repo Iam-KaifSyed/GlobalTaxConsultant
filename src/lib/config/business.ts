@@ -9,7 +9,7 @@ const envNumber = import.meta.env?.PUBLIC_WHATSAPP_NUMBER as string | undefined;
 const envPhone = import.meta.env?.PUBLIC_PHONE as string | undefined;
 const envEmail = import.meta.env?.PUBLIC_EMAIL as string | undefined;
 
-const DEFAULT_WHATSAPP_NUMBER = '916309657252';
+const DEFAULT_WHATSAPP_NUMBER = '919581400986';
 const resolvedWhatsappDigits =
   (envNumber && envNumber.trim().replace(/\D/g, '')) || DEFAULT_WHATSAPP_NUMBER;
 const normalizedWhatsappNumber =
@@ -33,7 +33,7 @@ export const businessConfig = {
   contact: {
     phoneDisplay: envPhone ?? '[Business phone — placeholder]',
     phoneHref: envPhone ? `tel:${envPhone.replace(/[^+\d]/g, '')}` : '#',
-    whatsappNumber: normalizedWhatsappNumber, // digits only, e.g. 916309657252 — overridable via PUBLIC_WHATSAPP_NUMBER
+    whatsappNumber: normalizedWhatsappNumber, // digits only, e.g. 919581400986 — overridable via PUBLIC_WHATSAPP_NUMBER
     whatsappDisplay: formatWhatsAppDisplay(normalizedWhatsappNumber),
     email: envEmail ?? '[Business email — placeholder]',
     address: '[Office address — placeholder]',
