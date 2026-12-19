@@ -13,7 +13,6 @@ export default defineConfig({
   integrations: [
     react(),
     sitemap({
-      // Keep internal/utility pages out of the index surface.
       filter: (page) =>
         !page.endsWith('/thank-you/') &&
         !page.endsWith('/404/') &&
@@ -51,8 +50,8 @@ export default defineConfig({
         '@react-three/fiber',
       ],
     },
-  },
-  prefetch: {
-    defaultStrategy: 'hover',
+    prefetch: {
+      defaultStrategy: 'hover',
+    },
   },
 });
