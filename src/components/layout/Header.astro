@@ -19,19 +19,19 @@ const themeMeta = THEME_LIST.map((t) => ({
 ---
 
 <header id="site-header" class="fixed inset-x-0 top-0 z-50 transition-all duration-300">
-  <div class="container-site !px-2.5 min-[360px]:!px-3 min-[380px]:!px-4 sm:!px-5 md:!px-8 lg:!px-6 xl:!px-16">
-    <div class="flex h-16 items-center justify-between gap-1 min-[360px]:gap-1.5 sm:gap-4 md:h-[76px]">
-      <a href="/" class="group flex min-w-0 items-center gap-1.5 text-ivory min-[380px]:gap-2 sm:gap-3 lg:shrink-0" aria-label="Global Tax Consultant — home">
-        <span class="grid h-8 w-8 shrink-0 place-items-center rounded-xl border border-champagne/40 bg-midnight/90 text-champagne shadow-[0_0_20px_color-mix(in_srgb,var(--color-champagne)_18%,transparent)] transition-transform duration-300 group-hover:scale-105 min-[380px]:h-9 min-[380px]:w-9 sm:h-10 sm:w-10" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" class="h-[18px] w-[18px] sm:h-5 sm:w-5">
+  <div class="container-site !px-3 min-[360px]:!px-4 sm:!px-5 md:!px-8 lg:!px-6 xl:!px-16">
+    <div class="flex h-16 items-center justify-between gap-2 min-[360px]:gap-3 sm:gap-4 md:h-[76px]">
+      <a href="/" class="group flex shrink-0 items-center gap-2 text-ivory min-[360px]:gap-2.5 sm:gap-3" aria-label="Global Tax Consultant — home">
+        <span class="grid h-8 w-8 shrink-0 place-items-center rounded-xl border border-champagne/40 bg-midnight/90 text-champagne shadow-[0_0_20px_color-mix(in_srgb,var(--color-champagne)_18%,transparent)] transition-transform duration-300 group-hover:scale-105 min-[360px]:h-9 min-[360px]:w-9 sm:h-10 sm:w-10" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" class="h-[18px] w-[18px] min-[360px]:h-[19px] min-[360px]:w-[19px] sm:h-5 sm:w-5">
             <rect x="3" y="10" width="4" height="10" rx="0.8" stroke="currentColor" stroke-width="1.8"/>
             <rect x="10" y="4" width="4" height="16" rx="0.8" fill="currentColor"/>
             <rect x="17" y="7" width="4" height="13" rx="0.8" stroke="currentColor" stroke-width="1.8"/>
             <path d="M2 20.5H22" stroke="var(--color-ivory)" stroke-width="1.8" stroke-linecap="round"/>
           </svg>
         </span>
-        <span class="min-w-0 leading-[1.08] sm:leading-tight">
-          <span class="block font-display text-[10px] font-extrabold tracking-tight text-ivory min-[360px]:text-[10.5px] min-[380px]:text-[11.5px] min-[420px]:text-[12px] sm:truncate sm:text-sm md:text-base lg:whitespace-nowrap lg:text-[13px] xl:text-base">
+        <span class="leading-[1.08] sm:leading-tight">
+          <span class="block font-display text-[11.5px] font-extrabold tracking-tight text-ivory min-[360px]:text-[13.5px] min-[420px]:text-[14.5px] sm:text-base lg:whitespace-nowrap lg:text-[13px] xl:text-base">
             <span class="block whitespace-nowrap sm:inline">GLOBAL TAX</span>{' '}
             <span class="block whitespace-nowrap text-champagne sm:inline">CONSULTANT</span>
           </span>
@@ -159,62 +159,11 @@ const themeMeta = THEME_LIST.map((t) => ({
         </a>
       </nav>
 
-      <div class="flex shrink-0 items-center gap-1 min-[380px]:gap-1.5 sm:gap-2 lg:hidden">
-        {socialLinks.length > 0 && (
-          <div class="flex shrink-0 items-center gap-1 min-[400px]:gap-1.5" aria-label="Social media">
-            {socialLinks.map((social) => (
-              <a
-                class:list={[
-                  'social-btn-nav relative inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-white min-[360px]:h-8 min-[360px]:w-8 min-[420px]:h-9 min-[420px]:w-9 min-[420px]:rounded-xl sm:h-10 sm:w-10',
-                  social.id === 'instagram'
-                    ? 'social-btn-instagram'
-                    : social.id === 'facebook'
-                      ? 'social-btn-facebook'
-                      : 'social-btn-whatsapp',
-                ]}
-                data-track={`social-${social.id}-mobile`}
-                {...(social.configured
-                  ? {
-                      href: social.href,
-                      target: '_blank',
-                      rel: 'noopener noreferrer',
-                      'aria-label':
-                        social.id === 'whatsapp'
-                          ? `Chat with ${businessConfig.displayName} on WhatsApp (opens in a new tab)`
-                          : `Follow ${businessConfig.displayName} on ${social.label} (opens in a new tab)`,
-                      title: social.id === 'whatsapp' ? 'Chat on WhatsApp' : `Follow us on ${social.label}`,
-                    }
-                  : {
-                      role: 'link',
-                      'aria-disabled': 'true',
-                      tabindex: 0,
-                      'aria-label': `${social.label} (URL not configured)`,
-                      title: `${social.label} — configure URL in business.ts (hidden in production)`,
-                    })}
-              >
-                {social.id === 'instagram' ? (
-                  <svg class="relative z-10 h-3.5 w-3.5 min-[360px]:h-4 min-[360px]:w-4 min-[420px]:h-[17px] min-[420px]:w-[17px] sm:h-[19px] sm:w-[19px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" />
-                    <circle cx="12" cy="12" r="4.25" />
-                    <circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none" />
-                  </svg>
-                ) : social.id === 'facebook' ? (
-                  <svg class="relative z-10 h-3.5 w-3.5 min-[360px]:h-4 min-[360px]:w-4 min-[420px]:h-[17px] min-[420px]:w-[17px] sm:h-[19px] sm:w-[19px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d="M14.2 21.5v-8.4h2.82l.42-3.28H14.2V7.73c0-.95.26-1.6 1.63-1.6h1.74V3.2c-.3-.04-1.33-.13-2.53-.13-2.5 0-4.22 1.53-4.22 4.33v2.42H8v3.28h2.82v8.4h3.38Z" />
-                  </svg>
-                ) : (
-                  <svg class="relative z-10 h-3.5 w-3.5 min-[360px]:h-4 min-[360px]:w-4 min-[420px]:h-[17px] min-[420px]:w-[17px] sm:h-[19px] sm:w-[19px]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path d={WHATSAPP_ICON_PATH} />
-                  </svg>
-                )}
-              </a>
-            ))}
-          </div>
-        )}
+      <div class="flex shrink-0 items-center gap-2 sm:gap-2.5 lg:hidden">
         <ThemeSwitcher variant="mobile-icon" />
         <button
           type="button"
-          class="grid h-11 w-11 place-items-center rounded-xl border border-ivory/15 bg-midnight/45 text-ivory backdrop-blur-md hover:border-champagne/50 hover:text-champagne"
+          class="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-ivory/15 bg-midnight/45 text-ivory backdrop-blur-md transition-colors hover:border-champagne/50 hover:text-champagne"
           aria-label="Open menu"
           aria-expanded="false"
           aria-controls="mobile-nav"
@@ -227,7 +176,7 @@ const themeMeta = THEME_LIST.map((t) => ({
   </div>
 
   <div id="mobile-nav" class="hidden border-t border-dark-border bg-midnight/98 backdrop-blur-2xl lg:hidden" data-mobile-panel>
-    <nav class="container-site max-h-[calc(100dvh-64px)] overflow-y-auto overflow-x-hidden pt-5 pb-[calc(5rem+env(safe-area-inset-bottom))]" aria-label="Mobile">
+    <nav class="container-site max-h-[calc(100dvh-64px)] overflow-y-auto overflow-x-hidden overscroll-contain pt-5 pb-[calc(5rem+env(safe-area-inset-bottom))] md:max-h-[calc(100dvh-76px)]" aria-label="Mobile">
       <div class="mb-3 grid grid-cols-2 gap-2">
         <a href="/services" class="flex min-h-[44px] items-center justify-center rounded-xl border border-dark-border bg-royal-navy/50 px-3.5 py-2.5 text-sm font-semibold text-ivory transition-colors hover:border-champagne/40 hover:text-champagne">All Services</a>
         <a href="/#readiness" class="flex min-h-[44px] items-center justify-center rounded-xl border border-dark-border bg-royal-navy/50 px-3.5 py-2.5 text-sm font-semibold text-ivory transition-colors hover:border-champagne/40 hover:text-champagne">Stage Planner</a>
@@ -336,6 +285,66 @@ const themeMeta = THEME_LIST.map((t) => ({
           Book a consultation
         </a>
       </div>
+
+      {socialLinks.length > 0 && (
+        <div class="mt-5 border-t border-dark-border/70 pt-4">
+          <p class="mb-3 text-center font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-champagne">
+            Connect with us
+          </p>
+          <div class="grid grid-cols-3 gap-2" aria-label="Social media">
+            {socialLinks.map((social) => (
+              <div class="flex flex-col items-center gap-1.5">
+                <a
+                  class:list={[
+                    'social-btn-nav relative inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-white',
+                    social.id === 'instagram'
+                      ? 'social-btn-instagram'
+                      : social.id === 'facebook'
+                        ? 'social-btn-facebook'
+                        : 'social-btn-whatsapp',
+                  ]}
+                  data-track={`social-${social.id}-mobile`}
+                  {...(social.configured
+                    ? {
+                        href: social.href,
+                        target: '_blank',
+                        rel: 'noopener noreferrer',
+                        'aria-label':
+                          social.id === 'whatsapp'
+                            ? `Chat with ${businessConfig.displayName} on WhatsApp (opens in a new tab)`
+                            : `Follow ${businessConfig.displayName} on ${social.label} (opens in a new tab)`,
+                        title: social.id === 'whatsapp' ? 'Chat on WhatsApp' : `Follow us on ${social.label}`,
+                      }
+                    : {
+                        role: 'link',
+                        'aria-disabled': 'true',
+                        tabindex: 0,
+                        'aria-label': `${social.label} (URL not configured)`,
+                        title: `${social.label} — configure URL in business.ts (hidden in production)`,
+                      })}
+                >
+                  {social.id === 'instagram' ? (
+                    <svg class="relative z-10 h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" />
+                      <circle cx="12" cy="12" r="4.25" />
+                      <circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none" />
+                    </svg>
+                  ) : social.id === 'facebook' ? (
+                    <svg class="relative z-10 h-6 w-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M14.2 21.5v-8.4h2.82l.42-3.28H14.2V7.73c0-.95.26-1.6 1.63-1.6h1.74V3.2c-.3-.04-1.33-.13-2.53-.13-2.5 0-4.22 1.53-4.22 4.33v2.42H8v3.28h2.82v8.4h3.38Z" />
+                    </svg>
+                  ) : (
+                    <svg class="relative z-10 h-6 w-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d={WHATSAPP_ICON_PATH} />
+                    </svg>
+                  )}
+                </a>
+                <span class="text-[11px] font-medium text-muted-light" aria-hidden="true">{social.label}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div class="mt-5 border-t border-dark-border/70 pt-4">
         <DeveloperCredit variant="mobile-menu" />
