@@ -4,6 +4,7 @@ import { businessConfig, buildWhatsAppUrl, whatsappReady, getSocialLinks } from 
 import { THEME_LIST, THEME_STORAGE_KEY, THEME_EVENT, DEFAULT_THEME_ID } from '../../lib/config/themes';
 import { WHATSAPP_ICON_PATH } from '../ui/WhatsAppIcon';
 import ThemeSwitcher from './ThemeSwitcher.astro';
+import DeveloperCredit from '../ui/DeveloperCredit.astro';
 
 const waReady = whatsappReady();
 const socialLinks = getSocialLinks();
@@ -226,7 +227,7 @@ const themeMeta = THEME_LIST.map((t) => ({
   </div>
 
   <div id="mobile-nav" class="hidden border-t border-dark-border bg-midnight/98 backdrop-blur-2xl lg:hidden" data-mobile-panel>
-    <nav class="container-site max-h-[calc(100dvh-64px)] overflow-y-auto overflow-x-hidden py-5" aria-label="Mobile">
+    <nav class="container-site max-h-[calc(100dvh-64px)] overflow-y-auto overflow-x-hidden pt-5 pb-[calc(5rem+env(safe-area-inset-bottom))]" aria-label="Mobile">
       <div class="mb-3 grid grid-cols-2 gap-2">
         <a href="/services" class="flex min-h-[44px] items-center justify-center rounded-xl border border-dark-border bg-royal-navy/50 px-3.5 py-2.5 text-sm font-semibold text-ivory transition-colors hover:border-champagne/40 hover:text-champagne">All Services</a>
         <a href="/#readiness" class="flex min-h-[44px] items-center justify-center rounded-xl border border-dark-border bg-royal-navy/50 px-3.5 py-2.5 text-sm font-semibold text-ivory transition-colors hover:border-champagne/40 hover:text-champagne">Stage Planner</a>
@@ -334,6 +335,10 @@ const themeMeta = THEME_LIST.map((t) => ({
         <a href={waReady ? buildWhatsAppUrl() : '/contact'} {...(waReady ? { target: '_blank', rel: 'noopener noreferrer' } : {})} class="btn-primary mt-3 w-full" data-track="whatsapp-mobile">
           Book a consultation
         </a>
+      </div>
+
+      <div class="mt-5 border-t border-dark-border/70 pt-4">
+        <DeveloperCredit variant="mobile-menu" />
       </div>
     </nav>
   </div>

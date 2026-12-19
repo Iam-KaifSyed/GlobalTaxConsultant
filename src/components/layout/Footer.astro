@@ -2,6 +2,7 @@
 import { services, categories } from '../../lib/services';
 import { businessConfig, buildWhatsAppUrl, whatsappReady, isPlaceholder, getSocialLinks } from '../../lib/config/business';
 import WhatsAppIcon, { WHATSAPP_ICON_PATH } from '../ui/WhatsAppIcon';
+import DeveloperCredit from '../ui/DeveloperCredit.astro';
 
 const waReady = whatsappReady();
 const socialLinks = getSocialLinks();
@@ -10,7 +11,7 @@ const { contact } = businessConfig;
 ---
 
 <footer class="relative z-20 border-t border-champagne/20 bg-midnight text-ivory">
-  <div class="container-site py-14 md:py-20">
+  <div class="container-site pt-14 pb-[calc(5rem+env(safe-area-inset-bottom))] md:py-20">
     <div class="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-12">
       <div class="min-w-0 lg:col-span-4">
         <a href="/" class="flex items-center gap-3" aria-label="Global Tax Consultant — home">
@@ -143,6 +144,9 @@ const { contact } = businessConfig;
       <div class="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-muted-light">
         <p>© {year} Global Tax Consultant. All rights reserved.</p>
         <p class="font-mono">globaltaxconsultant.in</p>
+      </div>
+      <div class="mt-6 border-t border-dark-border/60 pt-5">
+        <DeveloperCredit variant="footer" />
       </div>
     </div>
   </div>
