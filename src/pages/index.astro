@@ -13,6 +13,7 @@ import SmoothScroll from '../components/sections/SmoothScroll';
 import ScrollAnimations from '../components/sections/ScrollAnimations';
 import FaqAccordion from '../components/ui/FaqAccordion.astro';
 import EnquiryForm from '../components/forms/EnquiryForm.astro';
+import OfficeLocationSection from '../components/sections/OfficeLocationSection.astro';
 import { WhatsAppCardLink } from '../components/ui/WhatsAppIcon';
 import { audiences, processSteps, whyChooseUs, siteSeo } from '../lib/config/content';
 import { hyderabadTestimonials } from '../lib/config/testimonials';
@@ -93,6 +94,12 @@ const structuredData = [
       { '@type': 'AdministrativeArea', name: 'Telangana' },
       { '@type': 'Country', name: 'India' },
     ],
+    geo: {
+      '@type': 'GeoCoordinates',
+      latitude: businessConfig.location.latitude,
+      longitude: businessConfig.location.longitude,
+    },
+    hasMap: businessConfig.location.directionsUrl,
     ...(sameAsUrls.length > 0 ? { sameAs: sameAsUrls } : {}),
     ...(waReady
       ? {
@@ -415,4 +422,7 @@ const structuredData = [
     title="Trusted by founders & taxpayers"
     subtitle="Direct feedback from salaried professionals, startups, cloud kitchens and local traders we assisted from initial checklist to final approval."
   />
+
+  <!-- 11. COMPACT OFFICE LOCATION (Near homepage footer) -->
+  <OfficeLocationSection variant="homepage" />
 </BaseLayout>

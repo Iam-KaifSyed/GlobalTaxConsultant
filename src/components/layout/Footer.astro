@@ -7,7 +7,7 @@ import DeveloperCredit from '../ui/DeveloperCredit.astro';
 const waReady = whatsappReady();
 const socialLinks = getSocialLinks();
 const year = new Date().getFullYear();
-const { contact } = businessConfig;
+const { contact, location } = businessConfig;
 ---
 
 <footer class="relative z-20 border-t border-champagne/20 bg-midnight text-ivory">
@@ -46,6 +46,21 @@ const { contact } = businessConfig;
               <span>WhatsApp: {contact.whatsappDisplay} →</span>
             </a>
           </p>
+          <div class="pt-2.5">
+            <a
+              href={location.directionsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-secondary !min-h-[44px] !rounded-xl !px-4 !py-2.5 text-xs sm:text-sm"
+              data-track="directions-footer"
+              aria-label={`Get directions to ${businessConfig.displayName} office in Google Maps (opens in a new tab)`}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 text-champagne" aria-hidden="true">
+                <polygon points="3 11 22 2 13 21 11 13 3 11" />
+              </svg>
+              <span>Get Directions</span>
+            </a>
+          </div>
         </div>
         {socialLinks.length > 0 && (
           <div class="mt-6">

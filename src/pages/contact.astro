@@ -1,11 +1,12 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import EnquiryForm from '../components/forms/EnquiryForm.astro';
+import OfficeLocationSection from '../components/sections/OfficeLocationSection.astro';
 import { businessConfig, buildWhatsAppUrl, whatsappReady, isPlaceholder } from '../lib/config/business';
 import WhatsAppIcon from '../components/ui/WhatsAppIcon';
 
 const waReady = whatsappReady();
-const { contact } = businessConfig;
+const { contact, location } = businessConfig;
 const hasPhone = !isPlaceholder(contact.phoneDisplay);
 const preselected = Astro.url.searchParams.get('service') ?? undefined;
 ---
@@ -49,6 +50,20 @@ const preselected = Astro.url.searchParams.get('service') ?? undefined;
                 Call {contact.phoneDisplay}
               </a>
             )}
+            <a
+              href={location.directionsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-outline w-full"
+              data-track="directions-contact-aside"
+              aria-label={`Get directions to ${businessConfig.displayName} office in Google Maps (opens in a new tab)`}
+            >
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 text-dark-gold-text" aria-hidden="true">
+                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                <circle cx="12" cy="10" r="3" />
+              </svg>
+              <span>Get Directions</span>
+            </a>
             {!isPlaceholder(contact.email) && (
               <p class="text-sm"><a href={`mailto:${contact.email}`} class="font-semibold text-dark-gold-text underline">{contact.email}</a></p>
             )}
@@ -67,4 +82,6 @@ const preselected = Astro.url.searchParams.get('service') ?? undefined;
       </aside>
     </div>
   </section>
+
+  <OfficeLocationSection variant="contact" />
 </BaseLayout>

@@ -43,6 +43,17 @@ export const businessConfig = {
     address: '[Office address — placeholder]',
     hours: '[Operating hours — placeholder]',
   },
+  location: {
+    label: 'Global Tax Consultant Office',
+    city: 'Hyderabad',
+    region: 'Telangana',
+    country: 'India',
+    latitude: 17.4562012,
+    longitude: 78.407314,
+    coordinatesDisplay: '17.4562012, 78.407314',
+    mapEmbedUrl: 'https://maps.google.com/maps?q=17.4562012,78.407314&z=17&output=embed',
+    directionsUrl: 'https://www.google.com/maps/dir/?api=1&destination=17.4562012,78.407314',
+  },
   social: {
     // Public social profile URLs — overridable via PUBLIC_INSTAGRAM_URL / PUBLIC_FACEBOOK_URL.
     // Unconfigured/placeholder URLs remain visible as previews in dev and are hidden automatically in production.
