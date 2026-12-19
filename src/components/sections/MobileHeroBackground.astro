@@ -832,6 +832,12 @@ const motes = [
     100% { transform: translate3d(4px, -14px, 0) scale(1.25); opacity: 0.78; }
   }
 
+  [data-paused="true"] .mhb-drift,
+  [data-paused="true"] .mhb-tumble,
+  [data-paused="true"] .mhb-mote {
+    animation-play-state: paused !important;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .mhb-drift,
     .mhb-tumble,
@@ -894,6 +900,20 @@ const motes = [
       bound = true;
       window.addEventListener('scroll', schedule, { passive: true });
       window.addEventListener('pointermove', onPointerMove, { passive: true });
+      document.addEventListener('visibilitychange', syncPaused);
+      if (typeof IntersectionObserver !== 'undefined') {
+        io = new IntersectionObserver(
+          (entries) => {
+            if (entries[0]) {
+              heroInView = entries[0].isIntersecting;
+              syncPaused();
+            }
+          },
+          { rootMargin: '80px 0px' },
+        );
+        io.observe(hero);
+      }
+      syncPaused();
       schedule();
     };
 
@@ -902,6 +922,10 @@ const motes = [
       bound = false;
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('pointermove', onPointerMove);
+      document.removeEventListener('visibilitychange', syncPaused);
+      io?.disconnect();
+      io = null;
+      root.removeAttribute('data-paused');
       if (rafId) {
         cancelAnimationFrame(rafId);
         rafId = 0;
@@ -909,6 +933,13 @@ const motes = [
       root.style.removeProperty('--mh-sy');
       root.style.removeProperty('--mh-px');
       root.style.removeProperty('--mh-py');
+    };
+
+    let io: IntersectionObserver | null = null;
+    let heroInView = true;
+    const syncPaused = () => {
+      if (heroInView && !document.hidden) root.removeAttribute('data-paused');
+      else root.setAttribute('data-paused', 'true');
     };
 
     const sync = () => {

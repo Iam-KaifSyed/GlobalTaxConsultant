@@ -12,7 +12,7 @@ const marqueeItems = [
 const loop = [...marqueeItems, ...marqueeItems];
 ---
 
-<div class="relative z-20 overflow-hidden border-y border-champagne/25 bg-royal-navy/95 py-4 backdrop-blur-md">
+<div class="relative z-20 overflow-hidden border-y border-champagne/25 bg-royal-navy/95 py-4 backdrop-blur-md" data-trust-marquee>
   <div class="animate-marquee flex w-max whitespace-nowrap">
     {loop.map((item) => (
       <span class="mx-6 inline-flex items-center gap-4 font-mono text-xs font-semibold uppercase tracking-[0.18em] text-ivory/90 md:text-sm">
@@ -22,3 +22,28 @@ const loop = [...marqueeItems, ...marqueeItems];
     ))}
   </div>
 </div>
+
+<script>
+  (() => {
+    const el = document.querySelector<HTMLElement>('[data-trust-marquee]');
+    const track = el?.querySelector<HTMLElement>('.animate-marquee');
+    if (!el || !track) return;
+    let inView = true;
+    const sync = () => {
+      track.style.animationPlayState = inView && !document.hidden ? '' : 'paused';
+    };
+    if (typeof IntersectionObserver !== 'undefined') {
+      const io = new IntersectionObserver(
+        (entries) => {
+          if (entries[0]) {
+            inView = entries[0].isIntersecting;
+            sync();
+          }
+        },
+        { rootMargin: '80px 0px' },
+      );
+      io.observe(el);
+    }
+    document.addEventListener('visibilitychange', sync);
+  })();
+</script>

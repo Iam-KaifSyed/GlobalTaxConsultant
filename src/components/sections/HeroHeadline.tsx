@@ -66,6 +66,7 @@ export default function HeroHeadline({ ctaHref, ctaExternal }: Props) {
       }
 
       // Continuous 3D vertical rotating word carousel on the middle accent word (every 2.5s)
+      let carouselTl: gsap.core.Timeline | undefined;
       if (carouselEls.length > 1) {
         const wordInterval = 2.5;
         const transitionDuration = 0.72;
@@ -86,13 +87,13 @@ export default function HeroHeadline({ ctaHref, ctaExternal }: Props) {
           transformOrigin: '50% 50%',
         });
 
-        const carouselTl = gsap.timeline({ repeat: -1 });
+        carouselTl = gsap.timeline({ repeat: -1 });
 
         carouselEls.forEach((currentEl, idx) => {
           const nextEl = carouselEls[(idx + 1) % carouselEls.length];
           const at = idx * wordInterval + holdDuration;
 
-          carouselTl.set(
+          carouselTl!.set(
             nextEl,
             {
               autoAlpha: 0,
@@ -103,7 +104,7 @@ export default function HeroHeadline({ ctaHref, ctaExternal }: Props) {
             },
             at,
           );
-          carouselTl.to(
+          carouselTl!.to(
             currentEl,
             {
               yPercent: -108,
@@ -113,7 +114,7 @@ export default function HeroHeadline({ ctaHref, ctaExternal }: Props) {
             },
             at,
           );
-          carouselTl.to(
+          carouselTl!.to(
             currentEl,
             {
               autoAlpha: 0,
@@ -122,7 +123,7 @@ export default function HeroHeadline({ ctaHref, ctaExternal }: Props) {
             },
             at,
           );
-          carouselTl.to(
+          carouselTl!.to(
             nextEl,
             {
               yPercent: 0,
@@ -132,7 +133,7 @@ export default function HeroHeadline({ ctaHref, ctaExternal }: Props) {
             },
             at,
           );
-          carouselTl.to(
+          carouselTl!.to(
             nextEl,
             {
               autoAlpha: 1,
@@ -143,6 +144,29 @@ export default function HeroHeadline({ ctaHref, ctaExternal }: Props) {
           );
         });
       }
+
+      // Pause continuous hero carousel when offscreen or tab is hidden (starts immediately on load)
+      let heroVisible = true;
+      const syncCarouselPlayback = () => {
+        if (!carouselTl) return;
+        if (heroVisible && !document.hidden) carouselTl.play();
+        else carouselTl.pause();
+      };
+      const heroElForVis = wrapRef.current?.closest('#hero') ?? wrapRef.current;
+      let heroIo: IntersectionObserver | undefined;
+      if (carouselTl && heroElForVis && typeof IntersectionObserver !== 'undefined') {
+        heroIo = new IntersectionObserver(
+          (entries) => {
+            if (entries[0]) {
+              heroVisible = entries[0].isIntersecting;
+              syncCarouselPlayback();
+            }
+          },
+          { rootMargin: '80px 0px' },
+        );
+        heroIo.observe(heroElForVis);
+      }
+      document.addEventListener('visibilitychange', syncCarouselPlayback);
 
       const tl = gsap.timeline({ delay: 0.08 });
 
@@ -241,6 +265,8 @@ export default function HeroHeadline({ ctaHref, ctaExternal }: Props) {
 
       return () => {
         parallaxCancelled = true;
+        heroIo?.disconnect();
+        document.removeEventListener('visibilitychange', syncCarouselPlayback);
         if (idleId !== undefined && w.cancelIdleCallback) w.cancelIdleCallback(idleId);
         if (timeoutId !== undefined) window.clearTimeout(timeoutId);
         parallaxTween?.scrollTrigger?.kill();

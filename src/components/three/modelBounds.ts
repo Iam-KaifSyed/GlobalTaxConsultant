@@ -40,6 +40,8 @@ interface MeshBoundsEntry {
   step?: number;
 }
 
+const _zero = new THREE.Vector3();
+
 function collectMeshEntries(
   node: THREE.Object3D,
   parentMat: THREE.Matrix4,
@@ -59,8 +61,8 @@ function collectMeshEntries(
           inst.getMatrixAt(i, _instMat);
           _combinedMat.multiplyMatrices(mat, _instMat);
           out.push({
-            min: geoBox.min.clone(),
-            max: geoBox.max.clone(),
+            min: geoBox.min,
+            max: geoBox.max,
             matrix: _combinedMat.clone(),
           });
         }
@@ -69,8 +71,8 @@ function collectMeshEntries(
       if (!inst.boundingBox) inst.computeBoundingBox();
       if (inst.boundingBox && !inst.boundingBox.isEmpty()) {
         out.push({
-          min: inst.boundingBox.min.clone(),
-          max: inst.boundingBox.max.clone(),
+          min: inst.boundingBox.min,
+          max: inst.boundingBox.max,
           matrix: mat,
         });
       }
@@ -85,8 +87,8 @@ function collectMeshEntries(
       if (tightVertexBounds && posAttr && posAttr.count > 0) {
         const step = posAttr.count > 2400 ? Math.ceil(posAttr.count / 1200) : 1;
         out.push({
-          min: new THREE.Vector3(),
-          max: new THREE.Vector3(),
+          min: _zero,
+          max: _zero,
           matrix: mat,
           posAttr,
           step,
@@ -95,8 +97,8 @@ function collectMeshEntries(
         if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
         if (mesh.geometry.boundingBox && !mesh.geometry.boundingBox.isEmpty()) {
           out.push({
-            min: mesh.geometry.boundingBox.min.clone(),
-            max: mesh.geometry.boundingBox.max.clone(),
+            min: mesh.geometry.boundingBox.min,
+            max: mesh.geometry.boundingBox.max,
             matrix: mat,
           });
         }

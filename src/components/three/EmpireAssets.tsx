@@ -52,6 +52,28 @@ export function createRoundedBoxGeo(
   return geo;
 }
 
+const sharedUnitBoxGeo = new THREE.BoxGeometry(1, 1, 1);
+const sharedMullionHorizMat = new THREE.MeshStandardMaterial({
+  color: PHYSICAL_BASELINE.mullionHoriz,
+  metalness: 0.88,
+  roughness: 0.26,
+  envMapIntensity: 1.3,
+});
+const sharedMullionVertMatCache = new Map<string, THREE.MeshStandardMaterial>();
+function getSharedMullionVertMat(color: string): THREE.MeshStandardMaterial {
+  let mat = sharedMullionVertMatCache.get(color);
+  if (!mat) {
+    mat = new THREE.MeshStandardMaterial({
+      color,
+      metalness: 0.92,
+      roughness: 0.22,
+      envMapIntensity: 1.5,
+    });
+    sharedMullionVertMatCache.set(color, mat);
+  }
+  return mat;
+}
+
 /** Instanced 3D architectural vertical mullions & horizontal floor spandrels around a tower block */
 function TowerMullions({
   width,
@@ -135,16 +157,12 @@ function TowerMullions({
     }
   }, [width, height, depth, cols, floors]);
 
+  const vertMat = useMemo(() => getSharedMullionVertMat(color), [color]);
+
   return (
     <group>
-      <instancedMesh ref={vertRef} args={[undefined, undefined, vertCount]}>
-        <boxGeometry args={[1, 1, 1]} />
-        <meshStandardMaterial color={color} metalness={0.92} roughness={0.22} envMapIntensity={1.5} />
-      </instancedMesh>
-      <instancedMesh ref={horizRef} args={[undefined, undefined, horizCount]}>
-        <boxGeometry args={[1, 1, 1]} />
-        <meshStandardMaterial color={PHYSICAL_BASELINE.mullionHoriz} metalness={0.88} roughness={0.26} envMapIntensity={1.3} />
-      </instancedMesh>
+      <instancedMesh ref={vertRef} args={[sharedUnitBoxGeo, vertMat, vertCount]} />
+      <instancedMesh ref={horizRef} args={[sharedUnitBoxGeo, sharedMullionHorizMat, horizCount]} />
     </group>
   );
 }
@@ -500,6 +518,22 @@ export function HeroServiceOrbit({
 
   useEffect(() => () => Object.values(geos).forEach((g) => g.dispose()), [geos]);
 
+  // Reuse shared glossy/metallic materials across all 8 orbital satellites (eliminates redundant material objects & clearcoat uber-shader)
+  const satMats = useMemo(() => ({
+    white: new THREE.MeshStandardMaterial({ color: '#FFFFFF', roughness: 0.2 }),
+    silver: new THREE.MeshStandardMaterial({ color: '#DCE3EC', metalness: 0.88, roughness: 0.2, envMapIntensity: 1.65 }),
+    paper: new THREE.MeshStandardMaterial({ color: '#FAF6EC', roughness: 0.82 }),
+    tileRim: new THREE.MeshStandardMaterial({ color: '#EEF2F7', metalness: 0.6, roughness: 0.2 }),
+    gstBlue: new THREE.MeshStandardMaterial({ color: '#1554B8', roughness: 0.14, metalness: 0.14, envMapIntensity: 1.85 }),
+    tmEmerald: new THREE.MeshStandardMaterial({ color: '#0FA958', roughness: 0.14, metalness: 0.14, envMapIntensity: 1.85 }),
+    tmBlue: new THREE.MeshStandardMaterial({ color: '#1656CC', roughness: 0.14, metalness: 0.14, envMapIntensity: 1.85 }),
+    tmOrange: new THREE.MeshStandardMaterial({ color: '#F5630F', roughness: 0.14, metalness: 0.14, envMapIntensity: 1.85 }),
+    swiggy: new THREE.MeshStandardMaterial({ color: '#FC8019', roughness: 0.14, metalness: 0.14, envMapIntensity: 1.85 }),
+    zomato: new THREE.MeshStandardMaterial({ color: '#E23744', roughness: 0.14, metalness: 0.14, envMapIntensity: 1.85 }),
+  }), []);
+
+  useEffect(() => () => Object.values(satMats).forEach((m) => m.dispose()), [satMats]);
+
   // 8 Service Nodes arranged around the central skyline (on compact/mobile, 4 balanced quadrant nodes only)
   const nodes = useMemo(() => {
     const rx = compact ? 1.38 : 1.56;
@@ -623,9 +657,7 @@ export function HeroServiceOrbit({
           <group>
             {/* Royal-Blue GST Badge with Saffron Rim + Mini Ivory GST Invoice */}
             <group position={[0.05, -0.04, -0.03]} rotation={[0.06, -0.18, -0.06]}>
-              <mesh geometry={geos.cardSmall}>
-                <meshStandardMaterial color="#FAF6EC" roughness={0.82} />
-              </mesh>
+              <mesh geometry={geos.cardSmall} material={satMats.paper} />
               <mesh position={[0, 0, 0.005]}>
                 <planeGeometry args={[0.22, 0.28]} />
                 <meshStandardMaterial map={textures.gstInvoiceMap} roughness={0.82} />
@@ -635,18 +667,10 @@ export function HeroServiceOrbit({
               <mesh geometry={geos.badgeRect} scale={[1.05, 1.08, 0.8]} position={[0, 0, -0.003]}>
                 <meshStandardMaterial color="#F47F16" roughness={0.28} metalness={0.2} />
               </mesh>
-              <mesh geometry={geos.badgeRect}>
-                <meshPhysicalMaterial color="#1554B8" roughness={0.2} clearcoat={0.8} />
-              </mesh>
-              <mesh geometry={geos.gGeo} position={[-0.09, 0, 0.014]}>
-                <meshStandardMaterial color="#FFFFFF" roughness={0.2} />
-              </mesh>
-              <mesh geometry={geos.sGeo} position={[0, 0, 0.014]}>
-                <meshStandardMaterial color="#FFFFFF" roughness={0.2} />
-              </mesh>
-              <mesh geometry={geos.tGeo} position={[0.09, 0, 0.014]}>
-                <meshStandardMaterial color="#FFFFFF" roughness={0.2} />
-              </mesh>
+              <mesh geometry={geos.badgeRect} material={satMats.gstBlue} />
+              <mesh geometry={geos.gGeo} position={[-0.09, 0, 0.014]} material={satMats.white} />
+              <mesh geometry={geos.sGeo} position={[0, 0, 0.014]} material={satMats.white} />
+              <mesh geometry={geos.tGeo} position={[0.09, 0, 0.014]} material={satMats.white} />
             </group>
           </group>
         );
@@ -655,39 +679,23 @@ export function HeroServiceOrbit({
           <group>
             {/* Emerald-Green Protection Shield + Royal-Blue ® & Orange ™ Badges */}
             <group position={[-0.05, -0.02, -0.02]}>
-              <mesh geometry={geos.shieldGeo} scale={1.08} position={[0, 0, -0.003]}>
-                <meshStandardMaterial color="#DCE3EE" metalness={0.9} roughness={0.2} />
-              </mesh>
-              <mesh geometry={geos.shieldGeo}>
-                <meshPhysicalMaterial color="#0FA958" roughness={0.18} clearcoat={0.85} />
-              </mesh>
-              <mesh geometry={geos.checkGeo} position={[0.004, 0.006, 0.015]}>
-                <meshStandardMaterial color="#FFFFFF" roughness={0.2} />
-              </mesh>
+              <mesh geometry={geos.shieldGeo} scale={1.08} position={[0, 0, -0.003]} material={satMats.silver} />
+              <mesh geometry={geos.shieldGeo} material={satMats.tmEmerald} />
+              <mesh geometry={geos.checkGeo} position={[0.004, 0.006, 0.015]} material={satMats.white} />
             </group>
             <group position={[0.08, 0.04, 0.04]}>
-              <mesh rotation={[Math.PI / 2, 0, 0]}>
+              <mesh rotation={[Math.PI / 2, 0, 0]} material={satMats.tmBlue}>
                 <cylinderGeometry args={[0.105, 0.105, 0.018, 24]} />
-                <meshPhysicalMaterial color="#1656CC" roughness={0.18} clearcoat={0.85} />
               </mesh>
-              <mesh>
+              <mesh material={satMats.silver}>
                 <torusGeometry args={[0.106, 0.009, 10, 28]} />
-                <meshStandardMaterial color="#DCE3EE" metalness={0.92} roughness={0.18} />
               </mesh>
-              <mesh geometry={geos.rGeo} position={[0, 0, 0.012]}>
-                <meshStandardMaterial color="#FFFFFF" roughness={0.18} />
-              </mesh>
+              <mesh geometry={geos.rGeo} position={[0, 0, 0.012]} material={satMats.white} />
             </group>
             <group position={[0.09, 0.16, 0.05]}>
-              <mesh geometry={geos.tmPill}>
-                <meshPhysicalMaterial color="#F5630F" roughness={0.18} clearcoat={0.85} />
-              </mesh>
-              <mesh geometry={geos.tGeo} position={[-0.03, 0, 0.01]} scale={0.62}>
-                <meshStandardMaterial color="#FFFFFF" roughness={0.18} />
-              </mesh>
-              <mesh geometry={geos.mGeo} position={[0.032, 0, 0.01]} scale={0.62}>
-                <meshStandardMaterial color="#FFFFFF" roughness={0.18} />
-              </mesh>
+              <mesh geometry={geos.tmPill} material={satMats.tmOrange} />
+              <mesh geometry={geos.tGeo} position={[-0.03, 0, 0.01]} scale={0.62} material={satMats.white} />
+              <mesh geometry={geos.mGeo} position={[0.032, 0, 0.01]} scale={0.62} material={satMats.white} />
             </group>
           </group>
         );
@@ -720,24 +728,16 @@ export function HeroServiceOrbit({
           <group>
             {/* Swiggy Orange & Zomato Red Floating App Icons + Green Onboarding Indicator */}
             <group position={[-0.09, 0.04, 0.02]} rotation={[0.04, 0.16, -0.06]}>
-              <mesh geometry={geos.tileSquare} scale={1.07} position={[0, 0, -0.002]}>
-                <meshStandardMaterial color="#EEF2F7" metalness={0.6} roughness={0.2} />
-              </mesh>
-              <mesh geometry={geos.tileSquare}>
-                <meshPhysicalMaterial color="#FC8019" roughness={0.18} clearcoat={0.88} />
-              </mesh>
+              <mesh geometry={geos.tileSquare} scale={1.07} position={[0, 0, -0.002]} material={satMats.tileRim} />
+              <mesh geometry={geos.tileSquare} material={satMats.swiggy} />
               <mesh position={[0, 0, 0.011]}>
                 <planeGeometry args={[0.158, 0.158]} />
                 <meshStandardMaterial map={textures.swiggyTileMap} emissive="#FFFFFF" emissiveMap={textures.swiggyTileMap} emissiveIntensity={0.18} roughness={0.16} />
               </mesh>
             </group>
             <group position={[0.09, -0.03, -0.02]} rotation={[0.04, -0.16, 0.06]}>
-              <mesh geometry={geos.tileSquare} scale={1.07} position={[0, 0, -0.002]}>
-                <meshStandardMaterial color="#EEF2F7" metalness={0.6} roughness={0.2} />
-              </mesh>
-              <mesh geometry={geos.tileSquare}>
-                <meshPhysicalMaterial color="#E23744" roughness={0.18} clearcoat={0.88} />
-              </mesh>
+              <mesh geometry={geos.tileSquare} scale={1.07} position={[0, 0, -0.002]} material={satMats.tileRim} />
+              <mesh geometry={geos.tileSquare} material={satMats.zomato} />
               <mesh position={[0, 0, 0.011]}>
                 <planeGeometry args={[0.158, 0.158]} />
                 <meshStandardMaterial map={textures.zomatoTileMap} emissive="#FFFFFF" emissiveMap={textures.zomatoTileMap} emissiveIntensity={0.18} roughness={0.16} />
@@ -754,17 +754,13 @@ export function HeroServiceOrbit({
           <group>
             {/* Silver Aluminium Laptop & Companion Silver Smartphone */}
             <group position={[-0.04, -0.04, 0]} rotation={[0.12, -0.18, 0]}>
-              <mesh geometry={geos.laptopBase}>
-                <meshStandardMaterial color="#DCE3EC" metalness={0.88} roughness={0.22} />
-              </mesh>
+              <mesh geometry={geos.laptopBase} material={satMats.silver} />
               <mesh position={[0, 0.007, 0]}>
                 <boxGeometry args={[0.24, 0.003, 0.09]} />
                 <meshStandardMaterial color="#2A303B" roughness={0.4} />
               </mesh>
               <group position={[0, 0.004, -0.096]} rotation={[-0.24, 0, 0]}>
-                <mesh geometry={geos.laptopLid} position={[0, 0.095, 0]}>
-                  <meshStandardMaterial color="#DCE3EC" metalness={0.88} roughness={0.2} />
-                </mesh>
+                <mesh geometry={geos.laptopLid} position={[0, 0.095, 0]} material={satMats.silver} />
                 <mesh position={[0, 0.095, 0.0048]}>
                   <planeGeometry args={[0.275, 0.165]} />
                   <meshStandardMaterial map={textures.laptopScreenMap} emissive="#FFFFFF" emissiveMap={textures.laptopScreenMap} emissiveIntensity={0.42} roughness={0.1} />
@@ -772,9 +768,7 @@ export function HeroServiceOrbit({
               </group>
             </group>
             <group position={[0.15, 0.02, 0.06]} rotation={[-0.06, -0.24, 0.05]}>
-              <mesh geometry={geos.phoneBody}>
-                <meshStandardMaterial color="#DCE3EC" metalness={0.88} roughness={0.2} />
-              </mesh>
+              <mesh geometry={geos.phoneBody} material={satMats.silver} />
               <mesh position={[0, 0, 0.006]}>
                 <planeGeometry args={[0.096, 0.192]} />
                 <meshStandardMaterial map={textures.phoneScreenMap} emissive="#FFFFFF" emissiveMap={textures.phoneScreenMap} emissiveIntensity={0.42} roughness={0.1} />
@@ -788,9 +782,7 @@ export function HeroServiceOrbit({
           <group>
             {/* Ivory Tax / ITR Papers + Graphite Calculator */}
             <group position={[0.07, 0.02, -0.02]} rotation={[0.04, -0.18, -0.06]}>
-              <mesh geometry={geos.cardSmall}>
-                <meshStandardMaterial color="#FAF6EC" roughness={0.82} />
-              </mesh>
+              <mesh geometry={geos.cardSmall} material={satMats.paper} />
               <mesh position={[0, 0, 0.005]}>
                 <planeGeometry args={[0.22, 0.28]} />
                 <meshStandardMaterial map={textures.taxLedgerMap} roughness={0.82} />
@@ -816,9 +808,6 @@ export function HeroServiceOrbit({
 
   return (
     <group>
-      {/* Subtle neutral front-fill light so realistic satellite colours stay vivid alongside royal navy & gold building */}
-      <pointLight position={[0, 1.2, 2.3]} intensity={0.62} distance={6.5} color="#FFFDF8" />
-
       <group ref={orbitGroupRef}>
         {/* Subtle Gold Orbital Meridian Guide Ring unifying the service satellites */}
         <mesh position={[0, 0.25, 0]} rotation={[Math.PI / 2 - 0.12, 0.08, 0]}>
@@ -856,124 +845,6 @@ export function HeroServiceOrbit({
             </group>
           </group>
         ))}
-      </group>
-    </group>
-  );
-}
-
-/** Realistic Multi-Sheet Cotton-Paper Illustrative Charter Certificate with 3D Embossed Gold Foil Seal */
-export function PaperCharterCertificate({ textures }: { textures: EmpireTextures }) {
-  const geos = useMemo(() => {
-    const sheetCard = createRoundedBoxGeo(0.56, 0.7, 0.006, 0.01, 0.002);
-    const backingSheet = createRoundedBoxGeo(0.56, 0.7, 0.005, 0.01, 0.0018);
-
-    const starShape = new THREE.Shape();
-    const teeth = 20;
-    for (let i = 0; i < teeth * 2; i++) {
-      const a = (i / (teeth * 2)) * Math.PI * 2;
-      const r = i % 2 === 0 ? 0.072 : 0.062;
-      const x = Math.cos(a) * r;
-      const y = Math.sin(a) * r;
-      if (i === 0) starShape.moveTo(x, y);
-      else starShape.lineTo(x, y);
-    }
-    starShape.closePath();
-
-    const sealBase = new THREE.ExtrudeGeometry(starShape, {
-      depth: 0.006,
-      bevelEnabled: true,
-      bevelThickness: 0.0025,
-      bevelSize: 0.002,
-      bevelSegments: 2,
-    });
-    sealBase.center();
-
-    const embossPts = [
-      new THREE.Vector2(0, 0),
-      new THREE.Vector2(0.052, 0),
-      new THREE.Vector2(0.054, 0.007),
-      new THREE.Vector2(0.044, 0.01),
-      new THREE.Vector2(0.038, 0.006),
-      new THREE.Vector2(0.032, 0.011),
-      new THREE.Vector2(0, 0.011),
-    ];
-    const sealCrest = new THREE.LatheGeometry(embossPts, 20);
-
-    const tailShape = new THREE.Shape();
-    tailShape.moveTo(-0.018, 0);
-    tailShape.lineTo(0.018, 0);
-    tailShape.lineTo(0.018, -0.11);
-    tailShape.lineTo(0, -0.088);
-    tailShape.lineTo(-0.018, -0.11);
-    tailShape.closePath();
-    const ribbonTail = new THREE.ExtrudeGeometry(tailShape, {
-      depth: 0.0025,
-      bevelEnabled: true,
-      bevelThickness: 0.0008,
-      bevelSize: 0.0008,
-      bevelSegments: 1,
-    });
-    ribbonTail.center();
-
-    return { sheetCard, backingSheet, sealBase, sealCrest, ribbonTail };
-  }, []);
-
-  useEffect(() => () => Object.values(geos).forEach((g) => g.dispose()), [geos]);
-
-  return (
-    <group rotation={[0.08, -0.14, -0.03]}>
-      <mesh geometry={geos.backingSheet} position={[0.018, -0.016, -0.018]} rotation={[0, 0, -0.04]}>
-        <meshStandardMaterial color="#E6DEC8" roughness={0.86} metalness={0.02} />
-      </mesh>
-      <mesh geometry={geos.backingSheet} position={[0.009, -0.008, -0.009]} rotation={[0, 0, -0.02]}>
-        <meshStandardMaterial color="#EFE8D5" roughness={0.84} metalness={0.02} />
-      </mesh>
-      <mesh geometry={geos.sheetCard}>
-        <meshStandardMaterial color="#F4EFE2" roughness={0.82} metalness={0.02} />
-      </mesh>
-
-      <mesh position={[0, 0, 0.0036]}>
-        <planeGeometry args={[0.546, 0.684]} />
-        <meshStandardMaterial
-          map={textures.certificateMap}
-          bumpMap={textures.certificateBump}
-          bumpScale={0.0035}
-          roughness={0.82}
-          metalness={0.03}
-        />
-      </mesh>
-
-      <mesh position={[0, 0, -0.0036]} rotation={[0, Math.PI, 0]}>
-        <planeGeometry args={[0.546, 0.684]} />
-        <meshStandardMaterial color="#EFE9D8" bumpMap={textures.certificateBump} bumpScale={0.0025} roughness={0.86} />
-      </mesh>
-
-      {/* Authentic Gold Foil Seal + Silk Ribbon Tails */}
-      <group position={[0.15, -0.21, 0.007]}>
-        <mesh geometry={geos.ribbonTail} position={[-0.018, -0.068, -0.002]} rotation={[0, 0, -0.24]}>
-          <meshStandardMaterial color={PHYSICAL_BASELINE.ribbonNavy} roughness={0.42} metalness={0.25} />
-        </mesh>
-        <mesh geometry={geos.ribbonTail} position={[0.018, -0.068, -0.001]} rotation={[0, 0, 0.22]}>
-          <meshStandardMaterial color={PHYSICAL_BASELINE.sealGoldDeep} roughness={0.36} metalness={0.65} />
-        </mesh>
-        <mesh geometry={geos.sealBase} position={[0, 0, 0.003]}>
-          <meshStandardMaterial
-            color={PHYSICAL_BASELINE.sealGold}
-            metalness={0.96}
-            roughness={0.16}
-            emissive="#C9A66B"
-            emissiveIntensity={0.16}
-            envMapIntensity={1.7}
-          />
-        </mesh>
-        <mesh geometry={geos.sealCrest} position={[0, 0, 0.005]} rotation={[Math.PI / 2, 0, 0]}>
-          <meshStandardMaterial
-            color={PHYSICAL_BASELINE.sealGoldCrest}
-            metalness={0.97}
-            roughness={0.13}
-            envMapIntensity={1.8}
-          />
-        </mesh>
       </group>
     </group>
   );
@@ -1141,137 +1012,6 @@ export function FinancialCalculatorAndLedger({
           <meshStandardMaterial color="#FFFFFF" metalness={0.14} roughness={0.28} envMapIntensity={1.35} />
         </instancedMesh>
       </group>
-    </group>
-  );
-}
-
-/** Precision CNC-Milled Metallic Compliance Shield (dark anodized plate + selective theme shield details) */
-export function MetallicComplianceShield({
-  scale = 1,
-  accent = DEFAULT_ACCENT,
-  highDetail = true,
-}: {
-  scale?: number;
-  accent?: SceneAccentTokens;
-  highDetail?: boolean;
-}) {
-  const pinsRef = useRef<THREE.InstancedMesh>(null!);
-
-  const geos = useMemo(() => {
-    const makeShield = (s: number) => {
-      const sh = new THREE.Shape();
-      sh.moveTo(0, 0.38 * s);
-      sh.lineTo(0.29 * s, 0.27 * s);
-      sh.quadraticCurveTo(0.3 * s, -0.07 * s, 0, -0.4 * s);
-      sh.quadraticCurveTo(-0.3 * s, -0.07 * s, -0.29 * s, 0.27 * s);
-      sh.closePath();
-      return sh;
-    };
-
-    const outer = new THREE.ExtrudeGeometry(makeShield(1), {
-      depth: 0.032,
-      bevelEnabled: true,
-      bevelThickness: 0.014,
-      bevelSize: 0.014,
-      bevelSegments: highDetail ? 3 : 2,
-      curveSegments: 6,
-    });
-    outer.center();
-
-    const inner = new THREE.ExtrudeGeometry(makeShield(0.84), {
-      depth: 0.034,
-      bevelEnabled: true,
-      bevelThickness: 0.008,
-      bevelSize: 0.008,
-      bevelSegments: 2,
-      curveSegments: 6,
-    });
-    inner.center();
-
-    const inlay = new THREE.ExtrudeGeometry(makeShield(0.76), {
-      depth: 0.036,
-      bevelEnabled: true,
-      bevelThickness: 0.004,
-      bevelSize: 0.004,
-      bevelSegments: 1,
-      curveSegments: 6,
-    });
-    inlay.center();
-
-    const chk = new THREE.Shape();
-    chk.moveTo(-0.1, 0.015);
-    chk.lineTo(-0.072, 0.042);
-    chk.lineTo(-0.025, -0.012);
-    chk.lineTo(0.088, 0.105);
-    chk.lineTo(0.116, 0.076);
-    chk.lineTo(-0.025, -0.072);
-    chk.closePath();
-
-    const checkGeo = new THREE.ExtrudeGeometry(chk, {
-      depth: 0.014,
-      bevelEnabled: true,
-      bevelThickness: 0.004,
-      bevelSize: 0.004,
-      bevelSegments: 2,
-    });
-    checkGeo.center();
-
-    return { outer, inner, inlay, checkGeo };
-  }, [highDetail]);
-
-  useEffect(() => () => Object.values(geos).forEach((g) => g.dispose()), [geos]);
-
-  useEffect(() => {
-    if (!pinsRef.current) return;
-    const dummy = new THREE.Object3D();
-    const pinPositions: [number, number][] = [
-      [-0.2, 0.19],
-      [0.2, 0.19],
-      [-0.14, -0.14],
-      [0.14, -0.14],
-    ];
-    pinPositions.forEach(([px, py], i) => {
-      dummy.position.set(px, py, 0.028);
-      dummy.rotation.set(Math.PI / 2, 0, 0);
-      dummy.updateMatrix();
-      pinsRef.current.setMatrixAt(i, dummy.matrix);
-    });
-    pinsRef.current.instanceMatrix.needsUpdate = true;
-  }, []);
-
-  return (
-    <group scale={scale} rotation={[-0.06, 0.14, 0.03]}>
-      <mesh geometry={geos.outer}>
-        <meshStandardMaterial
-          color={accent.shieldRim}
-          metalness={0.95}
-          roughness={0.18}
-          envMapIntensity={1.85}
-        />
-      </mesh>
-      <mesh geometry={geos.inner} position={[0, 0, 0.008]}>
-        <meshStandardMaterial
-          color={PHYSICAL_BASELINE.shieldBody}
-          metalness={0.72}
-          roughness={0.28}
-          envMapIntensity={1.65}
-        />
-      </mesh>
-      <mesh geometry={geos.inlay} position={[0, 0, 0.012]}>
-        <meshStandardMaterial color={PHYSICAL_BASELINE.shieldInlay} metalness={0.78} roughness={0.24} envMapIntensity={1.4} />
-      </mesh>
-      <instancedMesh ref={pinsRef} args={[undefined, undefined, 4]}>
-        <cylinderGeometry args={[0.01, 0.01, 0.008, 6]} />
-        <meshStandardMaterial color={accent.shieldCheck} metalness={0.96} roughness={0.16} />
-      </instancedMesh>
-      <mesh geometry={geos.checkGeo} position={[0.006, 0.012, 0.036]}>
-        <meshStandardMaterial
-          color={accent.shieldCheck}
-          metalness={0.95}
-          roughness={0.15}
-          envMapIntensity={1.8}
-        />
-      </mesh>
     </group>
   );
 }

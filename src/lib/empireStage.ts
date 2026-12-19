@@ -139,8 +139,15 @@ export function getEmpireStageSnapshot(): EmpireStageSnapshot {
   return snapshot;
 }
 
+let lastCalcTime = -1;
+
 export function recalculateEmpireStage(options?: { forceSnap?: boolean }): EmpireStageSnapshot {
   if (typeof window === 'undefined') return snapshot;
+  const now = typeof performance !== 'undefined' ? performance.now() : 0;
+  if (!options?.forceSnap && lastCalcTime >= 0 && now - lastCalcTime < 8) {
+    return snapshot;
+  }
+  lastCalcTime = now;
   ensureDomCache();
 
   const vw = window.innerWidth;

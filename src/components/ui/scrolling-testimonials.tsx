@@ -87,7 +87,7 @@ function nameHue(name: string): number {
 function StarRating({ rating }: { rating: number }) {
   const clamped = Math.max(0, Math.min(5, Math.round(rating)));
   return (
-    <div className="flex gap-0.5" aria-label={`${clamped} out of 5 stars`}>
+    <div className="flex gap-0.5" role="img" aria-label={`${clamped} out of 5 stars`}>
       {Array.from({ length: 5 }).map((_, i) => (
         <Star
           key={i}
@@ -224,6 +224,7 @@ function ScrollColumn({
   duration,
   reverse,
   pauseOnHover,
+  active,
   cardBackground,
   borderColor,
   textColor,
@@ -235,6 +236,7 @@ function ScrollColumn({
   duration: number;
   reverse: boolean;
   pauseOnHover: boolean;
+  active: boolean;
   cardBackground?: string;
   borderColor?: string;
   textColor?: string;
@@ -273,8 +275,8 @@ function ScrollColumn({
           animation: reduced
             ? 'none'
             : `${reverse ? 'nexus-st-rev' : 'nexus-st-fwd'} ${duration}ms linear infinite`,
-          animationPlayState: hovered ? 'paused' : 'running',
-          willChange: reduced ? 'auto' : 'transform',
+          animationPlayState: hovered || !active ? 'paused' : 'running',
+          willChange: reduced || !active ? 'auto' : 'transform',
         }}
       >
         {doubled.map((item, i) => (
@@ -318,6 +320,41 @@ export function ScrollingTestimonials({
   id = 'testimonials',
   className,
 }: ScrollingTestimonialsProps) {
+  // Pause scrolling columns whenever the section is offscreen or tab is hidden
+  const sectionRef = React.useRef<HTMLElement>(null);
+  const [isVisible, setIsVisible] = React.useState(false);
+  const [tabVisible, setTabVisible] = React.useState(true);
+
+  React.useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    setTabVisible(!document.hidden);
+
+    const onVisibility = () => setTabVisible(!document.hidden);
+    document.addEventListener('visibilitychange', onVisibility);
+
+    if (typeof IntersectionObserver === 'undefined') {
+      setIsVisible(true);
+      return () => document.removeEventListener('visibilitychange', onVisibility);
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) setIsVisible(entry.isIntersecting);
+      },
+      { rootMargin: '120px 0px' },
+    );
+    observer.observe(el);
+
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, []);
+
+  const isActive = isVisible && tabVisible;
+
   // Round-robin distribution across columns
   const cols = React.useMemo<Testimonial[][]>(() => {
     const buckets: Testimonial[][] = Array.from({ length: columns }, () => []);
@@ -345,6 +382,7 @@ export function ScrollingTestimonials({
       `}</style>
 
       <section
+        ref={sectionRef}
         id={id}
         aria-labelledby={showHeader && title ? headingId : undefined}
         className={cn(
@@ -429,6 +467,7 @@ export function ScrollingTestimonials({
                   duration={columnSpeeds?.[i] ?? speed * (1 + i * 0.22)}
                   reverse={reverseColumns[i] ?? false}
                   pauseOnHover={pauseOnHover}
+                  active={isActive}
                   cardBackground={cardBackground}
                   borderColor={borderColor}
                   textColor={textColor}

@@ -46,10 +46,17 @@ export default function SmoothScroll() {
       gsap.ticker.lagSmoothing(0);
 
       let refreshRaf = 0;
+      let lastScrollH = 0;
+      let lastWinW = 0;
       const syncBounds = () => {
         if (refreshRaf) return;
         refreshRaf = requestAnimationFrame(() => {
           refreshRaf = 0;
+          const sh = document.documentElement.scrollHeight;
+          const ww = window.innerWidth;
+          if (sh === lastScrollH && ww === lastWinW) return;
+          lastScrollH = sh;
+          lastWinW = ww;
           lenis.resize();
           ScrollTrigger.refresh();
           recalculateEmpireStage();

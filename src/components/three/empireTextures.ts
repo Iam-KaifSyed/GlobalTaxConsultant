@@ -9,9 +9,7 @@ export interface EmpireTextures {
   metalBrushRoughness: THREE.CanvasTexture;
   woodGrainMap: THREE.CanvasTexture;
   darkWoodPlatformMap: THREE.CanvasTexture;
-  woodCrateMap: THREE.CanvasTexture;
   containerCorrugationBump: THREE.CanvasTexture;
-  certificateMap: THREE.CanvasTexture;
   regOfficeCertMap: THREE.CanvasTexture;
   certificateBump: THREE.CanvasTexture;
   paperFiberBump: THREE.CanvasTexture;
@@ -416,27 +414,6 @@ export function createEmpireTextures(
   darkWoodPlatformMap.anisotropy = anisoMain;
 
   // ---------------------------------------------------------------------------
-  // 1D. Natural Timber / Birch Export Crate Texture (Stage 05)
-  // ---------------------------------------------------------------------------
-  const [wcCan, wcCtx] = makeCanvas(256, 256);
-  wcCtx.fillStyle = '#B89A72';
-  wcCtx.fillRect(0, 0, 256, 256);
-  for (let p = 0; p < 4; p++) {
-    const py = p * 64;
-    wcCtx.fillStyle = p % 2 === 0 ? '#C0A37B' : '#B2946C';
-    wcCtx.fillRect(0, py, 256, 62);
-    wcCtx.fillStyle = 'rgba(62, 44, 24, 0.45)';
-    wcCtx.fillRect(0, py + 62, 256, 2);
-  }
-  for (let i = 0; i < 90; i++) {
-    const y = (i * 29) % 256;
-    wcCtx.fillStyle = 'rgba(92, 66, 38, 0.14)';
-    wcCtx.fillRect(0, y, 256, 1);
-  }
-  const woodCrateMap = new THREE.CanvasTexture(wcCan);
-  woodCrateMap.colorSpace = THREE.SRGBColorSpace;
-
-  // ---------------------------------------------------------------------------
   // 1E. Corrugated Shipping Container Bump Texture (Stage 05)
   // ---------------------------------------------------------------------------
   const [cb2Can, cb2Ctx] = makeCanvas(256, 128);
@@ -455,180 +432,14 @@ export function createEmpireTextures(
   // ---------------------------------------------------------------------------
   const certW = size;
   const certH = Math.round(size * 1.25);
-  const [cCan, cCtx] = makeCanvas(certW, certH);
   const [cbCan, cbCtx] = makeCanvas(certW, certH);
-
-  const paperGrad = cCtx.createLinearGradient(0, 0, certW, certH);
-  paperGrad.addColorStop(0, '#F9F5EA');
-  paperGrad.addColorStop(0.5, '#F5EFE0');
-  paperGrad.addColorStop(1, '#EFE7D4');
-  cCtx.fillStyle = paperGrad;
-  cCtx.fillRect(0, 0, certW, certH);
-  drawPaperGrain(cCtx, certW, certH, 0.045);
-
   cbCtx.fillStyle = '#808080';
   cbCtx.fillRect(0, 0, certW, certH);
   drawPaperGrain(cbCtx, certW, certH, 0.14);
-
-  cCtx.save();
-  cCtx.translate(certW * 0.5, certH * 0.52);
-  cCtx.strokeStyle = 'rgba(182, 148, 90, 0.11)';
-  cCtx.lineWidth = 2 * s;
-  for (let r = 90; r <= 190; r += 26) {
-    cCtx.beginPath();
-    cCtx.arc(0, 0, r * s, 0, Math.PI * 2);
-    cCtx.stroke();
-  }
-  cCtx.font = `700 ${Math.round(28 * s)}px Georgia, serif`;
-  cCtx.fillStyle = 'rgba(182, 148, 90, 0.09)';
-  cCtx.textAlign = 'center';
-  cCtx.fillText('ILLUSTRATIVE EXHIBIT', 0, 10 * s);
-  cCtx.restore();
-
   const m1 = 44 * s;
-  const m2 = 60 * s;
-  cCtx.strokeStyle = '#B8924E';
-  cCtx.lineWidth = 4 * s;
-  cCtx.strokeRect(m1, m1, certW - m1 * 2, certH - m1 * 2);
-
-  cCtx.strokeStyle = '#132B4C';
-  cCtx.lineWidth = 1.6 * s;
-  cCtx.strokeRect(m2, m2, certW - m2 * 2, certH - m2 * 2);
-
   cbCtx.strokeStyle = '#D0D0D0';
   cbCtx.lineWidth = 4 * s;
   cbCtx.strokeRect(m1, m1, certW - m1 * 2, certH - m1 * 2);
-
-  const corners = [
-    [m1, m1],
-    [certW - m1, m1],
-    [m1, certH - m1],
-    [certW - m1, certH - m1],
-  ];
-  for (const [cx, cy] of corners) {
-    cCtx.fillStyle = '#F5EFE0';
-    cCtx.beginPath();
-    cCtx.arc(cx, cy, 18 * s, 0, Math.PI * 2);
-    cCtx.fill();
-    cCtx.strokeStyle = '#B8924E';
-    cCtx.lineWidth = 2.5 * s;
-    cCtx.stroke();
-    cCtx.fillStyle = '#132B4C';
-    cCtx.beginPath();
-    cCtx.arc(cx, cy, 6 * s, 0, Math.PI * 2);
-    cCtx.fill();
-  }
-
-  cCtx.textAlign = 'center';
-  cCtx.fillStyle = '#10243E';
-  cCtx.font = `700 ${Math.round(22 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
-  cCtx.fillText('GLOBAL TAX CONSULTANT  •  ADVISORY DESK', certW * 0.5, 138 * s);
-
-  drawRoundRect(cCtx, certW * 0.24, 162 * s, certW * 0.52, 34 * s, 17 * s);
-  cCtx.fillStyle = '#10243E';
-  cCtx.fill();
-  cCtx.fillStyle = '#E8CA8C';
-  cCtx.font = `700 ${Math.round(14 * s)}px monospace`;
-  cCtx.fillText('ILLUSTRATIVE SAMPLE  •  NON-GOVT', certW * 0.5, 184 * s);
-
-  cCtx.fillStyle = '#0D1E36';
-  cCtx.font = `700 ${Math.round(46 * s)}px Georgia, "Times New Roman", serif`;
-  cCtx.fillText('Certificate of Charter', certW * 0.5, 266 * s);
-
-  cCtx.strokeStyle = '#C9A66B';
-  cCtx.lineWidth = 2 * s;
-  cCtx.beginPath();
-  cCtx.moveTo(certW * 0.18, 294 * s);
-  cCtx.lineTo(certW * 0.82, 294 * s);
-  cCtx.stroke();
-
-  cCtx.fillStyle = '#334863';
-  cCtx.font = `italic ${Math.round(22 * s)}px Georgia, serif`;
-  cCtx.fillText('Illustrative Corporate Incorporation & Compliance Record', certW * 0.5, 342 * s);
-
-  cCtx.fillStyle = '#132B4C';
-  cCtx.font = `700 ${Math.round(30 * s)}px Georgia, serif`;
-  cCtx.fillText('ACME VENTURES PRIVATE LIMITED', certW * 0.5, 405 * s);
-
-  cCtx.fillStyle = '#4A5E78';
-  cCtx.font = `400 ${Math.round(19 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
-  cCtx.fillText('Structured for Corporate Governance, Statutory Filings & Tax Readiness', certW * 0.5, 446 * s);
-
-  const tableX = 112 * s;
-  const tableY = 492 * s;
-  const tableW = certW - 224 * s;
-  const rowH = 56 * s;
-  const rowsData: [string, string][] = [
-    ['ENTITY STRUCTURE', 'Private Limited / LLP / Firm'],
-    ['FILING SCOPE', 'MCA Charter • PAN/TAN • GST • Udyam'],
-    ['REFERENCE CODE', 'GTC-ILLUS-2026-01 (SPECIMEN)'],
-    ['PREPARATION STATUS', 'Structured & Document-Verified'],
-  ];
-
-  cCtx.strokeStyle = 'rgba(19, 43, 76, 0.22)';
-  cCtx.lineWidth = 1.5 * s;
-  cCtx.strokeRect(tableX, tableY, tableW, rowH * rowsData.length);
-
-  rowsData.forEach(([k, v], i) => {
-    const ry = tableY + i * rowH;
-    if (i % 2 === 0) {
-      cCtx.fillStyle = 'rgba(201, 166, 107, 0.08)';
-      cCtx.fillRect(tableX, ry, tableW, rowH);
-    }
-    if (i > 0) {
-      cCtx.beginPath();
-      cCtx.moveTo(tableX, ry);
-      cCtx.lineTo(tableX + tableW, ry);
-      cCtx.stroke();
-    }
-    cCtx.textAlign = 'left';
-    cCtx.fillStyle = '#79551F';
-    cCtx.font = `700 ${Math.round(15 * s)}px monospace`;
-    cCtx.fillText(k, tableX + 22 * s, ry + 34 * s);
-
-    cCtx.textAlign = 'right';
-    cCtx.fillStyle = '#10243E';
-    cCtx.font = `600 ${Math.round(18 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
-    cCtx.fillText(v, tableX + tableW - 22 * s, ry + 34 * s);
-  });
-
-  cCtx.textAlign = 'left';
-  cCtx.fillStyle = '#4B5E75';
-  cCtx.font = `400 ${Math.round(16 * s)}px Georgia, serif`;
-  const clauses = [
-    'This specimen charter illustrates structured incorporation documentation prepared by an',
-    'independent tax & compliance consultancy. Statutory approvals rest with respective authorities.',
-  ];
-  clauses.forEach((line, idx) => {
-    cCtx.fillText(line, 112 * s, (770 + idx * 28) * s);
-  });
-
-  cCtx.strokeStyle = '#132B4C';
-  cCtx.lineWidth = 2 * s;
-  cCtx.beginPath();
-  cCtx.moveTo(120 * s, 1050 * s);
-  cCtx.lineTo(420 * s, 1050 * s);
-  cCtx.stroke();
-
-  cCtx.strokeStyle = '#1B3E6B';
-  cCtx.lineWidth = 2.6 * s;
-  cCtx.beginPath();
-  cCtx.moveTo(150 * s, 1024 * s);
-  cCtx.bezierCurveTo(190 * s, 976 * s, 215 * s, 1044 * s, 265 * s, 1004 * s);
-  cCtx.bezierCurveTo(300 * s, 978 * s, 325 * s, 1034 * s, 390 * s, 1012 * s);
-  cCtx.stroke();
-
-  cCtx.fillStyle = '#132B4C';
-  cCtx.font = `700 ${Math.round(16 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
-  cCtx.fillText('AUTHORIZED ADVISORY DESK', 120 * s, 1082 * s);
-  cCtx.fillStyle = '#79551F';
-  cCtx.font = `600 ${Math.round(14 * s)}px monospace`;
-  cCtx.fillText('SPECIMEN • ILLUSTRATIVE ONLY', 120 * s, 1108 * s);
-
-  const certificateMap = new THREE.CanvasTexture(cCan);
-  certificateMap.colorSpace = THREE.SRGBColorSpace;
-  certificateMap.anisotropy = anisoMain;
-
   const certificateBump = new THREE.CanvasTexture(cbCan);
   certificateBump.anisotropy = 2;
 
@@ -2137,9 +1948,7 @@ export function createEmpireTextures(
     metalBrushRoughness,
     woodGrainMap,
     darkWoodPlatformMap,
-    woodCrateMap,
     containerCorrugationBump,
-    certificateMap,
     regOfficeCertMap,
     certificateBump,
     paperFiberBump,
@@ -2182,9 +1991,7 @@ export function createEmpireTextures(
       metalBrushRoughness.dispose();
       woodGrainMap.dispose();
       darkWoodPlatformMap.dispose();
-      woodCrateMap.dispose();
       containerCorrugationBump.dispose();
-      certificateMap.dispose();
       regOfficeCertMap.dispose();
       certificateBump.dispose();
       paperFiberBump.dispose();

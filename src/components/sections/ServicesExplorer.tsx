@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ArrowRight, CornerUpLeft, FileCheck2, RotateCcw, Search } from 'lucide-react';
 import { categories, services, type ServiceCategory } from '../../lib/services';
+import { prefillEnquiry } from '../../lib/prefillEnquiry';
 import { WhatsAppCardLink } from '../ui/WhatsAppIcon';
 
 const iconPaths: Record<string, string> = {
@@ -18,16 +19,6 @@ const iconPaths: Record<string, string> = {
   MonitorSmartphone: 'M5 7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v12H5z M5 7h14 M9 21h6 M2 17v1a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-1',
   Usb: 'M10 7a1 1 0 1 0 0-2 1 1 0 0 0 0 2 M4 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2 M4.7 19.3 19 5 M21 3l-3 1 2 2Z M9.26 7.68 5 12l2 5 M10 14l5 2 3.5-3.5',
 };
-
-export function prefillEnquiry(serviceTitle: string, extraMessage?: string) {
-  const form = document.querySelector<HTMLElement>('[data-enquiry-form]');
-  if (!form) return;
-  const select = form.querySelector<HTMLSelectElement>('[name="service"]');
-  const msg = form.querySelector<HTMLTextAreaElement>('[name="message"]');
-  if (select) select.value = serviceTitle;
-  if (msg && extraMessage) msg.value = extraMessage;
-  form.scrollIntoView({ behavior: 'smooth', block: 'center' });
-}
 
 export default function ServicesExplorer() {
   const [active, setActive] = useState<ServiceCategory | 'All'>('All');

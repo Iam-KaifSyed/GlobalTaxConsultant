@@ -26,10 +26,20 @@ export default function ScrollAnimations() {
     const ctx = gsap.context(() => {
       const bindElements = () => {
         const vh = window.innerHeight;
+        const headingTargets = gsap.utils
+          .toArray<HTMLElement>('[data-reveal-heading]')
+          .filter((el) => !bound.has(el) && !el.closest('astro-island[ssr]'));
+        const groupTargets = gsap.utils
+          .toArray<HTMLElement>('[data-reveal-group]')
+          .filter((group) => !bound.has(group) && !group.closest('astro-island[ssr]'))
+          .map((group) => ({ group, items: group.querySelectorAll<HTMLElement>('[data-reveal-item]') }))
+          .filter(({ items }) => items.length > 0);
 
-        gsap.utils.toArray<HTMLElement>('[data-reveal-heading]').forEach((el) => {
-          // Wait until Astro client:visible islands finish hydrating so inline styles don't cause hydration mismatches
-          if (bound.has(el) || el.closest('astro-island[ssr]')) return;
+        // Batch all DOM layout reads before GSAP writes to avoid forced reflows
+        const headingTops = headingTargets.map((el) => el.getBoundingClientRect().top);
+        const groupTops = groupTargets.map(({ group }) => group.getBoundingClientRect().top);
+
+        headingTargets.forEach((el, i) => {
           bound.add(el);
           const tween = gsap.fromTo(
             el,
@@ -46,16 +56,13 @@ export default function ScrollAnimations() {
               },
             },
           );
-          if (el.getBoundingClientRect().top <= vh * 0.86) {
+          if (headingTops[i] <= vh * 0.86) {
             tween.progress(1);
           }
           tweens.push({ el, threshold: 0.86, tween });
         });
 
-        gsap.utils.toArray<HTMLElement>('[data-reveal-group]').forEach((group) => {
-          if (bound.has(group) || group.closest('astro-island[ssr]')) return;
-          const items = group.querySelectorAll<HTMLElement>('[data-reveal-item]');
-          if (items.length === 0) return;
+        groupTargets.forEach(({ group, items }, i) => {
           bound.add(group);
           const tween = gsap.fromTo(
             items,
@@ -74,24 +81,34 @@ export default function ScrollAnimations() {
               },
             },
           );
-          if (group.getBoundingClientRect().top <= vh * 0.82) {
+          if (groupTops[i] <= vh * 0.82) {
             tween.progress(1);
           }
           tweens.push({ el: group, threshold: 0.82, tween });
         });
+
+        return headingTargets.length > 0 || groupTargets.length > 0;
       };
 
       bindElements();
 
       let refreshRaf = 0;
+      let lastScrollH = 0;
+      let lastWinW = 0;
       const scheduleRefresh = () => {
         if (refreshRaf) return;
         refreshRaf = requestAnimationFrame(() => {
           refreshRaf = 0;
-          bindElements();
-          ScrollTrigger.refresh();
-          syncPassedReveals();
-          recalculateEmpireStage();
+          const newlyBound = bindElements();
+          const sh = document.documentElement.scrollHeight;
+          const ww = window.innerWidth;
+          if (newlyBound || sh !== lastScrollH || ww !== lastWinW) {
+            lastScrollH = sh;
+            lastWinW = ww;
+            ScrollTrigger.refresh();
+            syncPassedReveals();
+            recalculateEmpireStage();
+          }
         });
       };
 

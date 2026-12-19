@@ -17,9 +17,9 @@
   --color-light-border: #DFDBD2;
   --color-dark-border: #243042;
   --color-btn-primary-fg: #080D16;
-  --font-display: "Syne", "Manrope", ui-sans-system, system-ui, sans-serif;
+  --font-display: "Syne", "Manrope", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Cormorant Garamond", Georgia, serif;
-  --font-body: "Plus Jakarta Sans", "Inter", ui-sans-system, system-ui, sans-serif;
+  --font-body: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
   --shadow-subtle: 0 4px 6px -1px rgba(8,13,22,.10), 0 2px 4px -1px rgba(8,13,22,.06);
   --shadow-medium: 0 10px 15px -3px rgba(8,13,22,.12), 0 4px 6px -1px rgba(8,13,22,.07);
@@ -280,7 +280,7 @@
     overflow-x: clip;
   }
 
-  /* Subtle cinematic film grain */
+  /* Subtle cinematic film grain — static SVG pixel pattern (no live feTurbulence filter cost) */
   body::before {
     content: "";
     position: fixed;
@@ -288,7 +288,10 @@
     opacity: var(--theme-grain-opacity);
     z-index: 9998;
     pointer-events: none;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-image: radial-gradient(rgba(255, 255, 255, 0.7) 0.5px, transparent 0.5px),
+      radial-gradient(rgba(0, 0, 0, 0.6) 0.5px, transparent 0.5px);
+    background-size: 4px 4px;
+    background-position: 0 0, 2px 2px;
   }
 
   ::selection {

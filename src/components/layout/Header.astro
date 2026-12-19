@@ -487,15 +487,23 @@ const themeMeta = THEME_LIST.map((t) => ({
 <script is:inline>
   (function () {
     var header = document.getElementById('site-header');
-    var onScroll = function () {
+    var lastDark = null;
+    var scrollRaf = 0;
+    var applyScroll = function () {
+      scrollRaf = 0;
       var dark = window.scrollY > 24;
+      if (dark === lastDark) return;
+      lastDark = dark;
       header.classList.toggle('bg-midnight/85', dark);
       header.classList.toggle('backdrop-blur-xl', dark);
       header.classList.toggle('border-b', dark);
       header.classList.toggle('border-champagne/15', dark);
       header.classList.toggle('shadow-large', dark);
     };
-    onScroll();
+    var onScroll = function () {
+      if (!scrollRaf) scrollRaf = requestAnimationFrame(applyScroll);
+    };
+    applyScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
 
     var toggle = document.querySelector('[data-mobile-toggle]');

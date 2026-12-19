@@ -41,6 +41,7 @@ const LazySceneCanvas = lazy(async () => {
       stateRef,
       invalidateRef,
       active,
+      journeyActive,
       onReady,
       onContextLost,
       onSoftwareRenderer,
@@ -49,6 +50,7 @@ const LazySceneCanvas = lazy(async () => {
       stateRef: React.MutableRefObject<EmpireSceneState>;
       invalidateRef: React.MutableRefObject<(() => void) | null>;
       active: boolean;
+      journeyActive: boolean;
       onReady: () => void;
       onContextLost: () => void;
       onSoftwareRenderer: () => void;
@@ -81,6 +83,9 @@ const LazySceneCanvas = lazy(async () => {
             gl.setClearColor(0x000000, 0);
             gl.toneMapping = THREE.ACESFilmicToneMapping;
             gl.toneMappingExposure = 1.15;
+            if (import.meta.env.PROD) {
+              gl.debug.checkShaderErrors = false;
+            }
             gl.domElement.addEventListener(
               'webglcontextlost',
               (e) => {
@@ -92,7 +97,12 @@ const LazySceneCanvas = lazy(async () => {
           }}
         >
           <Suspense fallback={null}>
-            <BusinessEmpireScene config={config} stateRef={stateRef} onReady={onReady} />
+            <BusinessEmpireScene
+              config={config}
+              stateRef={stateRef}
+              journeyActive={journeyActive}
+              onReady={onReady}
+            />
           </Suspense>
         </Canvas>
       );
@@ -110,6 +120,14 @@ export default function EmpireCanvas() {
   const [shouldLoad, setShouldLoad] = useState(false);
   const [canvasReady, setCanvasReady] = useState(false);
   const [renderActive, setRenderActive] = useState(true);
+  const [journeyActive, setJourneyActive] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return window.scrollY > 40 || window.location.hash === '#journey';
+  });
+  const renderActiveRef = useRef(renderActive);
+  useEffect(() => {
+    renderActiveRef.current = renderActive;
+  }, [renderActive]);
 
   const initialSnap = typeof window !== 'undefined' ? getEmpireStageSnapshot() : null;
   const stateRef = useRef<EmpireSceneState>({
@@ -237,6 +255,7 @@ export default function EmpireCanvas() {
 
     const onMove = (e: PointerEvent) => {
       if (e.pointerType !== 'mouse') return;
+      if (!renderActiveRef.current && activePointerId !== e.pointerId) return;
       stateRef.current.pointerX = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
       stateRef.current.pointerY = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
 
@@ -307,6 +326,9 @@ export default function EmpireCanvas() {
       }
 
       setRenderActive((prev) => (prev === snap.canvasVisible ? prev : snap.canvasVisible));
+      if (snap.stage >= 0 || window.scrollY > 40) {
+        setJourneyActive(true);
+      }
 
       if (snap.stage !== prevStage || snap.canvasVisible) {
         invalidateRef.current?.();
@@ -330,6 +352,11 @@ export default function EmpireCanvas() {
     let rafId = 0;
     const loop = () => {
       rafId = requestAnimationFrame(loop);
+      if (document.hidden) {
+        fpsRef.current.frames = 0;
+        fpsRef.current.last = performance.now();
+        return;
+      }
       const now = performance.now();
       const s = fpsRef.current;
       s.frames += 1;
@@ -397,6 +424,7 @@ export default function EmpireCanvas() {
                 stateRef={stateRef}
                 invalidateRef={invalidateRef}
                 active={renderActive}
+                journeyActive={journeyActive}
                 onReady={handleReady}
                 onContextLost={handleContextLost}
                 onSoftwareRenderer={handleSoftwareRenderer}

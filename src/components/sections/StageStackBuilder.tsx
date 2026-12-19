@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Check, FileText, Layers } from 'lucide-react';
 import { services } from '../../lib/services';
-import { prefillEnquiry } from './ServicesExplorer';
+import { prefillEnquiry } from '../../lib/prefillEnquiry';
 import WhatsAppIcon from '../ui/WhatsAppIcon';
 import { ServiceStageIcon, StageVisualPreview, type PlannerPresetId } from './StageVisualPreview';
 

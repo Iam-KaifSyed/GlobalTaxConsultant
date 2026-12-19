@@ -285,6 +285,7 @@ export interface EmpireSceneState {
 interface Props {
   config: TierConfig;
   stateRef: React.MutableRefObject<EmpireSceneState>;
+  journeyActive?: boolean;
   onReady?: () => void;
 }
 
@@ -302,7 +303,12 @@ const JOURNEY_BOUNDS_OPTIONS = {
   outerRingRatio: JOURNEY_OUTER_RING_RATIO,
 } as const;
 
-export default function BusinessEmpireScene({ config, stateRef, onReady }: Props) {
+export default function BusinessEmpireScene({
+  config,
+  stateRef,
+  journeyActive = false,
+  onReady,
+}: Props) {
   const { gl, scene, camera, size, invalidate } = useThree();
   const theme = useTheme();
   const accent = theme.scene;
@@ -360,18 +366,27 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
   const isTablet = viewportW >= 768 && viewportW < 1024;
   const aspect = size.width / Math.max(1, size.height);
 
-  const [mountStep, setMountStep] = useState(0);
+  const [mountStep, setMountStep] = useState(1);
+  const [journeyStep, setJourneyStep] = useState(journeyActive ? 1 : 0);
 
-  // Progressive multi-frame mount: split geometry/shader setup across frames to avoid main-thread long tasks
+  // Mount Hero scene completely right on load (single unified shader compilation pass)
   useEffect(() => {
+    const raf = requestAnimationFrame(() => setMountStep(2));
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  // Mount Journey dioramas (Stages 01–07) progressively once user starts scrolling or jumps to #journey
+  useEffect(() => {
+    if (!journeyActive) return;
     let raf1 = 0;
     let raf2 = 0;
     let raf3 = 0;
+    setJourneyStep((prev) => (prev >= 1 ? prev : 1));
     raf1 = requestAnimationFrame(() => {
-      setMountStep(1);
+      setJourneyStep((prev) => (prev >= 2 ? prev : 2));
       raf2 = requestAnimationFrame(() => {
-        setMountStep(2);
-        raf3 = requestAnimationFrame(() => setMountStep(3));
+        setJourneyStep((prev) => (prev >= 3 ? prev : 3));
+        raf3 = requestAnimationFrame(() => setJourneyStep(4));
       });
     });
     return () => {
@@ -379,7 +394,7 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
       cancelAnimationFrame(raf2);
       cancelAnimationFrame(raf3);
     };
-  }, []);
+  }, [journeyActive]);
 
   // Baseline physical textures created once; only plinth compass rings update on theme switch
   const textures = useMemo(
@@ -387,8 +402,8 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
     [config.textureRes],
   );
   const globeTextures = useMemo(
-    () => (mountStep >= 2 ? createGlobeTextures('xs') : null),
-    [mountStep >= 2],
+    () => (mountStep >= 1 ? createGlobeTextures('xs') : null),
+    [mountStep >= 1],
   );
 
   useEffect(() => () => {
@@ -406,19 +421,26 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
     invalidate();
   }, [theme.id, accent, textures, invalidate]);
 
+  // Attach studio environment synchronously during render so Three.js never compiles shaders twice
+  // (once without envMap, then again after useEffect binds scene.environment).
+  const envTarget = useMemo(() => {
+    if (!config.enableEnv) return null;
+    return createStudioEnvironment(gl, accent);
+  }, [gl, config.enableEnv, accent]);
+
+  if (scene.environment !== (envTarget?.texture ?? null)) {
+    scene.environment = envTarget?.texture ?? null;
+  }
+
   useEffect(() => {
-    if (!config.enableEnv || mountStep < 1) {
-      scene.environment = null;
-      return;
-    }
-    const rt = createStudioEnvironment(gl, accent);
-    scene.environment = rt.texture;
     invalidate();
     return () => {
-      scene.environment = null;
-      rt.dispose();
+      if (envTarget) {
+        if (scene.environment === envTarget.texture) scene.environment = null;
+        envTarget.dispose();
+      }
     };
-  }, [gl, scene, config.enableEnv, accent, invalidate, mountStep >= 1]);
+  }, [scene, envTarget, invalidate]);
 
   // Dynamically center and scale each model using its bounding box whenever new parts mount
   useEffect(() => {
@@ -446,7 +468,7 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
       if (m) boundsMapRef.current[idx] = m;
     });
     invalidate();
-  }, [mountStep, globeTextures, isDesktop, config.tier, invalidate]);
+  }, [mountStep, journeyStep, globeTextures, isDesktop, config.tier, invalidate]);
 
   useEffect(() => {
     return () => {
@@ -793,6 +815,8 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
       {config.tier !== 'LOW' && (
         <pointLight ref={sweepLightRef} position={[3.5, 2.2, 3.5]} intensity={accent.sweepIntensity} color={accent.sweepLight} distance={14} />
       )}
+      {/* Constant front-fill light (moved from HeroServiceOrbit) so NUM_POINT_LIGHTS never changes & triggers shader recompilation */}
+      <pointLight position={[0, 1.2, 2.3]} intensity={0.62} distance={6.5} color="#FFFDF8" />
 
       <group ref={worldRef} scale={worldScale}>
         {/* Dynamically Fitted Orbital Meridian Rings centered at (0,0,0) */}
@@ -831,7 +855,7 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
         </group>
 
         {/* Stage 01: Business Registration */}
-        {mountStep >= 1 && (
+        {journeyStep >= 1 && (
           <group ref={stage0Ref} scale={0.001} visible={false}>
             <group ref={norm0Ref}>
               <BusinessRegistrationDiorama textures={textures} animated={isAnimated} accent={accent} />
@@ -840,7 +864,7 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
         )}
 
         {/* Stage 02: GST & Taxation */}
-        {mountStep >= 1 && (
+        {journeyStep >= 1 && (
           <group ref={stage1Ref} scale={0.001} visible={false}>
             <group ref={norm1Ref}>
               <GstTaxationDiorama textures={textures} animated={isAnimated} accent={accent} />
@@ -849,7 +873,7 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
         )}
 
         {/* Stage 03: Licences & Permits */}
-        {mountStep >= 1 && (
+        {journeyStep >= 2 && (
           <group ref={stage2Ref} scale={0.001} visible={false}>
             <group ref={norm2Ref}>
               <LicencesPermitsDiorama textures={textures} animated={isAnimated} accent={accent} />
@@ -858,7 +882,7 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
         )}
 
         {/* Stage 04: Trademark */}
-        {mountStep >= 2 && (
+        {journeyStep >= 2 && (
           <group ref={stage3Ref} scale={0.001} visible={false}>
             <group ref={norm3Ref}>
               <TrademarkDiorama
@@ -872,7 +896,7 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
         )}
 
         {/* Stage 05: Import Export */}
-        {mountStep >= 2 && globeTextures && (
+        {journeyStep >= 3 && globeTextures && (
           <group ref={stage4Ref} scale={0.001} visible={false}>
             <group ref={norm4Ref}>
               <ImportExportDiorama
@@ -887,7 +911,7 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
         )}
 
         {/* Stage 06: Swiggy & Zomato Onboarding */}
-        {mountStep >= 2 && (
+        {journeyStep >= 3 && (
           <group ref={stage5Ref} scale={0.001} visible={false}>
             <group ref={norm5Ref}>
               <SwiggyZomatoDiorama textures={textures} animated={isAnimated} accent={accent} />
@@ -896,7 +920,7 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
         )}
 
         {/* Stage 07: Website & Digital */}
-        {mountStep >= 3 && (
+        {journeyStep >= 4 && (
           <group ref={stage6Ref} scale={0.001} visible={false}>
             <group ref={norm6Ref}>
               <WebsiteDigitalDiorama textures={textures} animated={isAnimated} accent={accent} />
@@ -905,10 +929,10 @@ export default function BusinessEmpireScene({ config, stateRef, onReady }: Props
         )}
       </group>
 
-      {mountStep >= 3 && config.enableArtifacts && (
+      {mountStep >= 2 && config.enableArtifacts && (
         <BackgroundArchitecturalAccents animated={isAnimated} accent={accent} />
       )}
-      {mountStep >= 3 && config.enableSparkles && (
+      {mountStep >= 2 && config.enableSparkles && (
         <DepthParticles
           count={config.pointsCount}
           enabled={isAnimated}

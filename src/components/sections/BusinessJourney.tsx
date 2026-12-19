@@ -48,9 +48,10 @@ export default function BusinessJourney() {
         );
       }
 
-      const cards = root.querySelectorAll<HTMLElement>('[data-journey-chapter]');
+      const cards = Array.from(root.querySelectorAll<HTMLElement>('[data-journey-chapter]'));
       const vh = window.innerHeight;
-      cards.forEach((card) => {
+      const cardTops = cards.map((card) => card.getBoundingClientRect().top);
+      cards.forEach((card, i) => {
         const animTarget = card.querySelector<HTMLElement>('[data-journey-card-anim]') ?? card;
         const tween = gsap.fromTo(
           animTarget,
@@ -68,17 +69,21 @@ export default function BusinessJourney() {
             },
           },
         );
-        if (card.getBoundingClientRect().top <= vh * 0.82) {
+        if (cardTops[i] <= vh * 0.82) {
           tween.progress(1);
         }
       });
     }, root);
 
     let refreshRaf = 0;
+    let lastRootH = 0;
     const scheduleRefresh = () => {
       if (refreshRaf) return;
       refreshRaf = requestAnimationFrame(() => {
         refreshRaf = 0;
+        const rh = root.offsetHeight;
+        if (rh === lastRootH) return;
+        lastRootH = rh;
         ScrollTrigger.refresh();
         recalculateEmpireStage();
       });
