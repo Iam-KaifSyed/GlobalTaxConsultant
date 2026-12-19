@@ -2,7 +2,7 @@ export const siteSeo = {
   defaultTitle: 'Tax Consultant in Hyderabad | Global Tax Consultant',
   titleTemplate: '%s | Global Tax Consultant',
   description:
-    'Expert tax consultant in Hyderabad providing income tax filing, GST registration, business registration, FSSAI food licence, trade licence, trademark, DSC and IEC services across Telangana. Build • Comply • Grow with professional tax assistance.',
+    'Tax consultant in Hyderabad for ITR filing, GST, company & firm registration, FSSAI, trade licence, trademark, IEC & DSC across Telangana. Book a consultation.',
   ogImage: '/og-cover.jpg',
   locale: 'en_IN',
 } as const;

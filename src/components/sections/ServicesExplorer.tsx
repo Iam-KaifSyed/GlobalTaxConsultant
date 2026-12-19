@@ -261,9 +261,9 @@ export default function ServicesExplorer() {
                             <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-champagne">
                               Typical Documents
                             </p>
-                            <h4 className="mt-1 font-display text-lg font-bold text-ivory">
+                            <p className="mt-1 font-display text-lg font-bold text-ivory">
                               {s.title}
-                            </h4>
+                            </p>
                           </div>
                           <button
                             type="button"

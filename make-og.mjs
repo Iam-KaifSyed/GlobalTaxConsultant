@@ -44,9 +44,10 @@ ${grat}
 </g>
 <g fill="#C9A66B"><circle cx="835" cy="245" r="5"/><circle cx="715" cy="185" r="4"/><circle cx="855" cy="265" r="5"/><circle cx="1015" cy="230" r="4"/><circle cx="845" cy="355" r="5"/><circle cx="740" cy="395" r="4"/></g>
 <rect x="74" y="196" width="44" height="4" rx="2" fill="url(#gold)"/>
-<text x="72" y="266" font-family="Arial, Helvetica, sans-serif" font-size="52" font-weight="bold" fill="#F7F5EF">Global Tax Consultant</text>
-<text x="74" y="312" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="bold" fill="#C9A66B" letter-spacing="3">START &#8226; COMPLY &#8226; GROW</text>
-<text x="74" y="356" font-family="Arial, Helvetica, sans-serif" font-size="21" fill="#A9B8C9">Income tax &#8226; Registrations &#8226; Licences &#8226; Compliance</text>
+<text x="72" y="254" font-family="Arial, Helvetica, sans-serif" font-size="52" font-weight="bold" fill="#F7F5EF">Global Tax Consultant</text>
+<text x="74" y="302" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="bold" fill="#C9A66B" letter-spacing="3">BUILD &#8226; COMPLY &#8226; GROW</text>
+<text x="74" y="348" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="bold" fill="#E6EEF7">Tax Consultant in Hyderabad &amp; Telangana</text>
+<text x="74" y="384" font-family="Arial, Helvetica, sans-serif" font-size="19" fill="#A9B8C9">ITR &#8226; GST &#8226; Registrations &#8226; Licences &#8226; Trademark &#8226; IEC &#8226; DSC</text>
 <text x="74" y="560" font-family="Arial, Helvetica, sans-serif" font-size="15" letter-spacing="2" fill="#7FA6C9">GLOBALTAXCONSULTANT.IN</text>
 </svg>`;
 
