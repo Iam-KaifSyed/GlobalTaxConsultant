@@ -77,6 +77,53 @@ const softLower = (value: string) =>
     .join(' ');
 const short = softLower(service.shortTitle);
 const isDsc = service.slug === 'digital-signature-certificate';
+
+interface ServiceHeroMedia {
+  width: number;
+  height: number;
+  /** 'illustrated' keeps radial edge fade; 'seal' floats transparent circular seal; 'white-card' places logo inside padded solid white rounded container */
+  presentation: 'illustrated' | 'seal' | 'white-card';
+  /** Inner corner rounding when the source graphic has a non-white solid backdrop */
+  innerRounded?: boolean;
+}
+
+const SERVICE_HERO_MEDIA: Record<string, ServiceHeroMedia> = {
+  'company-registration': { width: 500, height: 344, presentation: 'white-card', innerRounded: true },
+  'private-limited-company-registration': { width: 500, height: 344, presentation: 'white-card', innerRounded: true },
+  'food-licence': { width: 450, height: 221, presentation: 'white-card' },
+  'income-tax-returns': { width: 735, height: 752, presentation: 'white-card' },
+  'gst-registration': { width: 1000, height: 750, presentation: 'white-card' },
+  'import-export-code': { width: 600, height: 159, presentation: 'white-card' },
+  'iso-certification': { width: 1024, height: 860, presentation: 'white-card' },
+  'labour-licence': { width: 409, height: 409, presentation: 'seal' },
+  'llp-registration': { width: 559, height: 314, presentation: 'white-card', innerRounded: true },
+  'msme-registration': { width: 1280, height: 358, presentation: 'white-card', innerRounded: true },
+  'trade-licence': { width: 600, height: 351, presentation: 'white-card' },
+};
+
+const heroMedia: ServiceHeroMedia = SERVICE_HERO_MEDIA[service.slug] ?? {
+  width: 720,
+  height: 720,
+  presentation: 'illustrated',
+};
+
+const heroMaskStyle =
+  heroMedia.presentation === 'illustrated'
+    ? '-webkit-mask-image: radial-gradient(closest-side, #000 66%, rgba(0, 0, 0, 0.82) 82%, transparent 100%); mask-image: radial-gradient(closest-side, #000 66%, rgba(0, 0, 0, 0.82) 82%, transparent 100%);'
+    : undefined;
+
+const heroWrapperClass =
+  heroMedia.presentation === 'white-card'
+    ? 'animate-service-float relative z-10 flex w-full items-center justify-center rounded-2xl bg-white p-5 shadow-large ring-1 ring-champagne/30 sm:p-6'
+    : heroMedia.presentation === 'seal'
+      ? 'animate-service-float relative z-10 flex w-full items-center justify-center p-4 sm:p-5'
+      : 'animate-service-float relative z-10 w-full';
+
+const heroImgClass =
+  heroMedia.presentation === 'illustrated'
+    ? 'h-auto w-full select-none object-contain transition-transform duration-500 hover:scale-[1.03]'
+    : `h-auto max-h-[260px] w-full select-none object-contain transition-transform duration-500 hover:scale-[1.03] sm:max-h-[320px]${heroMedia.innerRounded ? ' rounded-xl' : ''}`;
+
 const dscUsePillars = [
   {
     title: 'Business Registration',
@@ -152,17 +199,17 @@ const dscUsePillars = [
         <div class="relative mx-auto flex w-full max-w-[300px] items-center justify-center sm:max-w-[360px] lg:max-w-[440px]">
           <div class="pointer-events-none absolute inset-6 rounded-full bg-champagne/20 blur-3xl" aria-hidden="true"></div>
           <div class="pointer-events-none absolute inset-10 rounded-full border border-champagne/20" aria-hidden="true"></div>
-          <div class="animate-service-float relative z-10 w-full">
+          <div class={heroWrapperClass}>
             <img
               src={`/images/services/${service.slug}.webp`}
               alt={`Illustration of ${service.title.toLowerCase()} services handled by a tax consultant in Hyderabad`}
-              width="720"
-              height="720"
+              width={heroMedia.width}
+              height={heroMedia.height}
               loading="eager"
               decoding="async"
               fetchpriority="high"
-              class="h-auto w-full select-none object-contain transition-transform duration-500 hover:scale-[1.03]"
-              style="-webkit-mask-image: radial-gradient(closest-side, #000 66%, rgba(0, 0, 0, 0.82) 82%, transparent 100%); mask-image: radial-gradient(closest-side, #000 66%, rgba(0, 0, 0, 0.82) 82%, transparent 100%);"
+              class={heroImgClass}
+              style={heroMaskStyle}
             />
           </div>
         </div>
