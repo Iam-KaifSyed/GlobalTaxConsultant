@@ -257,7 +257,7 @@ export default function HeroHeadline({ ctaHref, ctaExternal }: Props) {
               scrub: 1.2,
             },
           });
-          ScrollTrigger.refresh();
+          parallaxTween.scrollTrigger?.refresh();
         });
       };
 
@@ -316,7 +316,7 @@ export default function HeroHeadline({ ctaHref, ctaExternal }: Props) {
 
         {/* Fixed-height masked 3D rotateX question stage (prevents layout shifts across all 8 questions) */}
         <span
-          className="grid min-h-[3.75em] items-center justify-items-center overflow-y-clip py-[0.12em] text-[clamp(2.25rem,9vw,3rem)] font-bold leading-[1.16] tracking-normal [perspective:1000px] sm:min-h-[2.6em] lg:min-h-[2.45em] lg:justify-items-start lg:text-[clamp(1.95rem,2.65vw,4.15rem)] lg:font-extrabold lg:leading-[1.14] lg:tracking-[-0.03em]"
+          className="grid min-h-[3.75em] items-center justify-items-center overflow-y-clip py-[0.12em] text-[clamp(2.25rem,9vw,3rem)] font-bold leading-[1.16] tracking-normal [perspective:1000px] sm:min-h-[2.6em] lg:min-h-[3.42em] lg:justify-items-start lg:text-[clamp(1.95rem,2.65vw,4.15rem)] lg:font-extrabold lg:leading-[1.14] lg:tracking-[-0.03em]"
           aria-hidden="true"
         >
           {heroContent.rotatingQuestions.map((question, idx) => (
@@ -444,7 +444,7 @@ export default function HeroHeadline({ ctaHref, ctaExternal }: Props) {
       {/* Supporting Dynamic Taglines (synchronized with rotating hero questions) */}
       <p
         ref={copyRef}
-        className="mx-auto mt-2.5 grid min-h-[4.6em] max-w-xl items-start justify-items-center px-1 text-[13.5px] leading-relaxed text-ivory/85 sm:min-h-[3.3em] sm:text-[15px] lg:mx-0 lg:mt-[clamp(0.65rem,0.8vw,1.35rem)] lg:min-h-[4.9em] lg:max-w-[46ch] lg:justify-items-start lg:px-0 lg:text-[clamp(0.9rem,0.88vw,1.7rem)]"
+        className="mx-auto mt-2.5 grid min-h-[5.0em] max-w-xl items-start justify-items-center px-1 text-[13.5px] leading-relaxed text-ivory/85 sm:min-h-[3.4em] sm:text-[15px] lg:mx-0 lg:mt-[clamp(0.65rem,0.8vw,1.35rem)] lg:min-h-[4.9em] lg:max-w-[46ch] lg:justify-items-start lg:px-0 lg:text-[clamp(0.9rem,0.88vw,1.7rem)]"
       >
         {heroContent.rotatingTaglines.map((tagline, idx) => (
           <span

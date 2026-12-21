@@ -763,3 +763,9 @@ export const priority24hServices = services.filter((s) => s.priority24h);
 export const getService = (slug: string) => services.find((s) => s.slug === slug);
 export const servicesByCategory = (cat: ServiceCategory) =>
   services.filter((s) => s.category === cat);
+
+/** Resolve the deduplicated WebP asset path for a service slug */
+export function getServiceImagePath(slug: string): string {
+  const imageSlug = slug === 'company-registration' ? 'private-limited-company-registration' : slug;
+  return `/images/services/${imageSlug}.webp`;
+}

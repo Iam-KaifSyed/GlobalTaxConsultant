@@ -1257,12 +1257,11 @@ export function ExecutiveDigitalDevices({
         </instancedMesh>
         {/* Force-Touch Glass Trackpad */}
         <mesh geometry={geos.trackpad} position={[0, 0.0095, 0.138]}>
-          <meshPhysicalMaterial
+          <meshStandardMaterial
             color="#C7D0DC"
-            metalness={0.52}
-            roughness={0.16}
-            clearcoat={0.65}
-            envMapIntensity={1.5}
+            metalness={0.58}
+            roughness={0.14}
+            envMapIntensity={1.65}
           />
         </mesh>
         {/* Polished Silver Front Thumb-Notch Trim */}
@@ -1334,14 +1333,13 @@ export function ExecutiveDigitalDevices({
           {/* Realistic Tempered Glass Display Reflection Layer */}
           <mesh position={[0, 0, 0.0078]}>
             <planeGeometry args={[0.606, 0.38]} />
-            <meshPhysicalMaterial
+            <meshStandardMaterial
               color="#FFFFFF"
               transparent
-              opacity={0.06}
+              opacity={0.07}
               roughness={0.04}
-              metalness={0.1}
-              clearcoat={0.95}
-              envMapIntensity={2.0}
+              metalness={0.22}
+              envMapIntensity={2.1}
             />
           </mesh>
           <mesh position={[0, 0.185, 0.008]}>
@@ -1383,7 +1381,7 @@ export function ExecutiveDigitalDevices({
         </mesh>
         <mesh position={[0, 0, 0.0082]}>
           <planeGeometry args={[0.172, 0.352]} />
-          <meshPhysicalMaterial color="#FFFFFF" transparent opacity={0.06} roughness={0.04} clearcoat={0.95} envMapIntensity={2.0} />
+          <meshStandardMaterial color="#FFFFFF" transparent opacity={0.07} roughness={0.04} metalness={0.22} envMapIntensity={2.1} />
         </mesh>
         <mesh geometry={geos.camBump} position={[-0.042, 0.125, -0.0088]}>
           <meshStandardMaterial color="#C8D2DF" metalness={0.84} roughness={0.22} />

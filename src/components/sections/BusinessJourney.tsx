@@ -55,7 +55,7 @@ export default function BusinessJourney() {
         const animTarget = card.querySelector<HTMLElement>('[data-journey-card-anim]') ?? card;
         const tween = gsap.fromTo(
           animTarget,
-          rm ? { opacity: 0.45, y: 18 } : { opacity: 0.32, y: 38, scale: 0.97 },
+          rm ? { opacity: 0, y: 18 } : { opacity: 0, y: 34, scale: 0.97 },
           {
             opacity: 1,
             y: 0,
@@ -75,28 +75,27 @@ export default function BusinessJourney() {
       });
     }, root);
 
-    let refreshRaf = 0;
+    let refreshTimer = 0;
     let lastRootH = 0;
     const scheduleRefresh = () => {
-      if (refreshRaf) return;
-      refreshRaf = requestAnimationFrame(() => {
-        refreshRaf = 0;
+      if (refreshTimer) window.clearTimeout(refreshTimer);
+      refreshTimer = window.setTimeout(() => {
+        refreshTimer = 0;
         const rh = root.offsetHeight;
         if (rh === lastRootH) return;
         lastRootH = rh;
         ScrollTrigger.refresh();
         recalculateEmpireStage();
-      });
+      }, 120);
     };
 
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(scheduleRefresh) : null;
     ro?.observe(root);
     window.addEventListener('load', scheduleRefresh, { once: true });
     document.fonts?.ready.then(scheduleRefresh).catch(() => {});
-    scheduleRefresh();
 
     return () => {
-      if (refreshRaf) cancelAnimationFrame(refreshRaf);
+      if (refreshTimer) window.clearTimeout(refreshTimer);
       ro?.disconnect();
       window.removeEventListener('load', scheduleRefresh);
       ctx.revert();

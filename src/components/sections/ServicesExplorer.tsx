@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ArrowRight, CornerUpLeft, FileCheck2, RotateCcw, Search } from 'lucide-react';
-import { categories, services, type ServiceCategory } from '../../lib/services';
+import { categories, getServiceImagePath, services, type ServiceCategory } from '../../lib/services';
 import { prefillEnquiry } from '../../lib/prefillEnquiry';
 import { WhatsAppCardLink } from '../ui/WhatsAppIcon';
 
@@ -131,7 +131,6 @@ export default function ServicesExplorer() {
                         toggleFlip(s.slug);
                       }
                     }}
-                    aria-label={`${s.title}. ${isFlipped ? 'Showing document checklist. Press Enter to flip back.' : 'Press Enter to flip for typical documents and quick enquiry.'}`}
                     className="flip-card-stage relative min-h-[365px] w-full cursor-pointer select-none transition-transform duration-700 [transform-style:preserve-3d]"
                     style={{
                       transformStyle: 'preserve-3d',
@@ -163,7 +162,7 @@ export default function ServicesExplorer() {
                             aria-hidden="true"
                           >
                             <img
-                              src={`/images/services/${s.slug}.webp`}
+                              src={getServiceImagePath(s.slug)}
                               alt=""
                               loading="lazy"
                               decoding="async"
@@ -207,11 +206,16 @@ export default function ServicesExplorer() {
                             href={`/services/${s.slug}`}
                             onClick={(e) => e.stopPropagation()}
                             onKeyDown={(e) => e.stopPropagation()}
-                            className="inline-flex items-center gap-1 text-sm font-bold text-heading hover:text-dark-gold-text hover:underline"
+                            className="inline-flex min-h-[28px] items-center gap-1 py-1 text-sm font-bold text-heading hover:text-dark-gold-text hover:underline"
                           >
                             <span>Full guide</span>
                             <ArrowRight className="h-4 w-4" aria-hidden="true" />
                           </a>
+                          <span className="sr-only">
+                            {isFlipped
+                              ? 'Showing document checklist. Press Enter to flip back.'
+                              : 'Press Enter to flip for typical documents and quick enquiry.'}
+                          </span>
                         </div>
                       </div>
 

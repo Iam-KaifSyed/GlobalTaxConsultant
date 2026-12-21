@@ -149,7 +149,7 @@ const structuredData = [
 ];
 ---
 
-<BaseLayout darkBody={true} structuredData={structuredData}>
+<BaseLayout darkBody={true} preloadHeroFont={true} structuredData={structuredData}>
   <!-- Single Persistent WebGL Canvas ("THE BUSINESS EMPIRE") — Desktop only (>= 1024px) -->
   <EmpireCanvas client:media="(min-width: 1024px)" />
 
@@ -197,7 +197,7 @@ const structuredData = [
     <!-- Scroll Indicator -->
     <a
       href="#services-explorer"
-      aria-label="Scroll to confirmed services"
+      aria-label="Explore Services — scroll to confirmed services"
       class="group relative z-10 mt-2 inline-flex flex-col items-center gap-1.5 text-muted-light transition-colors hover:text-gold-bright lg:hidden"
     >
       <span class="font-mono text-[10px] uppercase tracking-[0.22em]">Explore Services</span>
@@ -207,7 +207,7 @@ const structuredData = [
     </a>
     <a
       href="#journey"
-      aria-label="Scroll to the 7-stage Business Empire journey"
+      aria-label="Enter the Journey — scroll to the 7-stage Business Empire"
       class="group relative z-10 hidden flex-col items-center gap-1.5 text-muted-light transition-colors hover:text-gold-bright lg:absolute lg:bottom-6 lg:left-1/2 lg:inline-flex lg:-translate-x-1/2"
     >
       <span class="font-mono text-[10px] uppercase tracking-[0.22em]">Enter the Journey</span>

@@ -43,7 +43,7 @@ export default function ScrollAnimations() {
           bound.add(el);
           const tween = gsap.fromTo(
             el,
-            rm ? { opacity: 0.4, y: 16 } : { opacity: 0.25, y: 36 },
+            rm ? { opacity: 0, y: 16 } : { opacity: 0, y: 32 },
             {
               opacity: 1,
               y: 0,
@@ -92,13 +92,13 @@ export default function ScrollAnimations() {
 
       bindElements();
 
-      let refreshRaf = 0;
+      let refreshTimer = 0;
       let lastScrollH = 0;
       let lastWinW = 0;
       const scheduleRefresh = () => {
-        if (refreshRaf) return;
-        refreshRaf = requestAnimationFrame(() => {
-          refreshRaf = 0;
+        if (refreshTimer) window.clearTimeout(refreshTimer);
+        refreshTimer = window.setTimeout(() => {
+          refreshTimer = 0;
           const newlyBound = bindElements();
           const sh = document.documentElement.scrollHeight;
           const ww = window.innerWidth;
@@ -109,26 +109,22 @@ export default function ScrollAnimations() {
             syncPassedReveals();
             recalculateEmpireStage();
           }
-        });
+        }, 120);
       };
 
       const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(scheduleRefresh) : null;
       ro?.observe(document.body);
       window.addEventListener('resize', scheduleRefresh, { passive: true });
-      window.addEventListener('load', scheduleRefresh);
+      window.addEventListener('load', scheduleRefresh, { once: true });
       document.addEventListener('astro:hydrate', scheduleRefresh, true);
       document.fonts?.ready.then(scheduleRefresh).catch(() => {});
-      document.fonts?.addEventListener?.('loadingdone', scheduleRefresh);
-
-      scheduleRefresh();
 
       return () => {
-        if (refreshRaf) cancelAnimationFrame(refreshRaf);
+        if (refreshTimer) window.clearTimeout(refreshTimer);
         ro?.disconnect();
         window.removeEventListener('resize', scheduleRefresh);
         window.removeEventListener('load', scheduleRefresh);
         document.removeEventListener('astro:hydrate', scheduleRefresh, true);
-        document.fonts?.removeEventListener?.('loadingdone', scheduleRefresh);
       };
     });
 

@@ -242,7 +242,16 @@ function renderLogoToCanvas(
   if (spec.innerRounded) {
     const rad = Math.min(dw, dh) * 0.12;
     ctx.beginPath();
-    ctx.roundRect(dx, dy, dw, dh, rad);
+    if (typeof ctx.roundRect === 'function') {
+      ctx.roundRect(dx, dy, dw, dh, rad);
+    } else {
+      ctx.moveTo(dx + rad, dy);
+      ctx.arcTo(dx + dw, dy, dx + dw, dy + dh, rad);
+      ctx.arcTo(dx + dw, dy + dh, dx, dy + dh, rad);
+      ctx.arcTo(dx, dy + dh, dx, dy, rad);
+      ctx.arcTo(dx, dy, dx + dw, dy, rad);
+      ctx.closePath();
+    }
     ctx.clip();
   }
   ctx.drawImage(img, dx, dy, dw, dh);

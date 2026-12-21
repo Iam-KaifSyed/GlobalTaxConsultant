@@ -429,6 +429,10 @@ export default function BusinessEmpireScene({
     logoPool?.dispose();
   }, [logoPool]);
 
+  useEffect(() => () => {
+    billboardRegistry.dispose();
+  }, [billboardRegistry]);
+
   useEffect(() => {
     if (appliedThemeIdRef.current === theme.id) return;
     appliedThemeIdRef.current = theme.id;

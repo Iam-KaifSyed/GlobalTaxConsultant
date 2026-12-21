@@ -14,6 +14,7 @@ interface Props {
   noindex?: boolean;
   ogType?: string;
   darkBody?: boolean;
+  preloadHeroFont?: boolean;
   structuredData?: Record<string, unknown> | Record<string, unknown>[];
 }
 
@@ -24,6 +25,7 @@ const {
   noindex = false,
   ogType = 'website',
   darkBody = false,
+  preloadHeroFont = false,
   structuredData,
 } = Astro.props;
 
@@ -82,9 +84,13 @@ const themeBootMap = Object.fromEntries(
     <meta name="twitter:image" content={new URL(siteSeo.ogImage, siteUrl).href} />
     <meta name="twitter:image:alt" content="Global Tax Consultant — Business Registration, Licences & Tax Consultant in Hyderabad" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="preload" as="font" type="font/woff2" href="/fonts/libre-baskerville-latin-700-normal.woff2" media="(max-width: 1023px)" crossorigin />
-    <link rel="preload" as="font" type="font/woff2" href="/fonts/libre-baskerville-latin-400-normal.woff2" media="(max-width: 1023px)" crossorigin />
-    <link rel="preload" as="font" type="font/woff2" href="/fonts/libre-baskerville-latin-400-italic.woff2" media="(max-width: 1023px)" crossorigin />
+    {preloadHeroFont && (
+      <>
+        <link rel="preload" as="font" type="font/woff2" href="/fonts/libre-baskerville-latin-700-normal.woff2" media="(max-width: 1023px)" crossorigin />
+        <link rel="preload" as="font" type="font/woff2" href="/fonts/libre-baskerville-latin-400-normal.woff2" media="(max-width: 1023px)" crossorigin />
+        <link rel="preload" as="font" type="font/woff2" href="/fonts/libre-baskerville-latin-400-italic.woff2" media="(max-width: 1023px)" crossorigin />
+      </>
+    )}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import type { SceneAccentTokens } from '../../lib/config/themes';
 import type { NormalizedModelMetrics } from './modelBounds';
@@ -85,6 +85,13 @@ interface BillboardNodeHandle {
 
 export interface StageBillboardRegistry {
   setStageHandle: (stageIdx: number, nodes: BillboardNodeHandle[]) => void;
+  getPanelGeos: (width: number, height: number) => {
+    rimGeo: THREE.BufferGeometry;
+    bodyGeo: THREE.BufferGeometry;
+    planeGeo: THREE.BufferGeometry;
+  };
+  getPlaneGeo: (width: number, height: number) => THREE.BufferGeometry;
+  dispose: () => void;
   update: (
     stageIdx: number,
     stageGroup: THREE.Group | null,
@@ -105,11 +112,64 @@ const _tiltEuler = new THREE.Euler();
 
 export function createStageBillboardRegistry(): StageBillboardRegistry {
   const stageNodes = new Map<number, BillboardNodeHandle[]>();
+  const panelGeoCache = new Map<
+    string,
+    { rimGeo: THREE.BufferGeometry; bodyGeo: THREE.BufferGeometry; planeGeo: THREE.BufferGeometry }
+  >();
+  const planeGeoCache = new Map<string, THREE.BufferGeometry>();
+
+  const getPlaneGeo = (width: number, height: number) => {
+    const key = `${width}x${height}`;
+    let geo = planeGeoCache.get(key);
+    if (!geo) {
+      geo = new THREE.PlaneGeometry(width, height);
+      planeGeoCache.set(key, geo);
+    }
+    return geo;
+  };
 
   return {
     setStageHandle(stageIdx, nodes) {
       if (nodes.length === 0) stageNodes.delete(stageIdx);
       else stageNodes.set(stageIdx, nodes);
+    },
+    getPanelGeos(width, height) {
+      const key = `${width}x${height}`;
+      let cached = panelGeoCache.get(key);
+      if (!cached) {
+        const cornerR = Math.min(width, height) * 0.15;
+        const rimGeo = createRoundedBoxGeo(
+          width + 0.022,
+          height + 0.022,
+          0.013,
+          cornerR + 0.007,
+          0.003,
+          2,
+          8,
+        );
+        const bodyGeo = createRoundedBoxGeo(
+          width,
+          height,
+          0.017,
+          cornerR,
+          0.003,
+          2,
+          8,
+        );
+        cached = { rimGeo, bodyGeo, planeGeo: getPlaneGeo(width, height) };
+        panelGeoCache.set(key, cached);
+      }
+      return cached;
+    },
+    getPlaneGeo,
+    dispose() {
+      panelGeoCache.forEach(({ rimGeo, bodyGeo }) => {
+        rimGeo.dispose();
+        bodyGeo.dispose();
+      });
+      panelGeoCache.clear();
+      planeGeoCache.forEach((geo) => geo.dispose());
+      planeGeoCache.clear();
     },
     update(stageIdx, stageGroup, t, dt, camera, isAnimated, motionScale, metrics, logoPool) {
       if (stageIdx < 0 || stageIdx > 6 || !stageGroup || !logoPool) return;
@@ -190,43 +250,6 @@ export function createStageBillboardRegistry(): StageBillboardRegistry {
   };
 }
 
-/** Shared geometry cache keyed by rounded panel dimensions to avoid duplicate allocations */
-function usePanelGeometries(keys: readonly ServiceLogoKey[]) {
-  return useMemo(() => {
-    const map = new Map<
-      string,
-      { rimGeo: THREE.BufferGeometry; bodyGeo: THREE.BufferGeometry; cornerR: number }
-    >();
-    keys.forEach((k) => {
-      const spec = SERVICE_LOGO_SPECS[k];
-      if (spec.presentation !== 'rounded-white') return;
-      const dimKey = `${spec.width}x${spec.height}`;
-      if (map.has(dimKey)) return;
-      const cornerR = Math.min(spec.width, spec.height) * 0.15;
-      const rimGeo = createRoundedBoxGeo(
-        spec.width + 0.022,
-        spec.height + 0.022,
-        0.013,
-        cornerR + 0.007,
-        0.003,
-        2,
-        8,
-      );
-      const bodyGeo = createRoundedBoxGeo(
-        spec.width,
-        spec.height,
-        0.017,
-        cornerR,
-        0.003,
-        2,
-        8,
-      );
-      map.set(dimKey, { rimGeo, bodyGeo, cornerR });
-    });
-    return map;
-  }, [keys]);
-}
-
 export function StageLogoBillboards({
   stageIdx,
   logoPool,
@@ -239,17 +262,7 @@ export function StageLogoBillboards({
   registry: StageBillboardRegistry;
 }) {
   const keys = JOURNEY_STAGE_LOGOS[stageIdx] ?? [];
-  const geoMap = usePanelGeometries(keys);
   const handlesRef = useRef<BillboardNodeHandle[]>([]);
-
-  useEffect(() => {
-    return () => {
-      geoMap.forEach(({ rimGeo, bodyGeo }) => {
-        rimGeo.dispose();
-        bodyGeo.dispose();
-      });
-    };
-  }, [geoMap]);
 
   useEffect(() => {
     registry.setStageHandle(stageIdx, handlesRef.current);
@@ -265,8 +278,11 @@ export function StageLogoBillboards({
       {keys.map((key, idx) => {
         const spec = SERVICE_LOGO_SPECS[key];
         const texEntry = logoPool.get(key);
-        const dimKey = `${spec.width}x${spec.height}`;
-        const panelGeos = geoMap.get(dimKey);
+        const panelGeos =
+          spec.presentation === 'rounded-white'
+            ? registry.getPanelGeos(spec.width, spec.height)
+            : null;
+        const planeGeo = panelGeos?.planeGeo ?? registry.getPlaneGeo(spec.width, spec.height);
 
         if (!handlesRef.current[idx] || handlesRef.current[idx].key !== key) {
           handlesRef.current[idx] = {
@@ -324,8 +340,7 @@ export function StageLogoBillboards({
                     />
                   </mesh>
                   {/* Front logo artwork plane */}
-                  <mesh position={[0, 0, 0.01]}>
-                    <planeGeometry args={[spec.width, spec.height]} />
+                  <mesh geometry={planeGeo} position={[0, 0, 0.01]}>
                     <meshBasicMaterial
                       ref={(m) => {
                         handle.logoMat = m;
@@ -341,8 +356,7 @@ export function StageLogoBillboards({
                 </>
               ) : (
                 /* Clean transparent-edge floating emblem */
-                <mesh>
-                  <planeGeometry args={[spec.width, spec.height]} />
+                <mesh geometry={planeGeo}>
                   <meshBasicMaterial
                     ref={(m) => {
                       handle.logoMat = m;

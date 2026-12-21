@@ -51,15 +51,22 @@ function makeCanvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingCo
   return [c, c.getContext('2d')!];
 }
 
+const paperTileCache = new Map<number, HTMLCanvasElement>();
+
 function createPaperGrainPattern(ctx: CanvasRenderingContext2D, alpha = 0.04): CanvasPattern | null {
-  const tile = 128;
-  const [gCan, gCtx] = makeCanvas(tile, tile);
-  for (let i = 0; i < 140; i++) {
-    const x = (i * 7919) % tile;
-    const y = (i * 6271) % tile;
-    const len = 1 + ((i * 17) % 3);
-    gCtx.fillStyle = i % 2 === 0 ? `rgba(120, 98, 66, ${alpha})` : `rgba(255, 255, 255, ${alpha * 1.4})`;
-    gCtx.fillRect(x, y, len, 1);
+  let gCan = paperTileCache.get(alpha);
+  if (!gCan) {
+    const tile = 128;
+    const [can, gCtx] = makeCanvas(tile, tile);
+    for (let i = 0; i < 140; i++) {
+      const x = (i * 7919) % tile;
+      const y = (i * 6271) % tile;
+      const len = 1 + ((i * 17) % 3);
+      gCtx.fillStyle = i % 2 === 0 ? `rgba(120, 98, 66, ${alpha})` : `rgba(255, 255, 255, ${alpha * 1.4})`;
+      gCtx.fillRect(x, y, len, 1);
+    }
+    gCan = can;
+    paperTileCache.set(alpha, gCan);
   }
   return ctx.createPattern(gCan, 'repeat');
 }
@@ -234,6 +241,17 @@ export function createEmpireTextures(
   const facadeSize = res === 'hd' ? 512 : 256;
   const facadeS = facadeSize / 1024;
   const anisoMain = res === 'hd' ? 4 : 2;
+  const lazyCreated: THREE.CanvasTexture[] = [];
+  const lazyTex = (build: () => THREE.CanvasTexture): (() => THREE.CanvasTexture) => {
+    let cached: THREE.CanvasTexture | null = null;
+    return () => {
+      if (!cached) {
+        cached = build();
+        lazyCreated.push(cached);
+      }
+      return cached;
+    };
+  };
 
   // ---------------------------------------------------------------------------
   // 1. Architectural Curtain-Wall Glass Facade (Smoked Low-Iron Glass & Anodized Mullions)
@@ -365,83 +383,95 @@ export function createEmpireTextures(
   metalBrushRoughness.wrapT = THREE.RepeatWrapping;
 
   // ---------------------------------------------------------------------------
-  // 1C. Natural Walnut Lacquer Wood Grain Texture (Executive Stamp Handle)
+  // 1C. Natural Walnut Lacquer Wood Grain Texture (Journey Stages 01 & 03)
   // ---------------------------------------------------------------------------
-  const [wdCan, wdCtx] = makeCanvas(256, 256);
-  const wdGrad = wdCtx.createLinearGradient(0, 0, 256, 0);
-  wdGrad.addColorStop(0, '#362116');
-  wdGrad.addColorStop(0.5, '#4A2E1F');
-  wdGrad.addColorStop(1, '#2B1910');
-  wdCtx.fillStyle = wdGrad;
-  wdCtx.fillRect(0, 0, 256, 256);
-  for (let i = 0; i < 64; i++) {
-    const x = (i * 4.1) % 256;
-    wdCtx.strokeStyle = i % 2 === 0 ? 'rgba(24, 12, 7, 0.35)' : 'rgba(110, 72, 48, 0.22)';
-    wdCtx.lineWidth = 1 + (i % 3);
-    wdCtx.beginPath();
-    wdCtx.moveTo(x, 0);
-    wdCtx.bezierCurveTo(x + 6, 85, x - 6, 170, x + 2, 256);
-    wdCtx.stroke();
-  }
-  const woodGrainMap = new THREE.CanvasTexture(wdCan);
-  woodGrainMap.wrapS = THREE.RepeatWrapping;
-  woodGrainMap.wrapT = THREE.RepeatWrapping;
-  woodGrainMap.colorSpace = THREE.SRGBColorSpace;
+  const getWoodGrainMap = lazyTex(() => {
+    const [wdCan, wdCtx] = makeCanvas(256, 256);
+    const wdGrad = wdCtx.createLinearGradient(0, 0, 256, 0);
+    wdGrad.addColorStop(0, '#362116');
+    wdGrad.addColorStop(0.5, '#4A2E1F');
+    wdGrad.addColorStop(1, '#2B1910');
+    wdCtx.fillStyle = wdGrad;
+    wdCtx.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 64; i++) {
+      const x = (i * 4.1) % 256;
+      wdCtx.strokeStyle = i % 2 === 0 ? 'rgba(24, 12, 7, 0.35)' : 'rgba(110, 72, 48, 0.22)';
+      wdCtx.lineWidth = 1 + (i % 3);
+      wdCtx.beginPath();
+      wdCtx.moveTo(x, 0);
+      wdCtx.bezierCurveTo(x + 6, 85, x - 6, 170, x + 2, 256);
+      wdCtx.stroke();
+    }
+    const tex = new THREE.CanvasTexture(wdCan);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  });
 
   // ---------------------------------------------------------------------------
   // 1C-2. Rich Dark Polished Hardwood Platform Texture (Stage 01 Plinth)
   // ---------------------------------------------------------------------------
-  const [dwCan, dwCtx] = makeCanvas(512, 512);
-  const dwGrad = dwCtx.createLinearGradient(0, 0, 512, 512);
-  dwGrad.addColorStop(0, '#4A2B1A');
-  dwGrad.addColorStop(0.5, '#3B2113');
-  dwGrad.addColorStop(1, '#2D180D');
-  dwCtx.fillStyle = dwGrad;
-  dwCtx.fillRect(0, 0, 512, 512);
-  for (let i = 0; i < 96; i++) {
-    const y = (i * 5.4) % 512;
-    dwCtx.strokeStyle = i % 3 === 0 ? 'rgba(28, 13, 6, 0.36)' : 'rgba(128, 82, 48, 0.2)';
-    dwCtx.lineWidth = 1 + (i % 3);
-    dwCtx.beginPath();
-    dwCtx.moveTo(0, y);
-    dwCtx.bezierCurveTo(170, y + 4, 340, y - 4, 512, y + 1);
-    dwCtx.stroke();
-  }
-  const darkWoodPlatformMap = new THREE.CanvasTexture(dwCan);
-  darkWoodPlatformMap.wrapS = THREE.RepeatWrapping;
-  darkWoodPlatformMap.wrapT = THREE.RepeatWrapping;
-  darkWoodPlatformMap.colorSpace = THREE.SRGBColorSpace;
-  darkWoodPlatformMap.anisotropy = anisoMain;
+  const getDarkWoodPlatformMap = lazyTex(() => {
+    const [dwCan, dwCtx] = makeCanvas(512, 512);
+    const dwGrad = dwCtx.createLinearGradient(0, 0, 512, 512);
+    dwGrad.addColorStop(0, '#4A2B1A');
+    dwGrad.addColorStop(0.5, '#3B2113');
+    dwGrad.addColorStop(1, '#2D180D');
+    dwCtx.fillStyle = dwGrad;
+    dwCtx.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 96; i++) {
+      const y = (i * 5.4) % 512;
+      dwCtx.strokeStyle = i % 3 === 0 ? 'rgba(28, 13, 6, 0.36)' : 'rgba(128, 82, 48, 0.2)';
+      dwCtx.lineWidth = 1 + (i % 3);
+      dwCtx.beginPath();
+      dwCtx.moveTo(0, y);
+      dwCtx.bezierCurveTo(170, y + 4, 340, y - 4, 512, y + 1);
+      dwCtx.stroke();
+    }
+    const tex = new THREE.CanvasTexture(dwCan);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = anisoMain;
+    return tex;
+  });
 
   // ---------------------------------------------------------------------------
-  // 1E. Corrugated Shipping Container Bump Texture (Stage 05)
+  // 1E. Corrugated Shipping Container Bump Texture (Stage 04/05)
   // ---------------------------------------------------------------------------
-  const [cb2Can, cb2Ctx] = makeCanvas(256, 128);
-  for (let x = 0; x < 256; x++) {
-    const wave = Math.sin((x / 256) * Math.PI * 2 * 12) * 0.5 + 0.5;
-    const v = Math.round(45 + wave * 185);
-    cb2Ctx.fillStyle = `rgb(${v},${v},${v})`;
-    cb2Ctx.fillRect(x, 0, 1, 128);
-  }
-  const containerCorrugationBump = new THREE.CanvasTexture(cb2Can);
-  containerCorrugationBump.wrapS = THREE.RepeatWrapping;
-  containerCorrugationBump.wrapT = THREE.RepeatWrapping;
+  const getContainerCorrugationBump = lazyTex(() => {
+    const [cb2Can, cb2Ctx] = makeCanvas(256, 128);
+    for (let x = 0; x < 256; x++) {
+      const wave = Math.sin((x / 256) * Math.PI * 2 * 12) * 0.5 + 0.5;
+      const v = Math.round(45 + wave * 185);
+      cb2Ctx.fillStyle = `rgb(${v},${v},${v})`;
+      cb2Ctx.fillRect(x, 0, 1, 128);
+    }
+    const tex = new THREE.CanvasTexture(cb2Can);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    return tex;
+  });
 
   // ---------------------------------------------------------------------------
-  // 2. Illustrative Cotton-Paper Corporate Charter Certificate (Realistic Paper)
+  // 2. Illustrative Cotton-Paper Corporate Charter Certificate (Stage 01)
   // ---------------------------------------------------------------------------
   const certW = size;
   const certH = Math.round(size * 1.25);
-  const [cbCan, cbCtx] = makeCanvas(certW, certH);
-  cbCtx.fillStyle = '#808080';
-  cbCtx.fillRect(0, 0, certW, certH);
-  drawPaperGrain(cbCtx, certW, certH, 0.14);
-  const m1 = 44 * s;
-  cbCtx.strokeStyle = '#D0D0D0';
-  cbCtx.lineWidth = 4 * s;
-  cbCtx.strokeRect(m1, m1, certW - m1 * 2, certH - m1 * 2);
-  const certificateBump = new THREE.CanvasTexture(cbCan);
-  certificateBump.anisotropy = 2;
+  const getCertificateBump = lazyTex(() => {
+    const [cbCan, cbCtx] = makeCanvas(certW, certH);
+    cbCtx.fillStyle = '#808080';
+    cbCtx.fillRect(0, 0, certW, certH);
+    drawPaperGrain(cbCtx, certW, certH, 0.14);
+    const m1 = 44 * s;
+    cbCtx.strokeStyle = '#D0D0D0';
+    cbCtx.lineWidth = 4 * s;
+    cbCtx.strokeRect(m1, m1, certW - m1 * 2, certH - m1 * 2);
+    const tex = new THREE.CanvasTexture(cbCan);
+    tex.anisotropy = 2;
+    return tex;
+  });
 
   // Clean repeating cotton-rag paper fiber bump texture (no charter border embossing)
   const pfSize = 256;
@@ -788,54 +818,56 @@ export function createEmpireTextures(
   // ---------------------------------------------------------------------------
   // 5B. Bright Frosted-White Analytics & Growth Card Texture (Stage 07)
   // ---------------------------------------------------------------------------
-  const dcW = Math.round(460 * s);
-  const dcH = Math.round(280 * s);
-  const [dcCan, dcCtx] = makeCanvas(dcW, dcH);
-  const dcGrad = dcCtx.createLinearGradient(0, 0, dcW, dcH);
-  dcGrad.addColorStop(0, '#FFFFFF');
-  dcGrad.addColorStop(1, '#F1F5F9');
-  dcCtx.fillStyle = dcGrad;
-  dcCtx.fillRect(0, 0, dcW, dcH);
-  dcCtx.strokeStyle = '#CBD5E1';
-  dcCtx.lineWidth = Math.max(2, 3 * s);
-  dcCtx.strokeRect(4 * s, 4 * s, dcW - 8 * s, dcH - 8 * s);
+  const getDigitalCardMap = lazyTex(() => {
+    const dcW = Math.round(460 * s);
+    const dcH = Math.round(280 * s);
+    const [dcCan, dcCtx] = makeCanvas(dcW, dcH);
+    const dcGrad = dcCtx.createLinearGradient(0, 0, dcW, dcH);
+    dcGrad.addColorStop(0, '#FFFFFF');
+    dcGrad.addColorStop(1, '#F1F5F9');
+    dcCtx.fillStyle = dcGrad;
+    dcCtx.fillRect(0, 0, dcW, dcH);
+    dcCtx.strokeStyle = '#CBD5E1';
+    dcCtx.lineWidth = Math.max(2, 3 * s);
+    dcCtx.strokeRect(4 * s, 4 * s, dcW - 8 * s, dcH - 8 * s);
 
-  dcCtx.fillStyle = '#EFF6FF';
-  dcCtx.fillRect(14 * s, 14 * s, dcW - 28 * s, 48 * s);
-  dcCtx.fillStyle = '#1D4ED8';
-  dcCtx.font = `800 ${Math.round(16 * s)}px monospace`;
-  dcCtx.textAlign = 'left';
-  dcCtx.fillText('ANALYTICS • ILLUSTRATIVE', 26 * s, 44 * s);
+    dcCtx.fillStyle = '#EFF6FF';
+    dcCtx.fillRect(14 * s, 14 * s, dcW - 28 * s, 48 * s);
+    dcCtx.fillStyle = '#1D4ED8';
+    dcCtx.font = `800 ${Math.round(16 * s)}px monospace`;
+    dcCtx.textAlign = 'left';
+    dcCtx.fillText('ANALYTICS • ILLUSTRATIVE', 26 * s, 44 * s);
 
-  // Subtle horizontal chart gridlines on right side for 3D animated bars
-  for (let g = 0; g < 4; g++) {
-    const gy = (96 + g * 44) * s;
-    dcCtx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
-    dcCtx.lineWidth = Math.max(1, 1.5 * s);
-    dcCtx.beginPath();
-    dcCtx.moveTo(220 * s, gy);
-    dcCtx.lineTo(dcW - 26 * s, gy);
-    dcCtx.stroke();
-  }
+    for (let g = 0; g < 4; g++) {
+      const gy = (96 + g * 44) * s;
+      dcCtx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+      dcCtx.lineWidth = Math.max(1, 1.5 * s);
+      dcCtx.beginPath();
+      dcCtx.moveTo(220 * s, gy);
+      dcCtx.lineTo(dcW - 26 * s, gy);
+      dcCtx.stroke();
+    }
 
-  dcCtx.fillStyle = '#0F172A';
-  dcCtx.font = `800 ${Math.round(30 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
-  dcCtx.fillText('Growth', 26 * s, 112 * s);
-  dcCtx.fillText('Trends', 26 * s, 148 * s);
-  dcCtx.fillStyle = '#64748B';
-  dcCtx.font = `600 ${Math.round(14.5 * s)}px monospace`;
-  dcCtx.fillText('SEO • CORE VITALS', 26 * s, 184 * s);
+    dcCtx.fillStyle = '#0F172A';
+    dcCtx.font = `800 ${Math.round(30 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
+    dcCtx.fillText('Growth', 26 * s, 112 * s);
+    dcCtx.fillText('Trends', 26 * s, 148 * s);
+    dcCtx.fillStyle = '#64748B';
+    dcCtx.font = `600 ${Math.round(14.5 * s)}px monospace`;
+    dcCtx.fillText('SEO • CORE VITALS', 26 * s, 184 * s);
 
-  dcCtx.fillStyle = '#16B864';
-  drawRoundRect(dcCtx, 26 * s, 208 * s, 168 * s, 40 * s, 10 * s);
-  dcCtx.fill();
-  dcCtx.fillStyle = '#FFFFFF';
-  dcCtx.font = `800 ${Math.round(15 * s)}px monospace`;
-  dcCtx.fillText('SSL & MOBILE OK', 42 * s, 233 * s);
+    dcCtx.fillStyle = '#16B864';
+    drawRoundRect(dcCtx, 26 * s, 208 * s, 168 * s, 40 * s, 10 * s);
+    dcCtx.fill();
+    dcCtx.fillStyle = '#FFFFFF';
+    dcCtx.font = `800 ${Math.round(15 * s)}px monospace`;
+    dcCtx.fillText('SSL & MOBILE OK', 42 * s, 233 * s);
 
-  const digitalCardMap = new THREE.CanvasTexture(dcCan);
-  digitalCardMap.colorSpace = THREE.SRGBColorSpace;
-  digitalCardMap.anisotropy = 2;
+    const tex = new THREE.CanvasTexture(dcCan);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 2;
+    return tex;
+  });
 
   // ---------------------------------------------------------------------------
   // 6. Companion Bright Mobile Website Screen Texture (Scrollable)
@@ -948,7 +980,7 @@ export function createEmpireTextures(
   };
 
   // WhatsApp (#25D366)
-  const whatsappIconMap = makeIconTex('#2CE574', '#1EB854', (ctx, sz) => {
+  const getWhatsappIconMap = lazyTex(() => makeIconTex('#2CE574', '#1EB854', (ctx, sz) => {
     const c = sz * 0.5;
     ctx.strokeStyle = '#FFFFFF';
     ctx.lineWidth = Math.max(4, 13 * s);
@@ -968,10 +1000,10 @@ export function createEmpireTextures(
     ctx.beginPath();
     ctx.arc(c * 1.08, c * 0.88, sz * 0.14, 0.55 * Math.PI, 1.18 * Math.PI);
     ctx.stroke();
-  });
+  }));
 
   // HTML5 (#E34F26)
-  const html5IconMap = makeIconTex('#F06529', '#D6411B', (ctx, sz) => {
+  const getHtml5IconMap = lazyTex(() => makeIconTex('#F06529', '#D6411B', (ctx, sz) => {
     ctx.fillStyle = '#FFFFFF';
     ctx.textAlign = 'center';
     ctx.font = `800 ${Math.round(24 * s)}px monospace`;
@@ -987,10 +1019,10 @@ export function createEmpireTextures(
     ctx.fillStyle = '#E34F26';
     ctx.font = `900 ${Math.round(62 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
     ctx.fillText('5', sz * 0.5, sz * 0.74);
-  });
+  }));
 
   // CSS3 (#1572B6)
-  const css3IconMap = makeIconTex('#2989D8', '#1572B6', (ctx, sz) => {
+  const getCss3IconMap = lazyTex(() => makeIconTex('#2989D8', '#1572B6', (ctx, sz) => {
     ctx.fillStyle = '#FFFFFF';
     ctx.textAlign = 'center';
     ctx.font = `800 ${Math.round(24 * s)}px monospace`;
@@ -1006,18 +1038,18 @@ export function createEmpireTextures(
     ctx.fillStyle = '#1572B6';
     ctx.font = `900 ${Math.round(62 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
     ctx.fillText('3', sz * 0.5, sz * 0.74);
-  });
+  }));
 
   // JavaScript (#F7DF1E)
-  const jsIconMap = makeIconTex('#FBE63B', '#ECCE14', (ctx, sz) => {
+  const getJsIconMap = lazyTex(() => makeIconTex('#FBE63B', '#ECCE14', (ctx, sz) => {
     ctx.fillStyle = '#1E242B';
     ctx.textAlign = 'right';
     ctx.font = `900 ${Math.round(78 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
     ctx.fillText('JS', sz * 0.84, sz * 0.8);
-  });
+  }));
 
   // SEO (#0EA5E9)
-  const seoIconMap = makeIconTex('#38BDF8', '#0284C7', (ctx, sz) => {
+  const getSeoIconMap = lazyTex(() => makeIconTex('#38BDF8', '#0284C7', (ctx, sz) => {
     ctx.strokeStyle = '#FFFFFF';
     ctx.lineWidth = Math.max(3, 10 * s);
     ctx.beginPath();
@@ -1032,10 +1064,10 @@ export function createEmpireTextures(
     ctx.textAlign = 'center';
     ctx.font = `900 ${Math.round(30 * s)}px monospace`;
     ctx.fillText('SEO', sz * 0.5, sz * 0.86);
-  });
+  }));
 
   // Analytics (#F59E0B)
-  const analyticsIconMap = makeIconTex('#FBBF24', '#EA580C', (ctx, sz) => {
+  const getAnalyticsIconMap = lazyTex(() => makeIconTex('#FBBF24', '#EA580C', (ctx, sz) => {
     ctx.fillStyle = '#FFFFFF';
     [
       [0.24, 0.56, 0.14, 0.24],
@@ -1048,128 +1080,132 @@ export function createEmpireTextures(
     ctx.beginPath();
     ctx.arc(sz * 0.31, sz * 0.42, sz * 0.045, 0, Math.PI * 2);
     ctx.fill();
-  });
+  }));
 
   // ---------------------------------------------------------------------------
   // 6B. Deep Teal & Gold Registered Office Signboard Texture (Stage 01)
   // ---------------------------------------------------------------------------
-  const signW = Math.round(640 * s);
-  const signH = Math.round(180 * s);
-  const [sgCan, sgCtx] = makeCanvas(signW, signH);
-  const sgGrad = sgCtx.createLinearGradient(0, 0, 0, signH);
-  sgGrad.addColorStop(0, '#0E4852');
-  sgGrad.addColorStop(0.55, '#0A373F');
-  sgGrad.addColorStop(1, '#072930');
-  sgCtx.fillStyle = sgGrad;
-  sgCtx.fillRect(0, 0, signW, signH);
+  const getStorefrontSignMap = lazyTex(() => {
+    const signW = Math.round(640 * s);
+    const signH = Math.round(180 * s);
+    const [sgCan, sgCtx] = makeCanvas(signW, signH);
+    const sgGrad = sgCtx.createLinearGradient(0, 0, 0, signH);
+    sgGrad.addColorStop(0, '#0E4852');
+    sgGrad.addColorStop(0.55, '#0A373F');
+    sgGrad.addColorStop(1, '#072930');
+    sgCtx.fillStyle = sgGrad;
+    sgCtx.fillRect(0, 0, signW, signH);
 
-  // Subtle metallic gold double border trim + corner rosettes
-  sgCtx.strokeStyle = '#D9B566';
-  sgCtx.lineWidth = Math.max(2, 4.5 * s);
-  sgCtx.strokeRect(10 * s, 10 * s, signW - 20 * s, signH - 20 * s);
-  sgCtx.strokeStyle = 'rgba(240, 211, 142, 0.45)';
-  sgCtx.lineWidth = Math.max(1, 1.8 * s);
-  sgCtx.strokeRect(18 * s, 18 * s, signW - 36 * s, signH - 36 * s);
+    sgCtx.strokeStyle = '#D9B566';
+    sgCtx.lineWidth = Math.max(2, 4.5 * s);
+    sgCtx.strokeRect(10 * s, 10 * s, signW - 20 * s, signH - 20 * s);
+    sgCtx.strokeStyle = 'rgba(240, 211, 142, 0.45)';
+    sgCtx.lineWidth = Math.max(1, 1.8 * s);
+    sgCtx.strokeRect(18 * s, 18 * s, signW - 36 * s, signH - 36 * s);
 
-  [
-    [22 * s, 22 * s],
-    [signW - 22 * s, 22 * s],
-    [22 * s, signH - 22 * s],
-    [signW - 22 * s, signH - 22 * s],
-  ].forEach(([rx, ry]) => {
-    sgCtx.fillStyle = '#F0D38E';
-    sgCtx.beginPath();
-    sgCtx.arc(rx, ry, 4.5 * s, 0, Math.PI * 2);
-    sgCtx.fill();
+    [
+      [22 * s, 22 * s],
+      [signW - 22 * s, 22 * s],
+      [22 * s, signH - 22 * s],
+      [signW - 22 * s, signH - 22 * s],
+    ].forEach(([rx, ry]) => {
+      sgCtx.fillStyle = '#F0D38E';
+      sgCtx.beginPath();
+      sgCtx.arc(rx, ry, 4.5 * s, 0, Math.PI * 2);
+      sgCtx.fill();
+    });
+
+    sgCtx.fillStyle = '#F5DCA0';
+    sgCtx.textAlign = 'center';
+    sgCtx.font = `700 ${Math.round(37 * s)}px Georgia, "Times New Roman", serif`;
+    sgCtx.fillText('REGISTERED OFFICE', signW * 0.5, 84 * s);
+
+    sgCtx.fillStyle = '#DEC07C';
+    sgCtx.font = `600 ${Math.round(16 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
+    sgCtx.fillText('COMPANY  •  LLP  •  FIRM  •  MSME', signW * 0.5, 128 * s);
+    const tex = new THREE.CanvasTexture(sgCan);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = anisoMain;
+    return tex;
   });
-
-  sgCtx.fillStyle = '#F5DCA0';
-  sgCtx.textAlign = 'center';
-  sgCtx.font = `700 ${Math.round(37 * s)}px Georgia, "Times New Roman", serif`;
-  sgCtx.fillText('REGISTERED OFFICE', signW * 0.5, 84 * s);
-
-  sgCtx.fillStyle = '#DEC07C';
-  sgCtx.font = `600 ${Math.round(16 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
-  sgCtx.fillText('COMPANY  •  LLP  •  FIRM  •  MSME', signW * 0.5, 128 * s);
-  const storefrontSignMap = new THREE.CanvasTexture(sgCan);
-  storefrontSignMap.colorSpace = THREE.SRGBColorSpace;
-  storefrontSignMap.anisotropy = anisoMain;
 
   // ---------------------------------------------------------------------------
   // 6B-2. Stage 01 Ivory Incorporation Certificate Texture (Gold Frame + Ivory Paper)
   // ---------------------------------------------------------------------------
-  const rcW = Math.round(512 * s);
-  const rcH = Math.round(640 * s);
-  const [rcCan, rcCtx] = makeCanvas(rcW, rcH);
-  const rcPaper = rcCtx.createLinearGradient(0, 0, rcW, rcH);
-  rcPaper.addColorStop(0, '#FCF8EE');
-  rcPaper.addColorStop(0.5, '#F8F1E1');
-  rcPaper.addColorStop(1, '#EFE5CE');
-  rcCtx.fillStyle = rcPaper;
-  rcCtx.fillRect(0, 0, rcW, rcH);
-  drawPaperGrain(rcCtx, rcW, rcH, 0.045);
+  const getRegOfficeCertMap = lazyTex(() => {
+    const rcW = Math.round(512 * s);
+    const rcH = Math.round(640 * s);
+    const [rcCan, rcCtx] = makeCanvas(rcW, rcH);
+    const rcPaper = rcCtx.createLinearGradient(0, 0, rcW, rcH);
+    rcPaper.addColorStop(0, '#FCF8EE');
+    rcPaper.addColorStop(0.5, '#F8F1E1');
+    rcPaper.addColorStop(1, '#EFE5CE');
+    rcCtx.fillStyle = rcPaper;
+    rcCtx.fillRect(0, 0, rcW, rcH);
+    drawPaperGrain(rcCtx, rcW, rcH, 0.045);
 
-  rcCtx.strokeStyle = '#C9A252';
-  rcCtx.lineWidth = 6 * s;
-  rcCtx.strokeRect(20 * s, 20 * s, rcW - 40 * s, rcH - 40 * s);
-  rcCtx.strokeStyle = '#0F454E';
-  rcCtx.lineWidth = 2 * s;
-  rcCtx.strokeRect(32 * s, 32 * s, rcW - 64 * s, rcH - 64 * s);
+    rcCtx.strokeStyle = '#C9A252';
+    rcCtx.lineWidth = 6 * s;
+    rcCtx.strokeRect(20 * s, 20 * s, rcW - 40 * s, rcH - 40 * s);
+    rcCtx.strokeStyle = '#0F454E';
+    rcCtx.lineWidth = 2 * s;
+    rcCtx.strokeRect(32 * s, 32 * s, rcW - 64 * s, rcH - 64 * s);
 
-  rcCtx.textAlign = 'center';
-  rcCtx.fillStyle = '#0D3E46';
-  rcCtx.font = `700 ${Math.round(16 * s)}px monospace`;
-  rcCtx.fillText('INCORPORATION CHARTER', rcW * 0.5, 86 * s);
+    rcCtx.textAlign = 'center';
+    rcCtx.fillStyle = '#0D3E46';
+    rcCtx.font = `700 ${Math.round(16 * s)}px monospace`;
+    rcCtx.fillText('INCORPORATION CHARTER', rcW * 0.5, 86 * s);
 
-  rcCtx.fillStyle = '#3B2314';
-  rcCtx.font = `700 ${Math.round(32 * s)}px Georgia, serif`;
-  rcCtx.fillText('CERTIFICATE', rcW * 0.5, 142 * s);
-  rcCtx.font = `italic 600 ${Math.round(22 * s)}px Georgia, serif`;
-  rcCtx.fillStyle = '#7A561E';
-  rcCtx.fillText('of Registration', rcW * 0.5, 178 * s);
+    rcCtx.fillStyle = '#3B2314';
+    rcCtx.font = `700 ${Math.round(32 * s)}px Georgia, serif`;
+    rcCtx.fillText('CERTIFICATE', rcW * 0.5, 142 * s);
+    rcCtx.font = `italic 600 ${Math.round(22 * s)}px Georgia, serif`;
+    rcCtx.fillStyle = '#7A561E';
+    rcCtx.fillText('of Registration', rcW * 0.5, 178 * s);
 
-  rcCtx.strokeStyle = '#C9A252';
-  rcCtx.lineWidth = 2 * s;
-  rcCtx.beginPath();
-  rcCtx.moveTo(rcW * 0.22, 204 * s);
-  rcCtx.lineTo(rcW * 0.78, 204 * s);
-  rcCtx.stroke();
+    rcCtx.strokeStyle = '#C9A252';
+    rcCtx.lineWidth = 2 * s;
+    rcCtx.beginPath();
+    rcCtx.moveTo(rcW * 0.22, 204 * s);
+    rcCtx.lineTo(rcW * 0.78, 204 * s);
+    rcCtx.stroke();
 
-  rcCtx.fillStyle = '#2B1E16';
-  rcCtx.font = `700 ${Math.round(21 * s)}px Georgia, serif`;
-  rcCtx.fillText('REGISTERED OFFICE', rcW * 0.5, 260 * s);
+    rcCtx.fillStyle = '#2B1E16';
+    rcCtx.font = `700 ${Math.round(21 * s)}px Georgia, serif`;
+    rcCtx.fillText('REGISTERED OFFICE', rcW * 0.5, 260 * s);
 
-  rcCtx.fillStyle = '#5C4B3E';
-  rcCtx.font = `500 ${Math.round(16 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
-  rcCtx.fillText('Company • Firm • MSME • Shop Act', rcW * 0.5, 298 * s);
+    rcCtx.fillStyle = '#5C4B3E';
+    rcCtx.font = `500 ${Math.round(16 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
+    rcCtx.fillText('Company • Firm • MSME • Shop Act', rcW * 0.5, 298 * s);
 
-  [356, 392, 428].forEach((ry, i) => {
-    rcCtx.fillStyle = 'rgba(59, 35, 20, 0.16)';
-    drawRoundRect(rcCtx, 74 * s, ry * s, (i === 2 ? 220 : 364) * s, 10 * s, 5 * s);
-    rcCtx.fill();
+    [356, 392, 428].forEach((ry, i) => {
+      rcCtx.fillStyle = 'rgba(59, 35, 20, 0.16)';
+      drawRoundRect(rcCtx, 74 * s, ry * s, (i === 2 ? 220 : 364) * s, 10 * s, 5 * s);
+      rcCtx.fill();
+    });
+
+    rcCtx.strokeStyle = '#3B2314';
+    rcCtx.lineWidth = 2.6 * s;
+    rcCtx.beginPath();
+    rcCtx.moveTo(76 * s, 534 * s);
+    rcCtx.bezierCurveTo(116 * s, 496 * s, 142 * s, 548 * s, 188 * s, 514 * s);
+    rcCtx.bezierCurveTo(212 * s, 496 * s, 232 * s, 536 * s, 268 * s, 520 * s);
+    rcCtx.stroke();
+    rcCtx.lineWidth = 1.6 * s;
+    rcCtx.beginPath();
+    rcCtx.moveTo(74 * s, 550 * s);
+    rcCtx.lineTo(272 * s, 550 * s);
+    rcCtx.stroke();
+    rcCtx.textAlign = 'left';
+    rcCtx.fillStyle = '#6B5544';
+    rcCtx.font = `600 ${Math.round(13 * s)}px monospace`;
+    rcCtx.fillText('VERIFIED RECORD', 76 * s, 574 * s);
+
+    const tex = new THREE.CanvasTexture(rcCan);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = anisoMain;
+    return tex;
   });
-
-  // Signature flourish on bottom-left (leaving bottom-right open for the 3D red wax seal!)
-  rcCtx.strokeStyle = '#3B2314';
-  rcCtx.lineWidth = 2.6 * s;
-  rcCtx.beginPath();
-  rcCtx.moveTo(76 * s, 534 * s);
-  rcCtx.bezierCurveTo(116 * s, 496 * s, 142 * s, 548 * s, 188 * s, 514 * s);
-  rcCtx.bezierCurveTo(212 * s, 496 * s, 232 * s, 536 * s, 268 * s, 520 * s);
-  rcCtx.stroke();
-  rcCtx.lineWidth = 1.6 * s;
-  rcCtx.beginPath();
-  rcCtx.moveTo(74 * s, 550 * s);
-  rcCtx.lineTo(272 * s, 550 * s);
-  rcCtx.stroke();
-  rcCtx.textAlign = 'left';
-  rcCtx.fillStyle = '#6B5544';
-  rcCtx.font = `600 ${Math.round(13 * s)}px monospace`;
-  rcCtx.fillText('VERIFIED RECORD', 76 * s, 574 * s);
-
-  const regOfficeCertMap = new THREE.CanvasTexture(rcCan);
-  regOfficeCertMap.colorSpace = THREE.SRGBColorSpace;
-  regOfficeCertMap.anisotropy = anisoMain;
 
   // ---------------------------------------------------------------------------
   // 6C. GST Tax Invoice Paper Texture (Stage 02)
@@ -1401,7 +1437,7 @@ export function createEmpireTextures(
     footerNote: 'FOOD SAFETY OFFICER • SPECIMEN',
   });
 
-  const tradeLicenceMap = drawLicenceParchment({
+  const getTradeLicenceMap = lazyTex(() => drawLicenceParchment({
     heading: 'TRADE LICENCE',
     subtitle: 'MUNICIPAL CORPORATION CLEARANCE',
     refLabel: 'PERMIT NO: TRD-2026-8841',
@@ -1412,9 +1448,9 @@ export function createEmpireTextures(
     ],
     footerNote: 'MUNICIPAL LICENSING DESK • SPECIMEN',
     castShadowEdge: true,
-  });
+  }));
 
-  const labourLicenceMap = drawLicenceParchment({
+  const getLabourLicenceMap = lazyTex(() => drawLicenceParchment({
     heading: 'LABOUR LICENCE',
     subtitle: 'SHOPS & ESTABLISHMENTS ACT',
     refLabel: 'REG NO: LBR-2026-3190',
@@ -1425,48 +1461,50 @@ export function createEmpireTextures(
     ],
     footerNote: 'LABOUR COMMISSIONERATE • SPECIMEN',
     castShadowEdge: true,
-  });
+  }));
 
   // Vibrant green "APPROVED" ink stamp overlay revealed when the walnut/brass stamp presses down
-  const stW = Math.round(384 * s);
-  const stH = Math.round(168 * s);
-  const [asCan, asCtx] = makeCanvas(stW, stH);
-  asCtx.clearRect(0, 0, stW, stH);
+  const getApprovedStampMap = lazyTex(() => {
+    const stW = Math.round(384 * s);
+    const stH = Math.round(168 * s);
+    const [asCan, asCtx] = makeCanvas(stW, stH);
+    asCtx.clearRect(0, 0, stW, stH);
 
-  asCtx.fillStyle = 'rgba(18, 178, 84, 0.10)';
-  drawRoundRect(asCtx, 12 * s, 12 * s, stW - 24 * s, stH - 24 * s, 16 * s);
-  asCtx.fill();
+    asCtx.fillStyle = 'rgba(18, 178, 84, 0.10)';
+    drawRoundRect(asCtx, 12 * s, 12 * s, stW - 24 * s, stH - 24 * s, 16 * s);
+    asCtx.fill();
 
-  asCtx.strokeStyle = 'rgba(14, 168, 76, 0.94)';
-  asCtx.lineWidth = 7 * s;
-  drawRoundRect(asCtx, 12 * s, 12 * s, stW - 24 * s, stH - 24 * s, 16 * s);
-  asCtx.stroke();
+    asCtx.strokeStyle = 'rgba(14, 168, 76, 0.94)';
+    asCtx.lineWidth = 7 * s;
+    drawRoundRect(asCtx, 12 * s, 12 * s, stW - 24 * s, stH - 24 * s, 16 * s);
+    asCtx.stroke();
 
-  asCtx.strokeStyle = 'rgba(14, 168, 76, 0.72)';
-  asCtx.lineWidth = 2.4 * s;
-  drawRoundRect(asCtx, 24 * s, 24 * s, stW - 48 * s, stH - 48 * s, 10 * s);
-  asCtx.stroke();
+    asCtx.strokeStyle = 'rgba(14, 168, 76, 0.72)';
+    asCtx.lineWidth = 2.4 * s;
+    drawRoundRect(asCtx, 24 * s, 24 * s, stW - 48 * s, stH - 48 * s, 10 * s);
+    asCtx.stroke();
 
-  asCtx.textAlign = 'center';
-  asCtx.fillStyle = 'rgba(12, 158, 70, 0.96)';
-  asCtx.font = `900 ${Math.round(52 * s)}px monospace`;
-  asCtx.fillText('APPROVED', stW * 0.5, 96 * s);
-  asCtx.font = `700 ${Math.round(18 * s)}px monospace`;
-  asCtx.fillText('VERIFIED • STATUTORY OK', stW * 0.5, 130 * s);
+    asCtx.textAlign = 'center';
+    asCtx.fillStyle = 'rgba(12, 158, 70, 0.96)';
+    asCtx.font = `900 ${Math.round(52 * s)}px monospace`;
+    asCtx.fillText('APPROVED', stW * 0.5, 96 * s);
+    asCtx.font = `700 ${Math.round(18 * s)}px monospace`;
+    asCtx.fillText('VERIFIED • STATUTORY OK', stW * 0.5, 130 * s);
 
-  // Subtle rubber-stamp paper grain ink breaks
-  asCtx.globalCompositeOperation = 'destination-out';
-  for (let i = 0; i < 65; i++) {
-    const gx = (i * 7331) % stW;
-    const gy = (i * 4919) % stH;
-    asCtx.fillStyle = 'rgba(0, 0, 0, 0.28)';
-    asCtx.fillRect(gx, gy, 2.6 * s, 2 * s);
-  }
-  asCtx.globalCompositeOperation = 'source-over';
+    asCtx.globalCompositeOperation = 'destination-out';
+    for (let i = 0; i < 65; i++) {
+      const gx = (i * 7331) % stW;
+      const gy = (i * 4919) % stH;
+      asCtx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+      asCtx.fillRect(gx, gy, 2.6 * s, 2 * s);
+    }
+    asCtx.globalCompositeOperation = 'source-over';
 
-  const approvedStampMap = new THREE.CanvasTexture(asCan);
-  approvedStampMap.colorSpace = THREE.SRGBColorSpace;
-  approvedStampMap.anisotropy = anisoMain;
+    const tex = new THREE.CanvasTexture(asCan);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = anisoMain;
+    return tex;
+  });
 
   // Soft radial contact shadow texture for animated stamp press
   const [ssCan, ssCtx] = makeCanvas(128, 128);
@@ -1481,28 +1519,28 @@ export function createEmpireTextures(
   // ---------------------------------------------------------------------------
   // 6E. Trademark Certificate Texture (Stage 04)
   // ---------------------------------------------------------------------------
-  const [tmCan, tmCtx] = makeCanvas(docW, docH);
-  const tmParchGrad = tmCtx.createLinearGradient(0, 0, docW, docH);
-  tmParchGrad.addColorStop(0, '#FCF8EE');
-  tmParchGrad.addColorStop(0.5, '#F7F0DF');
-  tmParchGrad.addColorStop(1, '#EFE3CA');
-  tmCtx.fillStyle = tmParchGrad;
-  tmCtx.fillRect(0, 0, docW, docH);
-  drawPaperGrain(tmCtx, docW, docH, 0.055);
+  const getTrademarkCertMap = lazyTex(() => {
+    const [tmCan, tmCtx] = makeCanvas(docW, docH);
+    const tmParchGrad = tmCtx.createLinearGradient(0, 0, docW, docH);
+    tmParchGrad.addColorStop(0, '#FCF8EE');
+    tmParchGrad.addColorStop(0.5, '#F7F0DF');
+    tmParchGrad.addColorStop(1, '#EFE3CA');
+    tmCtx.fillStyle = tmParchGrad;
+    tmCtx.fillRect(0, 0, docW, docH);
+    drawPaperGrain(tmCtx, docW, docH, 0.055);
 
-  const tmVig = tmCtx.createRadialGradient(docW * 0.5, docH * 0.48, docW * 0.25, docW * 0.5, docH * 0.5, docH * 0.72);
-  tmVig.addColorStop(0, 'rgba(255, 252, 244, 0)');
-  tmVig.addColorStop(1, 'rgba(156, 118, 62, 0.13)');
-  tmCtx.fillStyle = tmVig;
-  tmCtx.fillRect(0, 0, docW, docH);
+    const tmVig = tmCtx.createRadialGradient(docW * 0.5, docH * 0.48, docW * 0.25, docW * 0.5, docH * 0.5, docH * 0.72);
+    tmVig.addColorStop(0, 'rgba(255, 252, 244, 0)');
+    tmVig.addColorStop(1, 'rgba(156, 118, 62, 0.13)');
+    tmCtx.fillStyle = tmVig;
+    tmCtx.fillRect(0, 0, docW, docH);
 
-  // Double gold borders & corner medallions
-  tmCtx.strokeStyle = '#C49A41';
-  tmCtx.lineWidth = 5 * s;
-  tmCtx.strokeRect(18 * s, 18 * s, docW - 36 * s, docH - 36 * s);
-  tmCtx.strokeStyle = '#E0BE70';
-  tmCtx.lineWidth = 2 * s;
-  tmCtx.strokeRect(27 * s, 27 * s, docW - 54 * s, docH - 54 * s);
+    tmCtx.strokeStyle = '#C49A41';
+    tmCtx.lineWidth = 5 * s;
+    tmCtx.strokeRect(18 * s, 18 * s, docW - 36 * s, docH - 36 * s);
+    tmCtx.strokeStyle = '#E0BE70';
+    tmCtx.lineWidth = 2 * s;
+    tmCtx.strokeRect(27 * s, 27 * s, docW - 54 * s, docH - 54 * s);
 
   const tmCorners: [number, number][] = [
     [18 * s, 18 * s],
@@ -1609,50 +1647,53 @@ export function createEmpireTextures(
   tmCtx.font = `600 ${Math.round(12.5 * s)}px monospace`;
   tmCtx.fillText('REGISTRAR • SPECIMEN', 60 * s, 546 * s);
 
-  const trademarkCertMap = new THREE.CanvasTexture(tmCan);
-  trademarkCertMap.colorSpace = THREE.SRGBColorSpace;
-  trademarkCertMap.anisotropy = anisoMain;
+    const tex = new THREE.CanvasTexture(tmCan);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = anisoMain;
+    return tex;
+  });
 
   // ---------------------------------------------------------------------------
   // 6F. Shipping Container Manifest Plate & Kraft Cardboard Parcel Texture (Stage 05)
   // ---------------------------------------------------------------------------
-  const cgW = Math.round(384 * s);
-  const cgH = Math.round(256 * s);
-  const [cgCan, cgCtx] = makeCanvas(cgW, cgH);
-  cgCtx.fillStyle = '#F7FAFC';
-  cgCtx.fillRect(0, 0, cgW, cgH);
-  cgCtx.strokeStyle = '#CBD5E1';
-  cgCtx.lineWidth = Math.max(2, 4 * s);
-  cgCtx.strokeRect(4 * s, 4 * s, cgW - 8 * s, cgH - 8 * s);
+  const getCargoLabelMap = lazyTex(() => {
+    const cgW = Math.round(384 * s);
+    const cgH = Math.round(256 * s);
+    const [cgCan, cgCtx] = makeCanvas(cgW, cgH);
+    cgCtx.fillStyle = '#F7FAFC';
+    cgCtx.fillRect(0, 0, cgW, cgH);
+    cgCtx.strokeStyle = '#CBD5E1';
+    cgCtx.lineWidth = Math.max(2, 4 * s);
+    cgCtx.strokeRect(4 * s, 4 * s, cgW - 8 * s, cgH - 8 * s);
 
-  // Royal-blue header bar
-  cgCtx.fillStyle = '#1554B8';
-  cgCtx.fillRect(14 * s, 14 * s, cgW - 28 * s, 60 * s);
-  cgCtx.fillStyle = '#EA5A12';
-  cgCtx.fillRect(14 * s, 70 * s, cgW - 28 * s, 6 * s);
+    cgCtx.fillStyle = '#1554B8';
+    cgCtx.fillRect(14 * s, 14 * s, cgW - 28 * s, 60 * s);
+    cgCtx.fillStyle = '#EA5A12';
+    cgCtx.fillRect(14 * s, 70 * s, cgW - 28 * s, 6 * s);
 
-  cgCtx.fillStyle = '#FFFFFF';
-  cgCtx.textAlign = 'center';
-  cgCtx.font = `800 ${Math.round(32 * s)}px monospace`;
-  cgCtx.fillText('IEC • CARGO', cgW * 0.5, 55 * s);
+    cgCtx.fillStyle = '#FFFFFF';
+    cgCtx.textAlign = 'center';
+    cgCtx.font = `800 ${Math.round(32 * s)}px monospace`;
+    cgCtx.fillText('IEC • CARGO', cgW * 0.5, 55 * s);
 
-  cgCtx.fillStyle = '#1E293B';
-  cgCtx.font = `800 ${Math.round(20 * s)}px monospace`;
-  cgCtx.fillText('IMPORT ⇄ EXPORT', cgW * 0.5, 118 * s);
-  cgCtx.fillStyle = '#475569';
-  cgCtx.font = `700 ${Math.round(13.5 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
-  cgCtx.fillText('DGFT REGISTERED SHIPPER', cgW * 0.5, 148 * s);
-
-  // Miniature waybill barcode strip
-  for (let b = 0; b < 34; b++) {
-    const bw = ((b * 7) % 3) + 1.5;
     cgCtx.fillStyle = '#1E293B';
-    cgCtx.fillRect((54 + b * 8.2) * s, 174 * s, bw * s, 48 * s);
-  }
+    cgCtx.font = `800 ${Math.round(20 * s)}px monospace`;
+    cgCtx.fillText('IMPORT ⇄ EXPORT', cgW * 0.5, 118 * s);
+    cgCtx.fillStyle = '#475569';
+    cgCtx.font = `700 ${Math.round(13.5 * s)}px "Plus Jakarta Sans", Arial, sans-serif`;
+    cgCtx.fillText('DGFT REGISTERED SHIPPER', cgW * 0.5, 148 * s);
 
-  const cargoLabelMap = new THREE.CanvasTexture(cgCan);
-  cargoLabelMap.colorSpace = THREE.SRGBColorSpace;
-  cargoLabelMap.anisotropy = 2;
+    for (let b = 0; b < 34; b++) {
+      const bw = ((b * 7) % 3) + 1.5;
+      cgCtx.fillStyle = '#1E293B';
+      cgCtx.fillRect((54 + b * 8.2) * s, 174 * s, bw * s, 48 * s);
+    }
+
+    const tex = new THREE.CanvasTexture(cgCan);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 2;
+    return tex;
+  });
 
   // Kraft Corrugated Cardboard Texture with Handling Stencils & Waybill
   const kbSize = Math.round(384 * s);
@@ -1817,8 +1858,9 @@ export function createEmpireTextures(
   zomatoTileMap.colorSpace = THREE.SRGBColorSpace;
   zomatoTileMap.anisotropy = anisoMain;
 
-  // Bright Food-Delivery Onboarding Phone UI Texture
-  const [obCan, obCtx] = makeCanvas(phW, phH);
+  // Bright Food-Delivery Onboarding Phone UI Texture (Stage 06)
+  const getOnboardingPhoneMap = lazyTex(() => {
+    const [obCan, obCtx] = makeCanvas(phW, phH);
   const obBg = obCtx.createLinearGradient(0, 0, 0, phH);
   obBg.addColorStop(0, '#FFFFFF');
   obBg.addColorStop(1, '#F1F5F9');
@@ -1924,9 +1966,11 @@ export function createEmpireTextures(
   obCtx.textAlign = 'center';
   obCtx.fillText('GO LIVE ON APPS', phW * 0.5, 873 * s);
 
-  const onboardingPhoneMap = new THREE.CanvasTexture(obCan);
-  onboardingPhoneMap.colorSpace = THREE.SRGBColorSpace;
-  onboardingPhoneMap.anisotropy = anisoMain;
+    const tex = new THREE.CanvasTexture(obCan);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = anisoMain;
+    return tex;
+  });
 
   // ---------------------------------------------------------------------------
   // 7. Architectural Basalt Plinth Compass Paving (Selective Accent Rings)
@@ -1940,17 +1984,17 @@ export function createEmpireTextures(
   plinthMap.colorSpace = THREE.SRGBColorSpace;
   plinthMap.anisotropy = 2;
 
-  return {
+  const returnObj: EmpireTextures = {
     facadeMap,
     facadeEmissive,
     facadeBump,
     facadeRoughness,
     metalBrushRoughness,
-    woodGrainMap,
-    darkWoodPlatformMap,
-    containerCorrugationBump,
-    regOfficeCertMap,
-    certificateBump,
+    get woodGrainMap() { return getWoodGrainMap(); },
+    get darkWoodPlatformMap() { return getDarkWoodPlatformMap(); },
+    get containerCorrugationBump() { return getContainerCorrugationBump(); },
+    get regOfficeCertMap() { return getRegOfficeCertMap(); },
+    get certificateBump() { return getCertificateBump(); },
     paperFiberBump,
     taxLedgerMap,
     calcScreenMap,
@@ -1958,26 +2002,26 @@ export function createEmpireTextures(
     laptopBrowserBarMap,
     typingUrlMap,
     phoneScreenMap,
-    digitalCardMap,
-    whatsappIconMap,
-    html5IconMap,
-    css3IconMap,
-    jsIconMap,
-    seoIconMap,
-    analyticsIconMap,
-    storefrontSignMap,
+    get digitalCardMap() { return getDigitalCardMap(); },
+    get whatsappIconMap() { return getWhatsappIconMap(); },
+    get html5IconMap() { return getHtml5IconMap(); },
+    get css3IconMap() { return getCss3IconMap(); },
+    get jsIconMap() { return getJsIconMap(); },
+    get seoIconMap() { return getSeoIconMap(); },
+    get analyticsIconMap() { return getAnalyticsIconMap(); },
+    get storefrontSignMap() { return getStorefrontSignMap(); },
     gstInvoiceMap,
     licencePermitMap,
-    tradeLicenceMap,
-    labourLicenceMap,
-    approvedStampMap,
+    get tradeLicenceMap() { return getTradeLicenceMap(); },
+    get labourLicenceMap() { return getLabourLicenceMap(); },
+    get approvedStampMap() { return getApprovedStampMap(); },
     stampShadowMap,
-    trademarkCertMap,
-    cargoLabelMap,
+    get trademarkCertMap() { return getTrademarkCertMap(); },
+    get cargoLabelMap() { return getCargoLabelMap(); },
     kraftCardboardMap,
     swiggyTileMap,
     zomatoTileMap,
-    onboardingPhoneMap,
+    get onboardingPhoneMap() { return getOnboardingPhoneMap(); },
     plinthMap,
     updatePlinth: (nextAccent: SceneAccentTokens) => {
       drawPlinthCompass(pCtx, plinthSize, plinthS, nextAccent);
@@ -1989,11 +2033,6 @@ export function createEmpireTextures(
       facadeBump.dispose();
       facadeRoughness.dispose();
       metalBrushRoughness.dispose();
-      woodGrainMap.dispose();
-      darkWoodPlatformMap.dispose();
-      containerCorrugationBump.dispose();
-      regOfficeCertMap.dispose();
-      certificateBump.dispose();
       paperFiberBump.dispose();
       taxLedgerMap.dispose();
       calcScreenMap.dispose();
@@ -2001,27 +2040,15 @@ export function createEmpireTextures(
       laptopBrowserBarMap.dispose();
       typingUrlMap.dispose();
       phoneScreenMap.dispose();
-      digitalCardMap.dispose();
-      whatsappIconMap.dispose();
-      html5IconMap.dispose();
-      css3IconMap.dispose();
-      jsIconMap.dispose();
-      seoIconMap.dispose();
-      analyticsIconMap.dispose();
-      storefrontSignMap.dispose();
       gstInvoiceMap.dispose();
       licencePermitMap.dispose();
-      tradeLicenceMap.dispose();
-      labourLicenceMap.dispose();
-      approvedStampMap.dispose();
       stampShadowMap.dispose();
-      trademarkCertMap.dispose();
-      cargoLabelMap.dispose();
       kraftCardboardMap.dispose();
       swiggyTileMap.dispose();
       zomatoTileMap.dispose();
-      onboardingPhoneMap.dispose();
       plinthMap.dispose();
+      lazyCreated.forEach((tex) => tex.dispose());
     },
   };
+  return returnObj;
 }

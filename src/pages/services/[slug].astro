@@ -4,7 +4,7 @@ import FaqAccordion from '../../components/ui/FaqAccordion.astro';
 import EnquiryForm from '../../components/forms/EnquiryForm.astro';
 import WhatsAppIcon, { WhatsAppCardLink } from '../../components/ui/WhatsAppIcon';
 import { DscShowcaseCard } from '../../components/sections/DscVisualCard';
-import { services, getService } from '../../lib/services';
+import { services, getService, getServiceImagePath } from '../../lib/services';
 import { businessConfig, buildWhatsAppUrl, whatsappReady, isPlaceholder } from '../../lib/config/business';
 
 export function getStaticPaths() {
@@ -92,12 +92,12 @@ const SERVICE_HERO_MEDIA: Record<string, ServiceHeroMedia> = {
   'private-limited-company-registration': { width: 500, height: 344, presentation: 'white-card', innerRounded: true },
   'food-licence': { width: 450, height: 221, presentation: 'white-card' },
   'income-tax-returns': { width: 735, height: 752, presentation: 'white-card' },
-  'gst-registration': { width: 1000, height: 750, presentation: 'white-card' },
+  'gst-registration': { width: 880, height: 660, presentation: 'white-card' },
   'import-export-code': { width: 600, height: 159, presentation: 'white-card' },
-  'iso-certification': { width: 1024, height: 860, presentation: 'white-card' },
+  'iso-certification': { width: 880, height: 739, presentation: 'white-card' },
   'labour-licence': { width: 409, height: 409, presentation: 'seal' },
   'llp-registration': { width: 559, height: 314, presentation: 'white-card', innerRounded: true },
-  'msme-registration': { width: 1280, height: 358, presentation: 'white-card', innerRounded: true },
+  'msme-registration': { width: 880, height: 246, presentation: 'white-card', innerRounded: true },
   'trade-licence': { width: 600, height: 351, presentation: 'white-card' },
 };
 
@@ -201,7 +201,7 @@ const dscUsePillars = [
           <div class="pointer-events-none absolute inset-10 rounded-full border border-champagne/20" aria-hidden="true"></div>
           <div class={heroWrapperClass}>
             <img
-              src={`/images/services/${service.slug}.webp`}
+              src={getServiceImagePath(service.slug)}
               alt={`Illustration of ${service.title.toLowerCase()} services handled by a tax consultant in Hyderabad`}
               width={heroMedia.width}
               height={heroMedia.height}
