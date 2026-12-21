@@ -37,14 +37,14 @@ const scrollingTestimonials = hyderabadTestimonials.map((t) => ({
 }));
 
 const homeFaqs = [
-  { q: 'How much do your services cost?', a: 'Charges depend on the service and complexity. We quote government fees and our professional charges together in a single total, which you approve before we begin. Use the enquiry form for a specific quote.' },
-  { q: 'How long will my registration or licence take?', a: 'Timelines depend on the authority and document readiness. We give a realistic estimate during consultation and update you at each stage — approvals themselves rest with the government.' },
-  { q: 'Who needs a tax consultant for ITR filing and GST registration in Hyderabad?', a: 'Salaried employees, freelancers, landlords and business owners benefit from accurate income tax return filing, while traders, e-commerce sellers and service providers above threshold — or seeking input credit — need GST registration.' },
-  { q: 'Do you assist with Swiggy, Zomato onboarding and FSSAI food licence?', a: 'Yes. We help restaurants, cafes and cloud kitchens prepare FSSAI food licence, GST and municipal trade licence applications, then coordinate Swiggy and Zomato partner onboarding until listing review.' },
-  { q: 'Can I apply for a Digital Signature Certificate (DSC) or business registration online?', a: 'Yes. We offer online tax consultant support across Hyderabad and Telangana for Class 3 DSC applications, company or firm registration, MSME/Udyam, trademark and IEC filings. DSCs are issued by CCA-licensed Certifying Authorities.' },
+  { q: 'Which licences and registrations qualify for 24-hour* priority processing?', a: 'Food Licence (FSSAI), Labour Licence (Shops & Establishment), GST Registration and MSME (Udyam Registration) are eligible for 24-hour* priority preparation and submission once complete documents and KYC are received. Final certificate issuance depends on government portal verification.' },
+  { q: 'How much do business licences, registrations and tax filings cost?', a: 'Charges depend on the service, licence tier or entity capital. We quote government fees and our professional charges together in a single transparent total before we begin. Use the enquiry form or WhatsApp for an exact quote.' },
+  { q: 'Do you handle both business registration in Hyderabad and ongoing tax consultant work?', a: 'Yes. We handle Food, Labour and GHMC Trade Licences, Company, Private Limited, LLP and MSME registration, plus ongoing GST, ITR & TDS filing as your local and online tax consultant across Hyderabad and Telangana.' },
+  { q: 'What is the difference between Company Registration, Private Limited Company and LLP?', a: 'Company Registration covers choosing the right structure (Proprietorship, Partnership, OPC, Pvt Ltd or LLP). Private Limited is best for startups raising equity funding or issuing ESOPs; LLP suits agencies and professionals wanting limited liability with simpler compliance.' },
+  { q: 'Can I apply for ISO Certification, Trademark, IEC or Digital Signature Certificate (DSC) online?', a: 'Yes. We coordinate ISO 9001/22000 certification, IP India Trademark filing, DGFT Import Export Code (IEC) and Class 3 DSC token applications remotely across Hyderabad and India. DSCs are issued by CCA-licensed Certifying Authorities.' },
   { q: 'Do you collect PAN, Aadhaar or bank details on this website?', a: 'Never. This site only collects basic enquiry details (name, phone, service, message). Sensitive documents are handled securely only after you become a client, through agreed channels.' },
-  { q: 'Can you help if I’m not sure which service I need?', a: 'Yes — try our Stage Planner above, choose “Other / Not sure” in the enquiry form, or message us on WhatsApp with one line about your goal.' },
-  { q: 'Do you file income tax returns for freelancers and salaried staff?', a: 'Yes. We handle salary, interest, rental, capital-gains and business/professional income returns, including deduction planning and e-verification guidance.' },
+  { q: 'Can you help if I am unsure which licence or registration my business needs?', a: 'Yes — try our Stage Planner above, choose “Other / Not sure” in the enquiry form, or message us on WhatsApp with one line about your business activity.' },
+  { q: 'Do you file monthly GST returns along with annual ITR and quarterly TDS?', a: 'Yes. Under GST, ITR & TDS Filing, we support GSTR-1, GSTR-3B, quarterly TDS returns and individual or business Income Tax Returns with deduction review and e-verification.' },
 ];
 
 const hyderabadAreas = [
@@ -94,12 +94,24 @@ const structuredData = [
       { '@type': 'AdministrativeArea', name: 'Telangana' },
       { '@type': 'Country', name: 'India' },
     ],
-    geo: {
-      '@type': 'GeoCoordinates',
-      latitude: businessConfig.location.latitude,
-      longitude: businessConfig.location.longitude,
-    },
     hasMap: businessConfig.location.directionsUrl,
+    knowsAbout: [
+      'Business Registration in Hyderabad',
+      'Food Licence (FSSAI)',
+      'Labour Licence (Shops & Establishment)',
+      'Trade Licence',
+      'GST Registration',
+      'GST, ITR & TDS Filing',
+      'MSME (Udyam Registration)',
+      'Company Registration',
+      'Private Limited Company Registration',
+      'LLP Registration',
+      'Import Export Code (IEC)',
+      'Trademark Registration',
+      'Digital Signature Certificate (DSC)',
+      'ISO Certification',
+      'Tax Consultant in Hyderabad',
+    ],
     ...(sameAsUrls.length > 0 ? { sameAs: sameAsUrls } : {}),
     ...(waReady
       ? {
@@ -113,7 +125,7 @@ const structuredData = [
       : {}),
     hasOfferCatalog: {
       '@type': 'OfferCatalog',
-      name: 'Tax, Registration, Licensing & Digital Business Services',
+      name: 'Business Registration, Licensing & Tax Compliance Services in Hyderabad',
       itemListElement: services.map((s) => ({
         '@type': 'Offer',
         itemOffered: {
@@ -214,7 +226,7 @@ const structuredData = [
   <!-- 3.5 LOCAL TAX CONSULTANT IN HYDERABAD (visible on-page SEO content) -->
   <TaxConsultantSection />
 
-  <!-- 4. INTERACTIVE 3D-FLIP 12-SERVICE EXPLORER -->
+  <!-- 4. INTERACTIVE 3D-FLIP 14-SERVICE EXPLORER -->
   <ServicesExplorer client:visible />
 
   <!-- 5. INTERACTIVE BUSINESS STAGE & COMPLIANCE STACK PLANNER -->
@@ -392,7 +404,7 @@ const structuredData = [
       </h2>
 
       <p class="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-muted-light sm:text-lg md:text-xl">
-        Tell us your goal — income tax filing, registration, statutory licence or digital launch. We reply with eligibility, required documents and a single agreed quote covering government and professional charges.
+        Tell us what you need — Food, Labour or Trade Licence, GST, MSME, Pvt Ltd, LLP, ITR &amp; TDS filing, IEC, Trademark, DSC or ISO. We reply with eligibility, documents and a single transparent quote.
       </p>
 
       <div class="mt-9 flex flex-col items-center justify-center gap-4 sm:flex-row">

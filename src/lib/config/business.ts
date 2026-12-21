@@ -32,7 +32,7 @@ export const businessConfig = {
   domain: 'globaltaxconsultant.in',
   siteUrl: 'https://globaltaxconsultant.in',
   displayName: 'Global Tax Consultant',
-  tagline: 'Start. Comply. Grow.',
+  tagline: 'Business Registration, Licences & Tax Advisory.',
   legalName: 'Global Tax Consultant',
   contact: {
     phoneDisplay: envPhone ?? '[Business phone — placeholder]',
@@ -50,8 +50,6 @@ export const businessConfig = {
     country: 'India',
     latitude: 17.4562012,
     longitude: 78.407314,
-    coordinatesDisplay: '17.4562012, 78.407314',
-    mapEmbedUrl: 'https://maps.google.com/maps?q=17.4562012,78.407314&z=17&output=embed',
     directionsUrl: 'https://www.google.com/maps/dir/?api=1&destination=17.4562012,78.407314',
   },
   social: {

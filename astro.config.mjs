@@ -21,16 +21,20 @@ export default defineConfig({
         !page.includes('500.html'),
       serialize: (item) => {
         const url = item.url;
+        const lastmod = new Date();
         if (url === 'https://globaltaxconsultant.in/') {
-          return { ...item, priority: 1.0, changefreq: 'monthly' };
+          return { ...item, lastmod, priority: 1.0, changefreq: 'weekly' };
         }
-        if (url.includes('/services/')) {
-          return { ...item, priority: 0.9, changefreq: 'monthly' };
+        if (url === 'https://globaltaxconsultant.in/services/' || url.includes('/services/')) {
+          return { ...item, lastmod, priority: 0.9, changefreq: 'monthly' };
         }
-        if (url === 'https://globaltaxconsultant.in/faqs/') {
-          return { ...item, priority: 0.7, changefreq: 'monthly' };
+        if (url === 'https://globaltaxconsultant.in/contact/') {
+          return { ...item, lastmod, priority: 0.8, changefreq: 'monthly' };
         }
-        return { ...item, priority: 0.6, changefreq: 'yearly' };
+        if (url === 'https://globaltaxconsultant.in/faqs/' || url === 'https://globaltaxconsultant.in/about/') {
+          return { ...item, lastmod, priority: 0.7, changefreq: 'monthly' };
+        }
+        return { ...item, lastmod, priority: 0.6, changefreq: 'yearly' };
       },
     }),
   ],

@@ -9,19 +9,25 @@ interface Props {
 const { variant = 'contact' } = Astro.props;
 const { location, contact, displayName } = businessConfig;
 const waReady = whatsappReady();
+const hasPhone = !isPlaceholder(contact.phoneDisplay);
+const hasEmail = !isPlaceholder(contact.email);
 const hasAddress = !isPlaceholder(contact.address);
 const hasHours = !isPlaceholder(contact.hours);
 const isHomepage = variant === 'homepage';
 const headingId = isHomepage ? 'office-location-heading' : 'contact-map-heading';
-const iframeId = isHomepage ? 'homepage-office-map-iframe' : 'contact-office-map-iframe';
 const sectionId = isHomepage ? 'office-location' : 'location-map';
+const bookVisitHref = waReady
+  ? buildWhatsAppUrl(undefined, 'I would like to schedule an office visit.')
+  : isHomepage
+    ? '/contact#enquiry'
+    : '#enquiry';
 ---
 
 {isHomepage ? (
   <section
     id={sectionId}
     aria-labelledby={headingId}
-    class="relative z-20 overflow-hidden border-t border-champagne/20 bg-midnight py-14 text-ivory md:py-16"
+    class="relative z-20 overflow-hidden border-t border-champagne/20 bg-midnight py-12 text-ivory md:py-16"
   >
     <div
       class="pointer-events-none absolute inset-0 opacity-70"
@@ -30,57 +36,72 @@ const sectionId = isHomepage ? 'office-location' : 'location-map';
     ></div>
 
     <div class="container-site relative">
-      <div class="overflow-hidden rounded-3xl border border-champagne/25 bg-royal-navy/60 shadow-large backdrop-blur-sm">
-        <div class="grid grid-cols-1 lg:grid-cols-12">
-          <!-- Left: Compact Location Summary & Actions -->
-          <div class="flex flex-col justify-between gap-6 p-6 sm:p-8 lg:col-span-5 lg:p-9">
-            <div>
-              <p class="eyebrow eyebrow-light inline-flex items-center gap-2">
-                <span class="h-1.5 w-1.5 rounded-full bg-champagne" aria-hidden="true"></span>
-                Visit Our Office
-              </p>
-              <h2
-                id={headingId}
-                class="mt-3 font-display text-2xl font-extrabold leading-[1.12] tracking-tight text-ivory sm:text-3xl"
-              >
-                Meet us in{' '}
-                <span class="font-serif text-[1.1em] italic font-bold text-gold-bright">{location.city}</span>
-              </h2>
-              <p class="mt-3 text-sm leading-relaxed text-muted-light sm:text-[15px]">
-                {hasAddress
-                  ? contact.address
-                  : `In-person consultations across ${location.city}, ${location.region} are available by prior appointment — or connect remotely on WhatsApp.`}
-              </p>
+      <div class="overflow-hidden rounded-3xl border border-champagne/25 bg-royal-navy/60 p-6 shadow-large backdrop-blur-sm sm:p-8 lg:p-10">
+        <div class="grid grid-cols-1 items-center gap-7 lg:grid-cols-12 lg:gap-10">
+          <!-- Left: Compact Office Contact Summary -->
+          <div class="min-w-0 lg:col-span-7">
+            <p class="eyebrow eyebrow-light inline-flex items-center gap-2">
+              <span class="h-1.5 w-1.5 rounded-full bg-champagne" aria-hidden="true"></span>
+              Office Contact • {location.city}
+            </p>
+            <h2
+              id={headingId}
+              class="mt-3 font-display text-2xl font-extrabold leading-[1.12] tracking-tight text-ivory sm:text-3xl"
+            >
+              Meet our advisory desk in{' '}
+              <span class="font-serif text-[1.1em] italic font-bold text-gold-bright">{location.city}</span>
+            </h2>
+            <p class="mt-3 max-w-2xl text-sm leading-relaxed text-muted-light sm:text-[15px]">
+              {hasAddress
+                ? contact.address
+                : `In-person consultations for business licences, company registrations and tax filings across ${location.city}, ${location.region} are available by prior appointment — or connect directly on WhatsApp.`}
+            </p>
 
-              <div class="mt-5 flex flex-wrap items-center gap-2.5">
-                <span class="inline-flex items-center gap-2 rounded-full border border-champagne/25 bg-midnight/70 px-3 py-1.5 font-mono text-[11px] font-medium text-ivory/90">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 text-champagne" aria-hidden="true">
-                    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-                    <circle cx="12" cy="10" r="3" />
-                  </svg>
-                  <span>{location.city}, {location.region}</span>
-                </span>
-                <span class="inline-flex items-center rounded-full border border-dark-border bg-midnight/60 px-3 py-1.5 font-mono text-[11px] text-muted-light tabular-nums">
-                  {location.coordinatesDisplay}
-                </span>
-              </div>
-              {hasHours && (
-                <p class="mt-3 flex items-center gap-2 text-xs text-muted-light">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 text-champagne" aria-hidden="true">
-                    <circle cx="12" cy="12" r="10" />
-                    <polyline points="12 6 12 12 16 14" />
-                  </svg>
-                  <span>{contact.hours}</span>
-                </p>
+            <div class="mt-5 flex flex-wrap items-center gap-2.5">
+              <span class="inline-flex items-center gap-2 rounded-full border border-champagne/25 bg-midnight/70 px-3.5 py-1.5 font-mono text-[11px] font-medium text-ivory/90">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 text-champagne" aria-hidden="true">
+                  <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                  <circle cx="12" cy="10" r="3" />
+                </svg>
+                <span>{location.city}, {location.region}</span>
+              </span>
+              <span class="inline-flex items-center gap-2 rounded-full border border-dark-border bg-midnight/60 px-3.5 py-1.5 font-mono text-[11px] text-muted-light">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 text-champagne" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10" />
+                  <polyline points="12 6 12 12 16 14" />
+                </svg>
+                <span>{hasHours ? contact.hours : 'Visits by prior appointment'}</span>
+              </span>
+              {waReady && (
+                <a
+                  href={buildWhatsAppUrl()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-2 rounded-full border border-champagne/25 bg-midnight/70 px-3.5 py-1.5 font-mono text-[11px] text-gold-bright transition-colors hover:border-champagne hover:bg-champagne/10"
+                  data-track="whatsapp-office-chip-homepage"
+                >
+                  <WhatsAppIcon className="h-3.5 w-3.5 text-[#4ADE80]" />
+                  <span>{contact.whatsappDisplay}</span>
+                </a>
               )}
             </div>
+          </div>
 
-            <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+          <!-- Right: Compact Action Card -->
+          <div class="rounded-2xl border border-champagne/20 bg-midnight/75 p-5 sm:p-6 lg:col-span-5">
+            <p class="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-champagne">
+              {location.label}
+            </p>
+            <p class="mt-1.5 text-sm leading-relaxed text-muted-light">
+              Open turn-by-turn navigation in Google Maps or reserve a scheduled consultation slot with our team.
+            </p>
+
+            <div class="mt-5 flex flex-col gap-3 sm:flex-row lg:flex-col xl:flex-row">
               <a
                 href={location.directionsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="btn-primary btn-shimmer w-full sm:w-auto !px-5 !py-3 text-sm"
+                class="btn-primary btn-shimmer flex-1 !px-5 !py-3 text-sm"
                 data-track="directions-homepage"
                 aria-label={`Get directions to ${displayName} office in Google Maps (opens in a new tab)`}
               >
@@ -90,75 +111,14 @@ const sectionId = isHomepage ? 'office-location' : 'location-map';
                 <span>Get Directions</span>
               </a>
               <a
-                href="/contact#location-map"
-                class="btn-secondary w-full sm:w-auto !px-5 !py-3 text-sm"
-                data-track="map-contact-link-homepage"
+                href={bookVisitHref}
+                {...(waReady ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                class="btn-secondary flex-1 !px-5 !py-3 text-sm"
+                data-track="book-office-visit-homepage"
               >
-                <span>Full Map &amp; Contact</span>
+                <WhatsAppIcon className="h-[17px] w-[17px] shrink-0 text-[#4ADE80]" />
+                <span>Book Office Visit</span>
               </a>
-            </div>
-          </div>
-
-          <!-- Right: Compact Lazy-Loaded Google Maps Frame -->
-          <div class="relative border-t border-champagne/20 bg-midnight/90 lg:col-span-7 lg:border-l lg:border-t-0">
-            <div class="flex items-center justify-between gap-3 border-b border-dark-border/90 bg-midnight/95 px-4 py-2.5 text-[11px]">
-              <span class="flex min-w-0 items-center gap-2 font-mono uppercase tracking-[0.16em] text-muted-light">
-                <span class="h-2 w-2 shrink-0 rounded-full bg-champagne" aria-hidden="true"></span>
-                <span class="truncate">{location.label}</span>
-              </span>
-              <a
-                href={location.directionsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex min-h-[28px] shrink-0 items-center gap-1 font-semibold text-champagne transition-colors hover:text-gold-bright hover:underline"
-                data-track="open-maps-badge-homepage"
-              >
-                <span>Open Maps</span>
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M7 17 17 7" />
-                  <path d="M7 7h10v10" />
-                </svg>
-              </a>
-            </div>
-
-            <div class="office-map-viewport relative h-[260px] w-full sm:h-[300px] lg:h-[320px]" data-map-container>
-              <div class="office-map-skeleton absolute inset-0 flex flex-col items-center justify-center gap-3 bg-midnight px-6 text-center" data-map-placeholder>
-                <span class="grid h-11 w-11 place-items-center rounded-2xl border border-champagne/35 bg-royal-navy/90 text-champagne shadow-[0_0_24px_color-mix(in_srgb,var(--color-champagne)_18%,transparent)]" aria-hidden="true">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-                    <circle cx="12" cy="10" r="3" />
-                  </svg>
-                </span>
-                <p class="font-mono text-[11px] uppercase tracking-[0.16em] text-muted-light">
-                  Interactive Map • {location.city}
-                </p>
-                <button
-                  type="button"
-                  class="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-champagne/40 bg-royal-navy px-4 py-2 text-xs font-semibold text-ivory transition-colors hover:border-champagne hover:text-gold-bright"
-                  data-map-load-btn
-                >
-                  Load Map Preview
-                </button>
-              </div>
-              <iframe
-                id={iframeId}
-                title={`Google Maps location for ${displayName} in ${location.city}, ${location.region}`}
-                data-src={location.mapEmbedUrl}
-                loading="lazy"
-                referrerpolicy="no-referrer-when-downgrade"
-                allowfullscreen
-                class="office-map-iframe relative z-10 block h-full w-full border-0 opacity-0 transition-opacity duration-500"
-              ></iframe>
-              <noscript>
-                <iframe
-                  title={`Google Maps location for ${displayName} in ${location.city}, ${location.region}`}
-                  src={location.mapEmbedUrl}
-                  loading="lazy"
-                  referrerpolicy="no-referrer-when-downgrade"
-                  allowfullscreen
-                  class="absolute inset-0 z-20 block h-full w-full border-0"
-                ></iframe>
-              </noscript>
             </div>
           </div>
         </div>
@@ -169,137 +129,55 @@ const sectionId = isHomepage ? 'office-location' : 'location-map';
   <section
     id={sectionId}
     aria-labelledby={headingId}
-    class="relative overflow-hidden border-t border-light-border bg-surface-alt py-14 text-ink md:py-20"
+    class="relative overflow-hidden border-t border-light-border bg-surface-alt py-12 text-ink md:py-16"
   >
     <div class="container-site">
-      <div class="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-        <div class="max-w-2xl">
-          <p class="eyebrow">Office Location</p>
-          <h2
-            id={headingId}
-            class="mt-3 font-display text-3xl font-extrabold leading-[1.12] tracking-tight text-heading md:text-[42px]"
-          >
-            Find us in{' '}
-            <span class="font-serif text-[1.1em] italic font-bold text-dark-gold-text">{location.city}</span>
-          </h2>
-          <p class="mt-3 text-[15px] leading-relaxed text-muted-dark md:text-base">
-            Prefer to discuss your tax filing, registration or licence in person? Visit our office in {location.city}, {location.region} by prior appointment, or open step-by-step navigation in Google Maps.
-          </p>
-        </div>
+      <div class="overflow-hidden rounded-3xl border border-light-border bg-surface p-6 shadow-medium sm:p-8 md:p-10">
+        <div class="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+          <div class="max-w-2xl">
+            <p class="eyebrow">Office Contact</p>
+            <h2
+              id={headingId}
+              class="mt-2.5 font-display text-3xl font-extrabold leading-[1.12] tracking-tight text-heading md:text-[40px]"
+            >
+              Visit our office in{' '}
+              <span class="font-serif text-[1.1em] italic font-bold text-dark-gold-text">{location.city}</span>
+            </h2>
+            <p class="mt-3 text-[15px] leading-relaxed text-muted-dark md:text-base">
+              Prefer to discuss your business licence, registration or tax filing in person? Schedule an appointment at our {location.city}, {location.region} office or launch navigation in Google Maps.
+            </p>
+          </div>
 
-        <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <a
-            href={location.directionsUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="btn-primary btn-shimmer w-full sm:w-auto"
-            data-track="directions-contact-page"
-            aria-label={`Get directions to ${displayName} office in Google Maps (opens in a new tab)`}
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true">
-              <polygon points="3 11 22 2 13 21 11 13 3 11" />
-            </svg>
-            <span>Get Directions</span>
-          </a>
-          {waReady && (
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
             <a
-              href={buildWhatsAppUrl(undefined, 'I would like to schedule an office visit.')}
+              href={location.directionsUrl}
               target="_blank"
               rel="noopener noreferrer"
+              class="btn-primary btn-shimmer w-full sm:w-auto"
+              data-track="directions-contact-page"
+              aria-label={`Get directions to ${displayName} office in Google Maps (opens in a new tab)`}
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true">
+                <polygon points="3 11 22 2 13 21 11 13 3 11" />
+              </svg>
+              <span>Get Directions</span>
+            </a>
+            <a
+              href={bookVisitHref}
+              {...(waReady ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
               class="btn-outline w-full sm:w-auto"
               data-track="whatsapp-visit-contact"
             >
               <WhatsAppIcon className="h-[18px] w-[18px]" />
               <span>Book Office Visit</span>
             </a>
-          )}
-        </div>
-      </div>
-
-      <!-- Luxury Framed Map Card -->
-      <div class="mt-9 overflow-hidden rounded-3xl border border-light-border bg-surface shadow-large">
-        <!-- Theme-Matched Map Chrome Bar -->
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-champagne/25 bg-midnight px-4 py-3 text-ivory sm:px-6">
-          <div class="flex min-w-0 items-center gap-3">
-            <span class="grid h-8 w-8 shrink-0 place-items-center rounded-xl border border-champagne/40 bg-royal-navy text-champagne" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-                <circle cx="12" cy="10" r="3" />
-              </svg>
-            </span>
-            <div class="min-w-0 leading-tight">
-              <p class="truncate font-display text-sm font-bold text-ivory sm:text-[15px]">{location.label}</p>
-              <p class="truncate font-mono text-[11px] text-muted-light tabular-nums">
-                {location.city}, {location.region} • {location.coordinatesDisplay}
-              </p>
-            </div>
           </div>
-
-          <a
-            href={location.directionsUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-xl border border-champagne/35 bg-royal-navy/85 px-3.5 py-1.5 text-xs font-semibold text-gold-bright transition-colors hover:border-champagne hover:bg-champagne/15"
-            data-track="open-google-maps-bar"
-          >
-            <span>Open in Google Maps</span>
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M7 17 17 7" />
-              <path d="M7 7h10v10" />
-            </svg>
-          </a>
         </div>
 
-        <!-- Responsive Lazy-Loaded Map Viewport -->
-        <div class="office-map-viewport relative h-[320px] w-full sm:h-[390px] lg:h-[460px]" data-map-container>
-          <div class="office-map-skeleton absolute inset-0 flex flex-col items-center justify-center gap-3.5 bg-surface-alt px-6 text-center" data-map-placeholder>
-            <span class="grid h-12 w-12 place-items-center rounded-2xl border border-champagne/40 bg-midnight text-champagne shadow-medium" aria-hidden="true">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-                <circle cx="12" cy="10" r="3" />
-              </svg>
-            </span>
-            <div>
-              <p class="font-display text-base font-bold text-heading">Interactive Google Map</p>
-              <p class="mt-1 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-dark tabular-nums">
-                {location.coordinatesDisplay}
-              </p>
-            </div>
-            <button
-              type="button"
-              class="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-light-border bg-surface px-5 py-2.5 text-sm font-semibold text-heading shadow-subtle transition-colors hover:border-champagne hover:text-dark-gold-text"
-              data-map-load-btn
-            >
-              Load Map
-            </button>
-          </div>
-
-          <iframe
-            id={iframeId}
-            title={`Google Maps location for ${displayName} in ${location.city}, ${location.region}`}
-            data-src={location.mapEmbedUrl}
-            loading="lazy"
-            referrerpolicy="no-referrer-when-downgrade"
-            allowfullscreen
-            class="office-map-iframe relative z-10 block h-full w-full border-0 opacity-0 transition-opacity duration-500"
-          ></iframe>
-          <noscript>
-            <iframe
-              title={`Google Maps location for ${displayName} in ${location.city}, ${location.region}`}
-              src={location.mapEmbedUrl}
-              loading="lazy"
-              referrerpolicy="no-referrer-when-downgrade"
-              allowfullscreen
-              class="absolute inset-0 z-20 block h-full w-full border-0"
-            ></iframe>
-          </noscript>
-        </div>
-
-        <!-- Bottom Details Strip -->
-        <div class="grid grid-cols-1 divide-y divide-light-border border-t border-light-border bg-surface sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        <div class="mt-8 grid grid-cols-1 divide-y divide-light-border rounded-2xl border border-light-border bg-surface-alt sm:grid-cols-3 sm:divide-x sm:divide-y-0">
           <div class="flex items-start gap-3 p-4 sm:p-5">
-            <span class="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-surface-alt text-dark-gold-text" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <span class="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-surface text-dark-gold-text shadow-subtle" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
                 <circle cx="12" cy="10" r="3" />
               </svg>
@@ -313,43 +191,42 @@ const sectionId = isHomepage ? 'office-location' : 'location-map';
           </div>
 
           <div class="flex items-start gap-3 p-4 sm:p-5">
-            <span class="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-surface-alt text-dark-gold-text" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <span class="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-surface text-dark-gold-text shadow-subtle" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="10" />
                 <polyline points="12 6 12 12 16 14" />
               </svg>
             </span>
             <div class="min-w-0">
-              <p class="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-dark-gold-text">Visits</p>
+              <p class="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-dark-gold-text">Appointments</p>
               <p class="mt-1 text-sm font-semibold text-heading">
                 {hasHours ? contact.hours : 'By prior appointment'}
               </p>
               {!hasHours && (
-                <p class="mt-0.5 text-xs text-muted-dark">Message on WhatsApp before visiting</p>
+                <p class="mt-0.5 text-xs text-muted-dark">Confirm slot on WhatsApp before visiting</p>
               )}
             </div>
           </div>
 
           <div class="flex items-start gap-3 p-4 sm:p-5">
-            <span class="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-surface-alt text-dark-gold-text" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <polygon points="3 11 22 2 13 21 11 13 3 11" />
-              </svg>
+            <span class="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-surface text-dark-gold-text shadow-subtle" aria-hidden="true">
+              <WhatsAppIcon className="h-[17px] w-[17px]" />
             </span>
             <div class="min-w-0">
-              <p class="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-dark-gold-text">GPS Coordinates</p>
-              <p class="mt-1 font-mono text-xs font-semibold text-heading tabular-nums sm:text-[13px]">
-                {location.coordinatesDisplay}
+              <p class="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-dark-gold-text">Direct Desk</p>
+              <p class="mt-1 text-sm font-semibold text-heading">
+                {waReady ? `WhatsApp ${contact.whatsappDisplay}` : 'Consultation Desk'}
               </p>
-              <a
-                href={location.directionsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="mt-1 inline-flex min-h-[28px] items-center text-xs font-bold text-dark-gold-text underline underline-offset-2 hover:text-heading"
-                data-track="directions-strip-contact"
-              >
-                Launch turn-by-turn directions →
-              </a>
+              {hasPhone && (
+                <a href={contact.phoneHref} class="mt-0.5 block text-xs font-semibold text-dark-gold-text underline underline-offset-2">
+                  Call {contact.phoneDisplay}
+                </a>
+              )}
+              {hasEmail && (
+                <a href={`mailto:${contact.email}`} class="mt-0.5 block truncate text-xs text-muted-dark underline underline-offset-2">
+                  {contact.email}
+                </a>
+              )}
             </div>
           </div>
         </div>
@@ -357,108 +234,3 @@ const sectionId = isHomepage ? 'office-location' : 'location-map';
     </div>
   </section>
 )}
-
-<style>
-  .office-map-viewport {
-    isolation: isolate;
-    transform: translateZ(0);
-    -webkit-transform: translateZ(0);
-    overflow: hidden;
-  }
-
-  .office-map-iframe[data-loaded='true'] {
-    opacity: 1;
-  }
-
-  .office-map-skeleton[data-hidden='true'] {
-    opacity: 0;
-    pointer-events: none;
-    visibility: hidden;
-    transition: opacity 280ms ease, visibility 0s linear 280ms;
-  }
-
-  .office-map-skeleton {
-    background-image:
-      linear-gradient(to right, color-mix(in srgb, var(--color-champagne) 7%, transparent) 1px, transparent 1px),
-      linear-gradient(to bottom, color-mix(in srgb, var(--color-champagne) 7%, transparent) 1px, transparent 1px);
-    background-size: 36px 36px;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .office-map-iframe,
-    .office-map-skeleton[data-hidden='true'] {
-      transition-duration: 0ms;
-    }
-  }
-</style>
-
-<script is:inline>
-  (function () {
-    if (window.__gtcOfficeMapInit) return;
-    window.__gtcOfficeMapInit = true;
-
-    function loadMap(container) {
-      if (!container || container.getAttribute('data-map-loading') === 'true') return;
-      var iframe = container.querySelector('iframe[data-src]');
-      if (!iframe) return;
-      var src = iframe.getAttribute('data-src');
-      if (!src) return;
-
-      container.setAttribute('data-map-loading', 'true');
-      var placeholder = container.querySelector('[data-map-placeholder]');
-
-      var reveal = function () {
-        iframe.setAttribute('data-loaded', 'true');
-        if (placeholder) placeholder.setAttribute('data-hidden', 'true');
-      };
-
-      iframe.addEventListener('load', reveal, { once: true });
-      iframe.setAttribute('src', src);
-      iframe.removeAttribute('data-src');
-
-      // Ensure iframe becomes visible even if a browser/extension suppresses the load event.
-      window.setTimeout(reveal, 2500);
-    }
-
-    function init() {
-      var containers = document.querySelectorAll('[data-map-container]');
-      if (!containers.length) return;
-
-      var observer =
-        'IntersectionObserver' in window
-          ? new IntersectionObserver(
-              function (entries) {
-                entries.forEach(function (entry) {
-                  if (entry.isIntersecting) {
-                    loadMap(entry.target);
-                    observer.unobserve(entry.target);
-                  }
-                });
-              },
-              { rootMargin: '360px 0px' },
-            )
-          : null;
-
-      containers.forEach(function (container) {
-        var btn = container.querySelector('[data-map-load-btn]');
-        if (btn) {
-          btn.addEventListener('click', function () {
-            loadMap(container);
-            if (observer) observer.unobserve(container);
-          });
-        }
-        if (observer) {
-          observer.observe(container);
-        } else {
-          loadMap(container);
-        }
-      });
-    }
-
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', init, { once: true });
-    } else {
-      init();
-    }
-  })();
-</script>

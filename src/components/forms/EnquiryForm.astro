@@ -50,7 +50,9 @@ const hasPhone = !isPlaceholder(businessConfig.contact.phoneDisplay);
       >
         <option value="">Select a service…</option>
         {services.map((s) => (
-          <option value={s.title} selected={preselectedService === s.title || preselectedService === s.slug}>{s.title}</option>
+          <option value={s.title} selected={preselectedService === s.title || preselectedService === s.slug}>
+            {s.title}{s.priority24h ? ' — 24 Hours* Priority' : ''}
+          </option>
         ))}
         <option value="Other / Not sure">Other / Not sure</option>
       </select>

@@ -9,6 +9,8 @@ const iconPaths: Record<string, string> = {
   Receipt: 'M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z M8 7h8 M8 11h8 M8 15h5',
   Users: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M22 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75',
   Building2: 'M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18 M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2 M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2 M10 6h4 M10 10h4 M10 14h4 M10 18h4',
+  Briefcase: 'M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16 M2 7a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z',
+  BadgeCheck: 'M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z M9 12l2 2 4-4',
   Award: 'M12 14a6 6 0 1 0 0-12 6 6 0 0 0 0 12 M15.5 12.9 17 22l-5-3-5 3 1.5-9.1',
   UtensilsCrossed: 'm16 2-2.3 2.3a28.4 28.4 0 0 0-5.3 5.8 28.1 28.1 0 0 0-1.9 3.4L2 8 M5.8 2.5C4 4.2 4 7 5.8 8.5 m1.2 4.5-2.1-2.1a26.6 26.6 0 0 1 1.9-3.4L12 20.5a28.4 28.4 0 0 1 1 1.8',
   Store: 'm2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7 M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8 M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4 M2 7h20',
@@ -82,7 +84,7 @@ export default function ServicesExplorer() {
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search ITR, GST, DSC, FSSAI, IEC…"
+              placeholder="Search Food, Labour, GST, MSME, Pvt Ltd, ISO…"
               className="min-h-[48px] w-full rounded-xl border border-light-border bg-surface pl-11 pr-4 py-3 text-[15px] text-ink shadow-subtle placeholder:text-muted-dark/60 focus:border-champagne focus:outline-none focus:ring-2 focus:ring-champagne/40"
             />
           </label>
@@ -148,7 +150,7 @@ export default function ServicesExplorer() {
                       }
                     }}
                     aria-label={`${s.title}. ${isFlipped ? 'Showing document checklist. Press Enter to flip back.' : 'Press Enter to flip for typical documents and quick enquiry.'}`}
-                    className="flip-card-stage relative min-h-[340px] w-full cursor-pointer select-none transition-transform duration-700 [transform-style:preserve-3d]"
+                    className="flip-card-stage relative min-h-[365px] w-full cursor-pointer select-none transition-transform duration-700 [transform-style:preserve-3d]"
                     style={{
                       transformStyle: 'preserve-3d',
                       WebkitTransformStyle: 'preserve-3d',
@@ -191,9 +193,17 @@ export default function ServicesExplorer() {
                               <path d={iconPaths[s.icon] ?? iconPaths.FileText} />
                             </svg>
                           </span>
-                          <span className="rounded-full border border-light-border bg-surface-alt px-3 py-1 text-right font-mono text-[10px] font-semibold uppercase leading-snug tracking-[0.12em] text-dark-gold-text">
-                            {s.category}
-                          </span>
+                          <div className="flex flex-col items-end gap-1.5">
+                            <span className="rounded-full border border-light-border bg-surface-alt px-3 py-1 text-right font-mono text-[10px] font-semibold uppercase leading-snug tracking-[0.12em] text-dark-gold-text">
+                              {s.category}
+                            </span>
+                            {s.priority24h && (
+                              <span className="badge-24h" title="24-hour* priority processing available">
+                                <span className="badge-24h-dot" aria-hidden="true" />
+                                <span>24 HOURS*</span>
+                              </span>
+                            )}
+                          </div>
                         </div>
 
                         <h3 className="mt-5 font-display text-xl font-bold leading-snug text-heading transition-colors group-hover:text-dark-gold-text">
@@ -249,9 +259,17 @@ export default function ServicesExplorer() {
                       <div className="relative z-10">
                         <div className="flex items-start justify-between gap-2">
                           <div>
-                            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-champagne">
-                              Typical Documents
-                            </p>
+                            <div className="flex flex-wrap items-center gap-2">
+                              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-champagne">
+                                Typical Documents
+                              </p>
+                              {s.priority24h && (
+                                <span className="badge-24h badge-24h--dark badge-24h--compact">
+                                  <span className="badge-24h-dot" aria-hidden="true" />
+                                  <span>24 HOURS*</span>
+                                </span>
+                              )}
+                            </div>
                             <p className="mt-1 font-display text-lg font-bold text-ivory">
                               {s.title}
                             </p>

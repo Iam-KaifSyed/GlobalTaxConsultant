@@ -14,7 +14,7 @@ export const hyderabadTestimonials: Testimonial[] = [
     initials: 'RK',
     name: 'Rajeshwari Kulkarni',
     locality: 'Banjara Hills',
-    service: 'Income Tax Returns',
+    service: 'GST, ITR & TDS Filing',
     rating: 5,
     review:
       'Every deduction and capital-gains schedule was reconciled without jargon. I knew the exact professional charge upfront before a single form was prepared.',
@@ -60,14 +60,14 @@ export const hyderabadTestimonials: Testimonial[] = [
       'Before scaling our SaaS brand, they ran a thorough class search and filed our wordmark cleanly. Clear, responsive support right on WhatsApp.',
   },
   {
-    id: 'gachibowli-swiggy-zomato',
+    id: 'gachibowli-food-trade',
     initials: 'AD',
     name: 'Ananya Deshmukh',
     locality: 'Gachibowli',
-    service: 'Swiggy & Zomato Onboarding',
+    service: 'Food Licence (FSSAI) & Trade',
     rating: 5,
     review:
-      'Getting our café listed with FSSAI, GST and menu compliance aligned under one desk meant zero back-and-forth with multiple agents.',
+      'Getting our café compliant with FSSAI, GST and municipal trade permits under one desk meant zero back-and-forth with multiple agents.',
   },
   {
     id: 'secunderabad-trade-labour',

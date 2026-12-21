@@ -14,34 +14,39 @@ interface StagePreset {
 
 const presets: StagePreset[] = [
   {
-    id: 'individual',
-    label: 'Salaried / Freelancer',
-    subtitle: 'Personal income tax filing & independent consulting compliance',
-    recommendedSlugs: ['income-tax-returns', 'gst-registration'],
+    id: 'food',
+    label: 'Food / Retail Business',
+    subtitle: '24-hour* priority FSSAI food licence, labour licence, trade permit & GST',
+    recommendedSlugs: ['food-licence', 'labour-licence', 'trade-licence', 'gst-registration'],
   },
   {
     id: 'startup',
-    label: 'New Startup / Firm',
-    subtitle: 'Entity formation, MSME recognition & initial tax registration',
-    recommendedSlugs: ['company-registration', 'firm-registration', 'msme-registration', 'gst-registration'],
+    label: 'New Startup / Company',
+    subtitle: 'Entity incorporation (Pvt Ltd / LLP), 24-hour* MSME & GST registration',
+    recommendedSlugs: [
+      'private-limited-company-registration',
+      'msme-registration',
+      'gst-registration',
+      'digital-signature-certificate',
+    ],
   },
   {
-    id: 'food',
-    label: 'Food Business / Kitchen',
-    subtitle: 'FSSAI licensing, municipal trade permit & delivery-app onboarding',
-    recommendedSlugs: ['food-licence', 'trade-licence', 'gst-registration', 'swiggy-zomato-onboarding'],
+    id: 'individual',
+    label: 'Taxpayer / Freelancer',
+    subtitle: '24-hour* GST registration, monthly GST, ITR & TDS compliance + MSME',
+    recommendedSlugs: ['gst-registration', 'income-tax-returns', 'msme-registration'],
   },
   {
     id: 'expansion',
-    label: 'Brand & Global Trade',
-    subtitle: 'Intellectual property protection & import-export readiness',
-    recommendedSlugs: ['trademark-registration', 'import-export-code', 'msme-registration'],
+    label: 'Brand, ISO & Global Trade',
+    subtitle: 'Trademark protection, ISO quality certification & DGFT IEC readiness',
+    recommendedSlugs: ['import-export-code', 'trademark-registration', 'iso-certification'],
   },
   {
     id: 'digital',
     label: 'Digital Presence',
-    subtitle: 'Custom conversion website, brand mark & online platform launch',
-    recommendedSlugs: ['website-designing', 'trademark-registration', 'swiggy-zomato-onboarding'],
+    subtitle: 'Mobile-first business website, trademark & MSME credibility',
+    recommendedSlugs: ['website-designing', 'trademark-registration', 'msme-registration'],
   },
 ];
 
@@ -185,7 +190,15 @@ export default function StageStackBuilder({ waReady, waBaseUrl }: Props) {
                     >
                       <span className="flex min-w-0 items-center gap-2.5">
                         <ServiceStageIcon slug={s.slug} />
-                        <span className="text-sm font-semibold leading-tight">{s.shortTitle}</span>
+                        <span className="flex min-w-0 flex-wrap items-center gap-1.5">
+                          <span className="text-sm font-semibold leading-tight">{s.shortTitle}</span>
+                          {s.priority24h && (
+                            <span className="badge-24h badge-24h--dark badge-24h--compact">
+                              <span className="badge-24h-dot" aria-hidden="true" />
+                              <span>24H*</span>
+                            </span>
+                          )}
+                        </span>
                       </span>
                       <span
                         className={`grid h-5 w-5 shrink-0 place-items-center rounded-md border ${

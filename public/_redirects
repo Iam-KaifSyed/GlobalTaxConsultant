@@ -1,0 +1,7 @@
+# Preserve retired/renamed service URLs with permanent 301 redirects
+/services/firm-registration /services/company-registration 301
+/services/firm-registration/ /services/company-registration/ 301
+/services/swiggy-zomato-onboarding /services/food-licence 301
+/services/swiggy-zomato-onboarding/ /services/food-licence/ 301
+/services/gst-itr-tds-filing /services/income-tax-returns 301
+/services/gst-itr-tds-filing/ /services/income-tax-returns/ 301

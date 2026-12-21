@@ -41,12 +41,12 @@ const waReady = whatsappReady();
 // Curated shortcuts rather than the full catalogue — an error page should
 // recover the visitor fast, not dump thirteen links on them.
 const FEATURED_SLUGS = [
-  'income-tax-returns',
-  'gst-registration',
-  'company-registration',
   'food-licence',
-  'trade-licence',
-  'trademark-registration',
+  'labour-licence',
+  'gst-registration',
+  'msme-registration',
+  'company-registration',
+  'income-tax-returns',
 ];
 
 const featured = FEATURED_SLUGS.map((slug) => services.find((s) => s.slug === slug)).filter(
@@ -139,7 +139,15 @@ const actionProps = (action: Action) =>
             class="group flex items-center justify-between gap-3 rounded-xl border border-light-border bg-surface px-4 py-3.5 transition-all duration-150 hover:-translate-y-0.5 hover:border-champagne hover:shadow-subtle"
           >
             <span class="min-w-0">
-              <span class="block text-sm font-bold text-ink group-hover:text-dark-gold-text">{s.title}</span>
+              <span class="flex flex-wrap items-center gap-2">
+                <span class="text-sm font-bold text-ink group-hover:text-dark-gold-text">{s.title}</span>
+                {s.priority24h && (
+                  <span class="badge-24h badge-24h--compact">
+                    <span class="badge-24h-dot" aria-hidden="true" />
+                    <span>24H*</span>
+                  </span>
+                )}
+              </span>
               <span class="block truncate text-[13px] text-muted-dark">{s.tagline}</span>
             </span>
             <span class="shrink-0 text-champagne transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true">→</span>

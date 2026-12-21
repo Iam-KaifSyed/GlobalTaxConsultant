@@ -233,7 +233,7 @@ export function StageVisualPreview({ presetId }: { presetId: PlannerPresetId }) 
             Global Tax Consultant
           </span>
           <span className="mt-1 font-serif text-xs italic text-ivory/85">
-            Build • Comply • Grow
+            Licences • Registrations • Tax
           </span>
         </div>
       </div>
@@ -272,12 +272,29 @@ export function ServiceStageIcon({ slug }: { slug: string }) {
         </svg>
       );
       break;
-    case 'swiggy-zomato-onboarding':
+    case 'iso-certification':
       content = (
-        <span className="flex items-center gap-0.5 text-[9px] font-black">
-          <span className="grid h-3.5 w-3.5 place-items-center rounded bg-[#FC8019] text-white">S</span>
-          <span className="grid h-3.5 w-3.5 place-items-center rounded bg-[#E23744] font-serif italic text-white">Z</span>
-        </span>
+        <span className="font-mono text-[10px] font-black tracking-tight text-gold-bright">ISO</span>
+      );
+      break;
+    case 'private-limited-company-registration':
+      content = (
+        <span className="font-mono text-[9px] font-black tracking-tight text-gold-bright">PVT</span>
+      );
+      break;
+    case 'llp-registration':
+      content = (
+        <span className="font-mono text-[10px] font-black tracking-tight text-gold-bright">LLP</span>
+      );
+      break;
+    case 'food-licence':
+    case 'trade-licence':
+    case 'labour-licence':
+      content = (
+        <svg viewBox="0 0 24 24" className="h-4 w-4 text-gold-bright" fill="none" stroke="currentColor" strokeWidth="1.9">
+          <path d="M7 3h10l3 3v15H4V3z" />
+          <path d="m9 14 2 2 4-4" />
+        </svg>
       );
       break;
     case 'website-designing':
@@ -294,16 +311,6 @@ export function ServiceStageIcon({ slug }: { slug: string }) {
           <rect x="7" y="7" width="10" height="13" rx="2.5" />
           <path d="M9.5 7V4a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v3" />
           <path d="m10 14 1.5 1.5L14.5 12" />
-        </svg>
-      );
-      break;
-    case 'food-licence':
-    case 'trade-licence':
-    case 'labour-licence':
-      content = (
-        <svg viewBox="0 0 24 24" className="h-4 w-4 text-gold-bright" fill="none" stroke="currentColor" strokeWidth="1.9">
-          <path d="M7 3h10l3 3v15H4V3z" />
-          <path d="m9 14 2 2 4-4" />
         </svg>
       );
       break;

@@ -1,63 +1,70 @@
 ---
+interface PillarLink {
+  label: string;
+  href: string;
+  priority24h?: boolean;
+}
+
 interface ServicePillar {
   tag: string;
   title: string;
   copy: string;
-  links: { label: string; href: string }[];
+  links: PillarLink[];
 }
 
 const servicePillars: ServicePillar[] = [
   {
-    tag: 'Taxation',
-    title: 'Income Tax Return Filing and GST Registration',
-    copy: 'Accurate income tax return filing for salary, freelance, rental and business income, alongside online GST registration, amendments and return support for traders and service providers.',
+    tag: 'Licences & Permits',
+    title: 'Food, Labour & Municipal Trade Licences',
+    copy: 'Fast-track statutory permits for restaurants, cloud kitchens, retail shops, clinics and offices in Hyderabad — with 24-hour* priority preparation for FSSAI Food Licence and Telangana Shops & Establishments Labour Licence.',
     links: [
-      { label: 'Income Tax Return Filing', href: '/services/income-tax-returns' },
-      { label: 'GST Registration', href: '/services/gst-registration' },
-    ],
-  },
-  {
-    tag: 'Setup & Permits',
-    title: 'Business Registration and Licences',
-    copy: 'Set up your venture with company or partnership firm registration, add MSME/Udyam recognition, and apply for FSSAI food licence, GHMC trade licence and labour licence compliance.',
-    links: [
-      { label: 'Company Registration', href: '/services/company-registration' },
-      { label: 'Firm Registration', href: '/services/firm-registration' },
-      { label: 'MSME / Udyam', href: '/services/msme-registration' },
-      { label: 'FSSAI Food Licence', href: '/services/food-licence' },
+      { label: 'Food Licence (FSSAI)', href: '/services/food-licence', priority24h: true },
+      { label: 'Labour Licence (Shops & Establishment)', href: '/services/labour-licence', priority24h: true },
       { label: 'Trade Licence', href: '/services/trade-licence' },
-      { label: 'Labour Licence', href: '/services/labour-licence' },
     ],
   },
   {
-    tag: 'Brand & Trade',
-    title: 'Trademark and Import Export Registration',
-    copy: 'Protect your brand name and logo with IP India search and filing support, and obtain your DGFT Import Export Code (IEC) for global trade and international invoicing.',
+    tag: 'Taxation & Compliance',
+    title: 'GST Registration & GST, ITR & TDS Filing',
+    copy: '24-hour* priority GST registration alongside accurate monthly GSTR-1/3B filings, annual Income Tax Returns (ITR) and quarterly TDS compliance for Hyderabad businesses, freelancers and salaried individuals.',
     links: [
-      { label: 'Trademark Registration', href: '/services/trademark-registration' },
+      { label: 'GST Registration', href: '/services/gst-registration', priority24h: true },
+      { label: 'GST, ITR & TDS Filing', href: '/services/income-tax-returns' },
+    ],
+  },
+  {
+    tag: 'Business Registration',
+    title: 'MSME, Company, Private Limited & LLP',
+    copy: 'Start right with 24-hour* priority MSME (Udyam) recognition and end-to-end MCA incorporation — whether you are forming a Private Limited Company, LLP, OPC or Partnership entity.',
+    links: [
+      { label: 'MSME (Udyam Registration)', href: '/services/msme-registration', priority24h: true },
+      { label: 'Company Registration', href: '/services/company-registration' },
+      { label: 'Private Limited Company Registration', href: '/services/private-limited-company-registration' },
+      { label: 'LLP Registration', href: '/services/llp-registration' },
+    ],
+  },
+  {
+    tag: 'Trade & Brand',
+    title: 'Import Export Code (IEC) & Trademark',
+    copy: 'Unlock global trade with DGFT Import Export Code (IEC) registration and safeguard your brand name and logo legally through IP India trademark search and filing support.',
+    links: [
       { label: 'Import Export Code (IEC)', href: '/services/import-export-code' },
+      { label: 'Trademark Registration', href: '/services/trademark-registration' },
     ],
   },
   {
-    tag: 'Hospitality',
-    title: 'Swiggy and Zomato Onboarding',
-    copy: 'Structured Swiggy and Zomato restaurant onboarding for cafes and cloud kitchens — aligning FSSAI, GST, trade permits, menu setup and verification queries until listing readiness.',
-    links: [
-      { label: 'Swiggy & Zomato Onboarding', href: '/services/swiggy-zomato-onboarding' },
-    ],
-  },
-  {
-    tag: 'Digital Identity',
-    title: 'Digital Signature Certificate Services',
-    copy: 'Class 3 DSC application, e-KYC guidance and USB token setup assistance for MCA incorporation, GST, Income Tax e-verification, DGFT and e-tendering portals. Issued by licensed Certifying Authorities.',
+    tag: 'Identity & Quality',
+    title: 'Digital Signature (DSC) & ISO Certification',
+    copy: 'Class 3 DSC USB token assistance for MCA, GST, Income Tax and e-tendering portals, paired with ISO 9001, 22000 and 14001 readiness for tenders and vendor approvals.',
     links: [
       { label: 'Digital Signature Certificate (DSC)', href: '/services/digital-signature-certificate' },
+      { label: 'ISO Certification', href: '/services/iso-certification' },
     ],
   },
   {
-    tag: 'Web & Growth',
-    title: 'Website Designing and Digital Business Solutions',
-    copy: 'Fast, mobile-first business website development tailored for local practices and growing brands — built to explain services clearly and drive direct phone and WhatsApp enquiries.',
+    tag: 'Digital Solutions',
+    title: 'Website Designing for Growing Ventures',
+    copy: 'Fast, mobile-first business websites engineered for local Hyderabad brands and professionals to present services clearly and convert visitors into direct WhatsApp enquiries.',
     links: [
       { label: 'Website Designing', href: '/services/website-designing' },
     ],
@@ -66,16 +73,16 @@ const servicePillars: ServicePillar[] = [
 
 const trustPillars = [
   {
-    t: 'Local context',
-    d: 'Filings prepared for the authorities that matter here — GHMC, Telangana Shops & Establishments, MCA, DGFT, GST and Income Tax.',
+    t: 'Hyderabad & Telangana expertise',
+    d: 'Filings prepared accurately for GHMC, Telangana Labour Department, FSSAI, MCA, DGFT, GST and Income Tax.',
+  },
+  {
+    t: '24-hour* priority track',
+    d: 'Accelerated same-day/24-hour* submission support for Food Licence, Labour Licence, GST Registration and MSME.',
   },
   {
     t: 'Charges agreed first',
     d: 'Scope, documents and a single total covering government and professional charges are confirmed before any filing begins.',
-  },
-  {
-    t: 'Tracked to close',
-    d: 'Acknowledgement numbers, ARNs and renewal dates are shared clearly so nothing quietly lapses as your business grows.',
   },
 ] as const;
 ---
@@ -88,24 +95,20 @@ const trustPillars = [
   <div class="container-site py-14 md:py-20">
     <div class="grid gap-10 lg:grid-cols-12 lg:gap-14">
       <div class="lg:col-span-5">
-        <p class="eyebrow">Tax Consultant in Hyderabad</p>
+        <p class="eyebrow">Business Registration, Licences &amp; Tax Consultant in Hyderabad</p>
         <h2
           id="tax-consultant-heading"
           class="mt-3 font-display text-3xl font-extrabold leading-[1.12] tracking-tight text-heading md:text-[42px]"
         >
-          A local tax consultant built around how your{' '}
-          <span class="font-serif text-[1.1em] italic font-bold text-dark-gold-text">business</span> runs.
+          Your Hyderabad desk for{' '}
+          <span class="font-serif text-[1.1em] italic font-bold text-dark-gold-text">licences, registrations</span>{' '}
+          &amp; tax.
         </h2>
         <p class="mt-5 text-[15px] leading-relaxed text-muted-dark md:text-base">
-          Global Tax Consultant delivers practical tax consultancy services across Hyderabad and
-          Telangana for salaried staff, freelancers, startups, traders and food businesses. From an
-          income tax consultant or GST consultant to a business setup consultant for entity
-          incorporation and licences, one desk keeps your tax and compliance services aligned.
+          Global Tax Consultant helps entrepreneurs, shops, cloud kitchens, startups and professionals across Hyderabad and Telangana secure mandatory business licences and registrations — with 24-hour* priority processing for FSSAI Food Licence, Labour Licence, GST Registration and MSME (Udyam).
         </p>
         <p class="mt-4 text-[15px] leading-relaxed text-muted-dark md:text-base">
-          Consult in person or work with us as your online tax consultant over phone and WhatsApp.
-          We review eligibility first, explain obligations in plain language and stay with you until
-          your certificate, GSTIN or filing acknowledgement is issued.
+          Alongside business setup, we continue to serve as your dedicated tax consultant in Hyderabad for GST, ITR &amp; TDS filing, Private Limited &amp; LLP incorporation, Trademark, IEC, Class 3 DSC and ISO certification — in person by appointment or online over WhatsApp.
         </p>
         <div class="mt-7 flex flex-wrap gap-3">
           <a href="/services" class="btn-primary" data-track="home-services">Explore all services</a>
@@ -127,12 +130,10 @@ const trustPillars = [
 
         <div class="rounded-2xl border-l-4 border-champagne bg-surface-alt p-5 md:p-6">
           <p class="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-dark-gold-text">
-            Service Guide • Dedicated Landing Pages
+            14 Services • Dedicated Guides &amp; Checklists
           </p>
           <p class="mt-2 text-sm leading-relaxed text-muted-dark">
-            Explore how our tax filing, registration, licensing, digital identity and web services
-            fit together below — or scroll down to flip any service card for its indicative document
-            checklist.
+            Explore our licensing, registration, tax filing, certification and web services below — or flip any service card in the explorer to preview its typical document checklist.
           </p>
         </div>
       </div>
@@ -157,8 +158,14 @@ const trustPillars = [
           <ul class="mt-4 flex flex-wrap gap-x-4 gap-y-2 border-t border-light-border/70 pt-3.5 text-xs font-semibold text-dark-gold-text">
             {pillar.links.map((link) => (
               <li>
-                <a href={link.href} class="inline-flex min-h-[28px] items-center underline underline-offset-2 transition-colors hover:text-heading">
-                  {link.label}
+                <a href={link.href} class="inline-flex min-h-[28px] items-center gap-1.5 underline underline-offset-2 transition-colors hover:text-heading">
+                  <span>{link.label}</span>
+                  {link.priority24h && (
+                    <span class="badge-24h badge-24h--compact no-underline">
+                      <span class="badge-24h-dot" aria-hidden="true" />
+                      <span>24H*</span>
+                    </span>
+                  )}
                 </a>
               </li>
             ))}

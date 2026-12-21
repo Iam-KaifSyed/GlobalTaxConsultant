@@ -369,11 +369,12 @@
       var(--color-champagne) 82%,
       var(--color-gold-bright) 100%
     );
-    background-size: 200% 100%;
-    background-position: 30% 50%;
+    background-size: 220% 100%;
+    background-position: 0% 50%;
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
+    animation: hero-accent-shimmer 5.5s ease-in-out infinite;
   }
   .arch-grid {
     background-image:
@@ -384,6 +385,12 @@
   .hero-grain {
     background-image: var(--theme-hero-grain);
   }
+}
+
+@keyframes hero-accent-shimmer {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
 }
 
 @keyframes marquee {
@@ -468,4 +475,124 @@
     transition-duration: 0ms, 0ms, 0ms, 0s;
     transition-delay: 0ms, 0ms, 0ms, 0s;
   }
+  .hero-accent-gradient {
+    animation: none !important;
+  }
+  .badge-24h,
+  .badge-24h::after,
+  .badge-24h-dot,
+  .badge-24h-dot::after {
+    animation: none !important;
+  }
+}
+
+/* Prominent animated 24 HOURS* priority processing badge (theme-aware across all 6 palettes) */
+@keyframes badge-24h-sheen {
+  0%, 22% { transform: translateX(-160%) skewX(-20deg); }
+  78%, 100% { transform: translateX(260%) skewX(-20deg); }
+}
+
+@keyframes badge-24h-glow {
+  0%, 100% {
+    box-shadow:
+      0 2px 10px -2px color-mix(in srgb, var(--color-champagne) 36%, transparent),
+      0 0 0 0 color-mix(in srgb, var(--color-champagne) 42%, transparent);
+    border-color: color-mix(in srgb, var(--color-champagne) 62%, transparent);
+  }
+  50% {
+    box-shadow:
+      0 4px 18px -2px color-mix(in srgb, var(--color-gold-bright) 58%, transparent),
+      0 0 0 3px color-mix(in srgb, var(--color-champagne) 16%, transparent);
+    border-color: var(--color-gold-bright);
+  }
+}
+
+@keyframes badge-24h-pulse {
+  0%, 100% {
+    transform: scale(0.95);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.25);
+    opacity: 1;
+  }
+}
+
+@keyframes badge-24h-ping {
+  0% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  75%, 100% {
+    transform: scale(2.8);
+    opacity: 0;
+  }
+}
+
+.badge-24h {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  overflow: hidden;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, var(--color-champagne) 65%, transparent);
+  background: var(--color-midnight);
+  color: var(--color-gold-bright);
+  padding: 0.24rem 0.65rem;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  animation: badge-24h-glow 2.2s ease-in-out infinite;
+}
+
+.badge-24h--dark {
+  background: color-mix(in srgb, var(--color-champagne) 20%, var(--color-royal-navy));
+  border-color: color-mix(in srgb, var(--color-gold-bright) 60%, transparent);
+  color: var(--color-gold-bright);
+}
+
+.badge-24h--compact {
+  padding: 0.15rem 0.46rem;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+}
+
+.badge-24h::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 55%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--color-ivory) 52%, var(--color-gold-bright)),
+    transparent
+  );
+  transform: translateX(-160%) skewX(-20deg);
+  animation: badge-24h-sheen 2.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.badge-24h-dot {
+  position: relative;
+  width: 6.5px;
+  height: 6.5px;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  background: var(--color-gold-bright);
+  animation: badge-24h-pulse 1.5s ease-in-out infinite;
+}
+
+.badge-24h-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: var(--color-champagne);
+  animation: badge-24h-ping 1.5s cubic-bezier(0, 0, 0.2, 1) infinite;
 }

@@ -25,11 +25,11 @@ const { contact, location } = businessConfig;
           </span>
           <span>
             <span class="block font-display text-base font-extrabold tracking-tight">GLOBAL TAX <span class="text-champagne">CONSULTANT</span></span>
-            <span class="block font-mono text-[10px] uppercase tracking-[0.2em] text-muted-light">Build • Comply • Grow</span>
+            <span class="block font-mono text-[10px] uppercase tracking-[0.2em] text-muted-light">Licences • Registrations • Tax</span>
           </span>
         </a>
         <p class="mt-4 max-w-sm text-sm leading-relaxed text-muted-light">
-          Structured assistance with income tax filings, company & firm registrations, licences, Digital Signature Certificates (DSC), trademark, IEC and digital launches across India.
+          Business licences, company &amp; LLP registrations, GST, ITR &amp; TDS filings, MSME, Digital Signature Certificates (DSC), trademark, IEC, ISO certification and websites across Hyderabad &amp; India.
         </p>
         <div class="mt-5 space-y-1.5 text-sm">
           {!isPlaceholder(contact.phoneDisplay) && (
@@ -126,7 +126,17 @@ const { contact, location } = businessConfig;
               <p class="mb-2 text-sm font-semibold text-ivory">{cat}</p>
               <ul class="space-y-1.5">
                 {services.filter((s) => s.category === cat).map((s) => (
-                  <li><a href={`/services/${s.slug}`} class="text-sm text-muted-light transition-colors hover:text-champagne">{s.title}</a></li>
+                  <li>
+                    <a href={`/services/${s.slug}`} class="inline-flex flex-wrap items-center gap-1.5 text-sm text-muted-light transition-colors hover:text-champagne">
+                      <span>{s.title}</span>
+                      {s.priority24h && (
+                        <span class="badge-24h badge-24h--dark badge-24h--compact">
+                          <span class="badge-24h-dot" aria-hidden="true" />
+                          <span>24H*</span>
+                        </span>
+                      )}
+                    </a>
+                  </li>
                 ))}
               </ul>
             </div>

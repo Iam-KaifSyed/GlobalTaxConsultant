@@ -36,7 +36,7 @@ const themeMeta = THEME_LIST.map((t) => ({
             <span class="block whitespace-nowrap text-champagne sm:inline">CONSULTANT</span>
           </span>
           <span class="hidden font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-muted-light sm:block">
-            Build • Comply • Grow
+            Licences • Registrations • Tax
           </span>
         </span>
       </a>
@@ -65,8 +65,14 @@ const themeMeta = THEME_LIST.map((t) => ({
                   <ul class="space-y-1">
                     {services.filter((s) => s.category === cat).map((s) => (
                       <li>
-                        <a href={`/services/${s.slug}`} role="menuitem" class="block rounded-md px-2 py-1.5 text-sm text-ivory/90 transition-colors hover:bg-champagne/10 hover:text-gold-bright">
-                          {s.title}
+                        <a href={`/services/${s.slug}`} role="menuitem" class="flex items-center justify-between gap-2 rounded-md px-2 py-1.5 text-sm text-ivory/90 transition-colors hover:bg-champagne/10 hover:text-gold-bright">
+                          <span>{s.title}</span>
+                          {s.priority24h && (
+                            <span class="badge-24h badge-24h--dark badge-24h--compact shrink-0">
+                              <span class="badge-24h-dot" aria-hidden="true" />
+                              <span>24H*</span>
+                            </span>
+                          )}
                         </a>
                       </li>
                     ))}
@@ -78,7 +84,7 @@ const themeMeta = THEME_LIST.map((t) => ({
                   {categories.slice(3).map((cat) => (
                     <div>
                       <p class="mb-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-champagne">{cat}</p>
-                      <ul class="flex gap-1">
+                      <ul class="flex flex-wrap gap-1">
                         {services.filter((s) => s.category === cat).map((s) => (
                           <li><a href={`/services/${s.slug}`} role="menuitem" class="block rounded-md px-2 py-1.5 text-sm text-ivory/90 hover:bg-champagne/10 hover:text-gold-bright">{s.shortTitle}</a></li>
                         ))}
@@ -258,11 +264,17 @@ const themeMeta = THEME_LIST.map((t) => ({
                               <a
                                 href={`/services/${s.slug}`}
                                 class:list={[
-                                  'flex min-h-[44px] items-center rounded-lg px-3 py-2 text-[14px] font-medium transition-colors hover:bg-ivory/10 hover:text-champagne',
+                                  'flex min-h-[44px] items-center justify-between gap-2 rounded-lg px-3 py-2 text-[14px] font-medium transition-colors hover:bg-ivory/10 hover:text-champagne',
                                   currentPath === `/services/${s.slug}` ? 'bg-champagne/10 text-champagne' : 'text-ivory/90',
                                 ]}
                               >
-                                {s.title}
+                                <span>{s.title}</span>
+                                {s.priority24h && (
+                                  <span class="badge-24h badge-24h--dark badge-24h--compact shrink-0">
+                                    <span class="badge-24h-dot" aria-hidden="true" />
+                                    <span>24H*</span>
+                                  </span>
+                                )}
                               </a>
                             </li>
                           ))}
