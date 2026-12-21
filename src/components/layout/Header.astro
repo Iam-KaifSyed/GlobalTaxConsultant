@@ -42,20 +42,23 @@ const themeMeta = THEME_LIST.map((t) => ({
       </a>
 
       <nav class="hidden items-center gap-1 lg:flex" aria-label="Primary">
-        <div class="group relative">
+        <div class="relative" data-menu-root>
           <button
             type="button"
-            class="inline-flex min-h-[44px] items-center gap-1 rounded-lg px-2.5 py-2 text-[13px] font-semibold text-ivory/90 transition-colors hover:bg-ivory/5 hover:text-champagne xl:gap-1.5 xl:px-3.5 xl:text-sm"
+            class="inline-flex min-h-[44px] items-center gap-1 rounded-lg px-2.5 py-2 text-[13px] font-semibold text-ivory/90 transition-colors hover:bg-ivory/5 hover:text-champagne aria-expanded:bg-ivory/5 aria-expanded:text-champagne xl:gap-1.5 xl:px-3.5 xl:text-sm"
             aria-haspopup="true"
             aria-expanded="false"
+            aria-controls="desktop-services-menu"
             data-menu-button
           >
             Services
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="mobile-acc-chevron" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
           </button>
           <div
-            class="invisible absolute left-1/2 top-full z-50 w-[780px] -translate-x-1/2 translate-y-1 pt-2 opacity-0 transition-all duration-150 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100"
+            id="desktop-services-menu"
+            class="pointer-events-none invisible absolute left-1/2 top-full z-50 w-[780px] -translate-x-1/2 translate-y-1 pt-2 opacity-0 transition-all duration-150"
             role="menu"
+            aria-hidden="true"
             data-menu-panel
           >
             <div class="grid grid-cols-3 gap-6 rounded-2xl border border-champagne/25 bg-midnight/95 p-6 shadow-large backdrop-blur-xl">
@@ -613,17 +616,78 @@ const themeMeta = THEME_LIST.map((t) => ({
       });
     }
 
-    document.querySelectorAll('[data-menu-button]').forEach(function (btn) {
+    var menuRoots = Array.prototype.slice.call(document.querySelectorAll('[data-menu-root]'));
+
+    var setDesktopMenuState = function (root, open) {
+      var btn = root.querySelector('[data-menu-button]');
+      var menuPanel = root.querySelector('[data-menu-panel]');
+      if (!btn || !menuPanel) return;
+      btn.setAttribute('aria-expanded', String(open));
+      menuPanel.setAttribute('aria-hidden', String(!open));
+      menuPanel.classList.toggle('visible', open);
+      menuPanel.classList.toggle('pointer-events-auto', open);
+      menuPanel.classList.toggle('opacity-100', open);
+      menuPanel.classList.toggle('translate-y-0', open);
+      menuPanel.classList.toggle('invisible', !open);
+      menuPanel.classList.toggle('pointer-events-none', !open);
+      menuPanel.classList.toggle('opacity-0', !open);
+      menuPanel.classList.toggle('translate-y-1', !open);
+    };
+
+    var closeAllDesktopMenus = function (exceptRoot) {
+      menuRoots.forEach(function (root) {
+        if (exceptRoot && root === exceptRoot) return;
+        setDesktopMenuState(root, false);
+      });
+    };
+
+    menuRoots.forEach(function (root) {
+      var btn = root.querySelector('[data-menu-button]');
+      var menuPanel = root.querySelector('[data-menu-panel]');
+      if (!btn || !menuPanel) return;
+
       btn.addEventListener('click', function () {
-        var panel = btn.parentElement.querySelector('[data-menu-panel]');
-        var expanded = btn.getAttribute('aria-expanded') === 'true';
-        btn.setAttribute('aria-expanded', String(!expanded));
-        if (panel) {
-          panel.classList.toggle('visible', !expanded);
-          panel.classList.toggle('opacity-100', !expanded);
-          panel.classList.toggle('translate-y-0', !expanded);
+        var nextOpen = btn.getAttribute('aria-expanded') !== 'true';
+        closeAllDesktopMenus(nextOpen ? root : null);
+        setDesktopMenuState(root, nextOpen);
+      });
+
+      btn.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          closeAllDesktopMenus(root);
+          setDesktopMenuState(root, true);
+          var firstItem = menuPanel.querySelector('[role="menuitem"]');
+          if (firstItem) firstItem.focus();
+        } else if (e.key === 'Escape') {
+          setDesktopMenuState(root, false);
         }
       });
+
+      menuPanel.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          setDesktopMenuState(root, false);
+          btn.focus();
+        }
+      });
+
+      menuPanel.querySelectorAll('a').forEach(function (link) {
+        link.addEventListener('click', function () {
+          setDesktopMenuState(root, false);
+        });
+      });
+    });
+
+    document.addEventListener('click', function (e) {
+      var target = e.target;
+      if (!target || !target.closest || !target.closest('[data-menu-root]')) {
+        closeAllDesktopMenus();
+      }
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeAllDesktopMenus();
     });
   })();
 </script>
