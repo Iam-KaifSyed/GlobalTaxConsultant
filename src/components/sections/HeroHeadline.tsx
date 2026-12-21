@@ -12,6 +12,7 @@ export default function HeroHeadline({ ctaHref, ctaExternal }: Props) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const eyebrowRef = useRef<HTMLDivElement>(null);
   const questionRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const taglineRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const underlineRef = useRef<SVGPathElement>(null);
   const priorityRef = useRef<HTMLDivElement>(null);
   const copyRef = useRef<HTMLParagraphElement>(null);
@@ -27,12 +28,19 @@ export default function HeroHeadline({ ctaHref, ctaExternal }: Props) {
 
     const ctx = gsap.context(() => {
       const questionEls = questionRefs.current.filter((el): el is HTMLSpanElement => Boolean(el));
+      const taglineEls = taglineRefs.current.filter((el): el is HTMLSpanElement => Boolean(el));
 
       if (rm) {
         if (questionEls.length) {
           gsap.set(questionEls[0], { autoAlpha: 1, yPercent: 0, rotateX: 0, clearProps: 'transform' });
           if (questionEls.length > 1) {
             gsap.set(questionEls.slice(1), { autoAlpha: 0, yPercent: 0, rotateX: 0, clearProps: 'transform' });
+          }
+        }
+        if (taglineEls.length) {
+          gsap.set(taglineEls[0], { autoAlpha: 1, y: 0, clearProps: 'transform' });
+          if (taglineEls.length > 1) {
+            gsap.set(taglineEls.slice(1), { autoAlpha: 0, y: 0, clearProps: 'transform' });
           }
         }
         if (underlineRef.current) {
@@ -62,6 +70,13 @@ export default function HeroHeadline({ ctaHref, ctaExternal }: Props) {
           transformPerspective: 1000,
           transformOrigin: '50% 50%',
         });
+
+        if (taglineEls.length) {
+          gsap.set(taglineEls[0], { autoAlpha: 1, y: 0 });
+          if (taglineEls.length > 1) {
+            gsap.set(taglineEls.slice(1), { autoAlpha: 0, y: 10 });
+          }
+        }
 
         carouselTl = gsap.timeline({ repeat: -1 });
 
@@ -118,6 +133,33 @@ export default function HeroHeadline({ ctaHref, ctaExternal }: Props) {
             },
             at + transitionDuration * 0.16,
           );
+
+          const currentTagline = taglineEls[idx];
+          const nextTagline =
+            taglineEls.length > 1 ? taglineEls[(idx + 1) % taglineEls.length] : undefined;
+          if (currentTagline && nextTagline && currentTagline !== nextTagline) {
+            carouselTl!.set(nextTagline, { autoAlpha: 0, y: 10 }, at);
+            carouselTl!.to(
+              currentTagline,
+              {
+                y: -6,
+                autoAlpha: 0,
+                duration: transitionDuration * 0.45,
+                ease: 'power2.in',
+              },
+              at,
+            );
+            carouselTl!.to(
+              nextTagline,
+              {
+                y: 0,
+                autoAlpha: 1,
+                duration: transitionDuration * 0.68,
+                ease: 'power3.out',
+              },
+              at + transitionDuration * 0.22,
+            );
+          }
         });
       }
 
@@ -357,12 +399,25 @@ export default function HeroHeadline({ ctaHref, ctaExternal }: Props) {
         </p>
       </div>
 
-      {/* Supporting Subcopy */}
+      {/* Supporting Dynamic Taglines (synchronized with rotating hero questions) */}
       <p
         ref={copyRef}
-        className="mx-auto mt-3 max-w-xl px-1 text-sm leading-relaxed text-ivory/85 sm:text-[15px] lg:mx-0 lg:mt-[clamp(0.65rem,0.8vw,1.35rem)] lg:max-w-[46ch] lg:px-0 lg:text-[clamp(0.9rem,0.88vw,1.7rem)]"
+        className="mx-auto mt-3 grid min-h-[4.9em] max-w-xl items-start justify-items-center px-1 text-sm leading-relaxed text-ivory/85 sm:min-h-[3.3em] sm:text-[15px] lg:mx-0 lg:mt-[clamp(0.65rem,0.8vw,1.35rem)] lg:min-h-[4.9em] lg:max-w-[46ch] lg:justify-items-start lg:px-0 lg:text-[clamp(0.9rem,0.88vw,1.7rem)]"
       >
-        {heroContent.subcopy}
+        {heroContent.rotatingTaglines.map((tagline, idx) => (
+          <span
+            key={tagline}
+            ref={(el) => {
+              taglineRefs.current[idx] = el;
+            }}
+            style={{ gridArea: '1 / 1' }}
+            className={`inline-block max-w-full will-change-transform ${
+              idx === 0 ? '' : 'invisible opacity-0'
+            }`}
+          >
+            {tagline}
+          </span>
+        ))}
       </p>
 
       {/* Clear Conversion CTAs */}

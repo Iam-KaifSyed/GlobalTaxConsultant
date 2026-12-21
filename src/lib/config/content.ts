@@ -20,6 +20,16 @@ export const heroContent = {
     'Need to Protect Your Brand?',
     'Planning to Import or Export?',
   ] as const,
+  rotatingTaglines: [
+    'Launch your restaurant, cloud kitchen, or food brand faster with 24-hour priority FSSAI licensing, spotless documentation, and zero compliance delays.',
+    'Turn your venture into a compliant, bank-ready enterprise with tailored entity structuring, core registrations, and dedicated local tax guidance.',
+    'Unlock seamless B2B invoicing, input tax credits, and marketplace onboarding with 24-hour priority GSTIN filing and ongoing return support.',
+    'Open your retail store or commercial outlet smoothly with 24-hour priority Labour Licence, GHMC Trade Licence, and premises compliance.',
+    'Unlock MSME loans, government tenders, and 50% trademark fee rebates faster with 24-hour priority Udyam registration and accurate NIC mapping.',
+    'Incorporate your Private Limited, LLP, or OPC smoothly with complete SPICe+ filings, DSC tokens, PAN, TAN, and investor-ready compliance.',
+    'Secure exclusive legal rights over your brand name and logo through thorough IP India searches, class mapping, and trademark filings.',
+    'Expand into global markets confidently with rapid DGFT Import Export Code registration, AD code guidance, and Class 3 DSC setup.',
+  ] as const,
   headlineTailLead: "We've Got You",
   headlineAccent: 'Covered.',
   priorityDuration: '24 HOURS*',
@@ -31,8 +41,6 @@ export const heroContent = {
     { label: 'MSME Registration', href: '/services/msme-registration' },
   ] as const,
   priorityFootnote: '*Subject to complete documents & government portal availability.',
-  subcopy:
-    'Fast-track Food, Labour, Trade, GST & MSME registrations alongside Pvt Ltd, LLP, ITR & TDS filing, IEC, Trademark, DSC and ISO certification in Hyderabad.',
   primaryCta: { label: 'Book a Consultation', href: '/contact' },
   secondaryCta: { label: 'Explore Services', href: '#services-explorer' },
 } as const;
