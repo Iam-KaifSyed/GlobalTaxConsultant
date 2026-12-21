@@ -295,20 +295,20 @@ export default function HeroHeadline({ ctaHref, ctaExternal }: Props) {
       {/* Eyebrow Badge */}
       <div
         ref={eyebrowRef}
-        className="mb-3 inline-flex items-center gap-2 rounded-full border border-champagne/35 bg-midnight/65 px-3.5 py-1.5 backdrop-blur-md lg:mb-[clamp(0.7rem,0.95vw,1.6rem)] lg:gap-2.5 lg:px-[clamp(0.9rem,0.9vw,1.55rem)] lg:py-[clamp(0.34rem,0.38vw,0.68rem)]"
+        className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-champagne/35 bg-midnight/65 px-3 py-1 backdrop-blur-md lg:mb-[clamp(0.7rem,0.95vw,1.6rem)] lg:gap-2.5 lg:px-[clamp(0.9rem,0.9vw,1.55rem)] lg:py-[clamp(0.34rem,0.38vw,0.68rem)]"
       >
         <span
-          className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-champagne lg:h-[clamp(0.45rem,0.45vw,0.8rem)] lg:w-[clamp(0.45rem,0.45vw,0.8rem)]"
+          className="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-champagne lg:h-[clamp(0.45rem,0.45vw,0.8rem)] lg:w-[clamp(0.45rem,0.45vw,0.8rem)]"
           aria-hidden="true"
         />
-        <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-gold-bright lg:text-[clamp(0.65rem,0.65vw,1.15rem)]">
+        <span className="font-mono text-[9.5px] font-semibold uppercase leading-tight tracking-[0.1em] text-gold-bright sm:text-[10px] sm:tracking-[0.14em] lg:text-[clamp(0.65rem,0.65vw,1.15rem)] lg:tracking-[0.16em]">
           {heroContent.eyebrow}
         </span>
       </div>
 
       {/* Compact Fixed-Height Rotating Question Hero Headline + Permanent Response */}
       <h1
-        className="font-display font-extrabold tracking-[-0.03em] text-ivory"
+        className="font-hero-serif font-bold tracking-normal text-ivory lg:font-display lg:font-extrabold lg:tracking-[-0.03em]"
         style={{ textShadow: 'var(--theme-hero-text-shadow)' }}
       >
         {/* Static SEO-friendly & screen-reader accessible primary topic */}
@@ -316,7 +316,7 @@ export default function HeroHeadline({ ctaHref, ctaExternal }: Props) {
 
         {/* Fixed-height masked 3D rotateX question stage (prevents layout shifts across all 8 questions) */}
         <span
-          className="grid min-h-[2.55em] items-center justify-items-center overflow-y-clip py-[0.12em] text-[clamp(1.38rem,5.6vw,2.25rem)] leading-[1.14] [perspective:1000px] sm:min-h-[2.45em] lg:min-h-[2.45em] lg:justify-items-start lg:text-[clamp(1.95rem,2.65vw,4.15rem)]"
+          className="grid min-h-[3.75em] items-center justify-items-center overflow-y-clip py-[0.12em] text-[clamp(2.25rem,9vw,3rem)] font-bold leading-[1.16] tracking-normal [perspective:1000px] sm:min-h-[2.6em] lg:min-h-[2.45em] lg:justify-items-start lg:text-[clamp(1.95rem,2.65vw,4.15rem)] lg:font-extrabold lg:leading-[1.14] lg:tracking-[-0.03em]"
           aria-hidden="true"
         >
           {heroContent.rotatingQuestions.map((question, idx) => (
@@ -326,7 +326,7 @@ export default function HeroHeadline({ ctaHref, ctaExternal }: Props) {
                 questionRefs.current[idx] = el;
               }}
               style={{ gridArea: '1 / 1' }}
-              className={`hero-accent-gradient inline-block max-w-full text-balance will-change-transform ${
+              className={`hero-question-text inline-block max-w-full text-balance will-change-transform ${
                 idx === 0 ? '' : 'invisible opacity-0'
               }`}
             >
@@ -336,14 +336,14 @@ export default function HeroHeadline({ ctaHref, ctaExternal }: Props) {
         </span>
 
         {/* Permanent Response Below */}
-        <span className="mt-1 block text-[clamp(1.25rem,4.8vw,1.9rem)] leading-[1.15] text-ivory/95 lg:mt-[0.18em] lg:text-[clamp(1.48rem,1.95vw,3.05rem)]">
+        <span className="mt-1 block text-[clamp(1.375rem,5.6vw,1.625rem)] font-normal leading-[1.28] tracking-normal text-ivory/95 lg:mt-[0.18em] lg:text-[clamp(1.48rem,1.95vw,3.05rem)] lg:font-extrabold lg:leading-[1.15] lg:tracking-[-0.03em]">
           <span>{heroContent.headlineTailLead} </span>
           <span className="relative inline-block align-baseline">
-            <span className="inline-block font-serif text-[1.16em] italic font-bold text-gold-bright">
+            <span className="hero-champagne-accent inline-block pr-[0.06em] font-hero-serif text-[1.06em] italic font-normal tracking-normal lg:pr-0 lg:font-serif lg:text-[1.16em] lg:font-bold">
               {heroContent.headlineAccent}
             </span>
             <svg
-              className="pointer-events-none absolute -bottom-1 left-0 h-2 w-full text-champagne lg:-bottom-[0.14em] lg:h-[0.24em]"
+              className="pointer-events-none absolute -bottom-1 left-0 h-2 w-full text-champagne/85 lg:-bottom-[0.14em] lg:h-[0.24em] lg:text-champagne"
               viewBox="0 0 140 12"
               preserveAspectRatio="none"
               aria-hidden="true"
@@ -352,7 +352,7 @@ export default function HeroHeadline({ ctaHref, ctaExternal }: Props) {
                 ref={underlineRef}
                 d="M2,9 Q70,1 138,8"
                 stroke="currentColor"
-                strokeWidth="2.8"
+                strokeWidth="2.2"
                 strokeLinecap="round"
                 fill="none"
               />
@@ -364,45 +364,87 @@ export default function HeroHeadline({ ctaHref, ctaExternal }: Props) {
       {/* Compact 24 HOURS* Priority Processing Highlight */}
       <div
         ref={priorityRef}
-        className="mx-auto mt-3.5 max-w-xl rounded-2xl border border-champagne/40 bg-midnight/75 p-3 text-left shadow-medium backdrop-blur-md sm:p-3.5 lg:mx-0 lg:mt-[clamp(0.8rem,1vw,1.75rem)] lg:max-w-[52ch]"
+        className="mx-auto mt-2.5 max-w-md rounded-xl border border-champagne/35 bg-midnight/75 px-3 py-2 text-center shadow-medium backdrop-blur-md sm:max-w-lg lg:mx-0 lg:mt-[clamp(0.8rem,1vw,1.75rem)] lg:max-w-[52ch] lg:rounded-2xl lg:border-champagne/40 lg:p-3.5 lg:text-left"
       >
-        <div className="flex flex-wrap items-center justify-center gap-2 lg:justify-start">
-          <span className="badge-24h badge-24h--dark !px-2.5 !py-1 !text-[10.5px] sm:!text-[11px]">
-            <span className="badge-24h-dot" aria-hidden="true" />
-            <Clock className="h-3.5 w-3.5 shrink-0 text-gold-bright" aria-hidden="true" />
-            <span>{heroContent.priorityDuration}</span>
-          </span>
-          <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-ivory/95 sm:text-[11px]">
-            {heroContent.priorityTagline}
-          </span>
+        {/* Mobile (<1024px): Compact 50%-height layout */}
+        <div className="lg:hidden">
+          <div className="flex flex-nowrap items-center justify-center gap-1 min-[360px]:gap-1.5">
+            <span className="badge-24h badge-24h--dark shrink-0 !px-1.5 !py-0.5 !text-[9px] min-[360px]:!px-2 min-[360px]:!text-[9.5px] sm:!text-[10px]">
+              <span className="badge-24h-dot" aria-hidden="true" />
+              <Clock className="h-3 w-3 shrink-0 text-gold-bright" aria-hidden="true" />
+              <span>{heroContent.priorityDuration}</span>
+            </span>
+            <span className="whitespace-nowrap font-mono text-[8px] font-semibold uppercase tracking-[0.01em] text-ivory/95 min-[360px]:text-[9.5px] min-[360px]:tracking-[0.04em] min-[390px]:text-[10px] min-[390px]:tracking-[0.07em]">
+              {heroContent.priorityTagline}
+            </span>
+          </div>
+
+          <nav
+            className="mt-1 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 text-xs font-medium text-ivory/95"
+            aria-label="24-hour priority processing services"
+          >
+            {heroContent.priorityServices.map((item, idx) => (
+              <span key={item.href} className="inline-flex items-center gap-1.5">
+                {idx > 0 && (
+                  <span className="text-champagne/65" aria-hidden="true">
+                    ·
+                  </span>
+                )}
+                <a
+                  href={item.href}
+                  className="py-0.5 underline-offset-2 transition-colors hover:text-gold-bright hover:underline"
+                >
+                  {item.label.replace(/\s+(Licence|Registration)$/i, '')}
+                </a>
+              </span>
+            ))}
+          </nav>
+
+          <p className="mt-1 text-center text-[11px] leading-snug text-muted-light">
+            {heroContent.priorityFootnote}
+          </p>
         </div>
 
-        <ul
-          className="mt-2 flex flex-wrap items-center justify-center gap-1.5 lg:justify-start"
-          aria-label="24-hour priority processing services"
-        >
-          {heroContent.priorityServices.map((item) => (
-            <li key={item.href}>
-              <a
-                href={item.href}
-                className="inline-flex min-h-[30px] items-center gap-1.5 rounded-lg border border-champagne/30 bg-royal-navy/80 px-2.5 py-1 text-xs font-semibold text-ivory transition-all duration-200 hover:border-champagne hover:bg-champagne hover:text-btn-primary-fg"
-              >
-                <span className="h-1.5 w-1.5 rounded-full bg-champagne" aria-hidden="true" />
-                <span>{item.label}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
+        {/* Desktop (>=1024px): Preserved original priority card layout */}
+        <div className="hidden lg:block">
+          <div className="flex flex-wrap items-center justify-start gap-2">
+            <span className="badge-24h badge-24h--dark !px-2.5 !py-1 !text-[11px]">
+              <span className="badge-24h-dot" aria-hidden="true" />
+              <Clock className="h-3.5 w-3.5 shrink-0 text-gold-bright" aria-hidden="true" />
+              <span>{heroContent.priorityDuration}</span>
+            </span>
+            <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-ivory/95">
+              {heroContent.priorityTagline}
+            </span>
+          </div>
 
-        <p className="mt-1.5 text-center text-[11px] leading-snug text-muted-light lg:text-left">
-          {heroContent.priorityFootnote}
-        </p>
+          <ul
+            className="mt-2 flex flex-wrap items-center justify-start gap-1.5"
+            aria-label="24-hour priority processing services"
+          >
+            {heroContent.priorityServices.map((item) => (
+              <li key={item.href}>
+                <a
+                  href={item.href}
+                  className="inline-flex min-h-[30px] items-center gap-1.5 rounded-lg border border-champagne/30 bg-royal-navy/80 px-2.5 py-1 text-xs font-semibold text-ivory transition-all duration-200 hover:border-champagne hover:bg-champagne hover:text-btn-primary-fg"
+                >
+                  <span className="h-1.5 w-1.5 rounded-full bg-champagne" aria-hidden="true" />
+                  <span>{item.label}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+
+          <p className="mt-1.5 text-left text-[11px] leading-snug text-muted-light">
+            {heroContent.priorityFootnote}
+          </p>
+        </div>
       </div>
 
       {/* Supporting Dynamic Taglines (synchronized with rotating hero questions) */}
       <p
         ref={copyRef}
-        className="mx-auto mt-3 grid min-h-[4.9em] max-w-xl items-start justify-items-center px-1 text-sm leading-relaxed text-ivory/85 sm:min-h-[3.3em] sm:text-[15px] lg:mx-0 lg:mt-[clamp(0.65rem,0.8vw,1.35rem)] lg:min-h-[4.9em] lg:max-w-[46ch] lg:justify-items-start lg:px-0 lg:text-[clamp(0.9rem,0.88vw,1.7rem)]"
+        className="mx-auto mt-2.5 grid min-h-[4.6em] max-w-xl items-start justify-items-center px-1 text-[13.5px] leading-relaxed text-ivory/85 sm:min-h-[3.3em] sm:text-[15px] lg:mx-0 lg:mt-[clamp(0.65rem,0.8vw,1.35rem)] lg:min-h-[4.9em] lg:max-w-[46ch] lg:justify-items-start lg:px-0 lg:text-[clamp(0.9rem,0.88vw,1.7rem)]"
       >
         {heroContent.rotatingTaglines.map((tagline, idx) => (
           <span
@@ -423,7 +465,7 @@ export default function HeroHeadline({ ctaHref, ctaExternal }: Props) {
       {/* Clear Conversion CTAs */}
       <div
         ref={ctasRef}
-        className="mt-4 flex flex-col items-center justify-center gap-2.5 px-1 sm:flex-row lg:mt-[clamp(0.95rem,1.15vw,2rem)] lg:flex-wrap lg:items-stretch lg:justify-start lg:gap-[clamp(0.7rem,0.8vw,1.35rem)] lg:px-0"
+        className="mt-3 flex flex-col items-center justify-center gap-2 px-1 sm:flex-row lg:mt-[clamp(0.95rem,1.15vw,2rem)] lg:flex-wrap lg:items-stretch lg:justify-start lg:gap-[clamp(0.7rem,0.8vw,1.35rem)] lg:px-0"
       >
         <a
           href={ctaHref}

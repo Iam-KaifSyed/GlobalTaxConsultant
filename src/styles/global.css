@@ -1,5 +1,62 @@
 @import "tailwindcss";
 
+/* Self-hosted licensed WOFF2 fonts for mobile hero heading typography:
+ * - Libre Baskerville (SIL Open Font License 1.1, see /fonts/LIBRE-BASKERVILLE-OFL.txt)
+ */
+@font-face {
+  font-family: "Libre Baskerville";
+  src: url("/fonts/libre-baskerville-latin-ext-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Libre Baskerville";
+  src: url("/fonts/libre-baskerville-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+@font-face {
+  font-family: "Libre Baskerville";
+  src: url("/fonts/libre-baskerville-latin-ext-400-italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Libre Baskerville";
+  src: url("/fonts/libre-baskerville-latin-400-italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+@font-face {
+  font-family: "Libre Baskerville";
+  src: url("/fonts/libre-baskerville-latin-ext-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Libre Baskerville";
+  src: url("/fonts/libre-baskerville-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
 @theme {
   --color-midnight: #080D16;
   --color-royal-navy: #111B2B;
@@ -21,6 +78,7 @@
   --font-serif: "Cormorant Garamond", Georgia, serif;
   --font-body: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-hero-serif: "Libre Baskerville", Georgia, serif;
   --shadow-subtle: 0 4px 6px -1px rgba(8,13,22,.10), 0 2px 4px -1px rgba(8,13,22,.06);
   --shadow-medium: 0 10px 15px -3px rgba(8,13,22,.12), 0 4px 6px -1px rgba(8,13,22,.07);
   --shadow-large: 0 20px 35px -8px rgba(8,13,22,.26), 0 10px 15px -5px rgba(8,13,22,.12);
@@ -359,6 +417,34 @@
     background-clip: text;
     color: transparent;
   }
+  .hero-champagne-accent {
+    color: color-mix(in srgb, var(--color-champagne) 52%, var(--color-gold-bright) 48%);
+  }
+  .hero-question-text {
+    color: var(--color-ivory);
+  }
+  @media (min-width: 1024px) {
+    .hero-champagne-accent {
+      color: var(--color-gold-bright);
+    }
+    .hero-question-text {
+      background-image: linear-gradient(
+        110deg,
+        var(--color-gold-bright) 0%,
+        var(--color-champagne) 22%,
+        var(--color-ivory) 44%,
+        var(--color-gold-bright) 62%,
+        var(--color-champagne) 82%,
+        var(--color-gold-bright) 100%
+      );
+      background-size: 220% 100%;
+      background-position: 0% 50%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: hero-accent-shimmer 5.5s ease-in-out infinite;
+    }
+  }
   .hero-accent-gradient {
     background-image: linear-gradient(
       110deg,
@@ -475,7 +561,8 @@
     transition-duration: 0ms, 0ms, 0ms, 0s;
     transition-delay: 0ms, 0ms, 0ms, 0s;
   }
-  .hero-accent-gradient {
+  .hero-accent-gradient,
+  .hero-question-text {
     animation: none !important;
   }
   .badge-24h,
