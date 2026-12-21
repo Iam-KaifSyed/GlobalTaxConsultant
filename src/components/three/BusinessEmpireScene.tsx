@@ -12,6 +12,8 @@ import { createStudioEnvironment } from './studioEnv';
 import { createEmpireTextures } from './empireTextures';
 import { createGlobeTextures } from './globeTextures';
 import { normalizeModelByBounds, type NormalizedModelMetrics } from './modelBounds';
+import { createServiceLogoTexturePool } from './serviceLogoTextures';
+import { createStageBillboardRegistry, StageLogoBillboards } from './StageLogoBillboards';
 import {
   BusinessRegistrationDiorama,
   GlassCorporateSkyline,
@@ -405,6 +407,15 @@ export default function BusinessEmpireScene({
     () => (mountStep >= 1 ? createGlobeTextures('xs') : null),
     [mountStep >= 1],
   );
+  const logoPool = useMemo(() => {
+    if (journeyStep < 1) return null;
+    return createServiceLogoTexturePool(
+      config.textureRes,
+      gl.capabilities.getMaxAnisotropy(),
+      () => invalidate(),
+    );
+  }, [journeyStep >= 1, config.textureRes, gl, invalidate]);
+  const billboardRegistry = useMemo(() => createStageBillboardRegistry(), []);
 
   useEffect(() => () => {
     textures.dispose();
@@ -413,6 +424,10 @@ export default function BusinessEmpireScene({
   useEffect(() => () => {
     globeTextures?.dispose();
   }, [globeTextures]);
+
+  useEffect(() => () => {
+    logoPool?.dispose();
+  }, [logoPool]);
 
   useEffect(() => {
     if (appliedThemeIdRef.current === theme.id) return;
@@ -788,6 +803,21 @@ export default function BusinessEmpireScene({
       grp.rotation.x = step(grp.rotation.x, targetRotX, isDragging ? 22 : 10);
     });
 
+    if (isJourneyStage && worldRef.current) {
+      worldRef.current.updateMatrixWorld(true);
+      billboardRegistry.update(
+        activeStage,
+        stageGroups[activeStage],
+        t,
+        dt,
+        camera,
+        isAnimated,
+        motionScale,
+        activeMetrics,
+        logoPool,
+      );
+    }
+
     if (sweepLightRef.current && isAnimated) {
       sweepLightRef.current.position.set(
         Math.cos(t * 0.58) * 4.2,
@@ -860,6 +890,7 @@ export default function BusinessEmpireScene({
             <group ref={norm0Ref}>
               <BusinessRegistrationDiorama textures={textures} animated={isAnimated} accent={accent} />
             </group>
+            <StageLogoBillboards stageIdx={0} logoPool={logoPool} accent={accent} registry={billboardRegistry} />
           </group>
         )}
 
@@ -869,6 +900,7 @@ export default function BusinessEmpireScene({
             <group ref={norm1Ref}>
               <GstTaxationDiorama textures={textures} animated={isAnimated} accent={accent} />
             </group>
+            <StageLogoBillboards stageIdx={1} logoPool={logoPool} accent={accent} registry={billboardRegistry} />
           </group>
         )}
 
@@ -878,6 +910,7 @@ export default function BusinessEmpireScene({
             <group ref={norm2Ref}>
               <LicencesPermitsDiorama textures={textures} animated={isAnimated} accent={accent} />
             </group>
+            <StageLogoBillboards stageIdx={2} logoPool={logoPool} accent={accent} registry={billboardRegistry} />
           </group>
         )}
 
@@ -892,6 +925,7 @@ export default function BusinessEmpireScene({
                 highDetail={config.highDetail}
               />
             </group>
+            <StageLogoBillboards stageIdx={3} logoPool={logoPool} accent={accent} registry={billboardRegistry} />
           </group>
         )}
 
@@ -907,6 +941,7 @@ export default function BusinessEmpireScene({
                 sphereSegments={config.sphereSegments}
               />
             </group>
+            <StageLogoBillboards stageIdx={4} logoPool={logoPool} accent={accent} registry={billboardRegistry} />
           </group>
         )}
 
@@ -916,6 +951,7 @@ export default function BusinessEmpireScene({
             <group ref={norm5Ref}>
               <SwiggyZomatoDiorama textures={textures} animated={isAnimated} accent={accent} />
             </group>
+            <StageLogoBillboards stageIdx={5} logoPool={logoPool} accent={accent} registry={billboardRegistry} />
           </group>
         )}
 
@@ -925,6 +961,7 @@ export default function BusinessEmpireScene({
             <group ref={norm6Ref}>
               <WebsiteDigitalDiorama textures={textures} animated={isAnimated} accent={accent} />
             </group>
+            <StageLogoBillboards stageIdx={6} logoPool={logoPool} accent={accent} registry={billboardRegistry} />
           </group>
         )}
       </group>

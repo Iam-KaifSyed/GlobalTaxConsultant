@@ -9,6 +9,8 @@ export interface NormalizedModelMetrics {
   innerRingRadius: number;
   /** Fitted outer orbital ring radius preserving ring ratio */
   outerRingRadius: number;
+  /** Normalized half-extents of the bounding box around (0,0,0) */
+  halfExtents: { x: number; y: number; z: number };
   /** Number of meshes measured (used to detect async child mounts like globe/orbit) */
   meshCount: number;
 }
@@ -217,6 +219,11 @@ export function normalizeModelByBounds(
     fittedRadius,
     innerRingRadius,
     outerRingRadius,
+    halfExtents: {
+      x: _size.x * 0.5 * scale,
+      y: _size.y * 0.5 * scale,
+      z: _size.z * 0.5 * scale,
+    },
     meshCount: entries.length,
   };
 }
