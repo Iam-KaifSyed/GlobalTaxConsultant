@@ -4,24 +4,6 @@ import { categories, services, type ServiceCategory } from '../../lib/services';
 import { prefillEnquiry } from '../../lib/prefillEnquiry';
 import { WhatsAppCardLink } from '../ui/WhatsAppIcon';
 
-const iconPaths: Record<string, string> = {
-  FileText: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6 M16 13H8 M16 17H8',
-  Receipt: 'M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z M8 7h8 M8 11h8 M8 15h5',
-  Users: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M22 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75',
-  Building2: 'M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18 M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2 M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2 M10 6h4 M10 10h4 M10 14h4 M10 18h4',
-  Briefcase: 'M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16 M2 7a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z',
-  BadgeCheck: 'M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z M9 12l2 2 4-4',
-  Award: 'M12 14a6 6 0 1 0 0-12 6 6 0 0 0 0 12 M15.5 12.9 17 22l-5-3-5 3 1.5-9.1',
-  UtensilsCrossed: 'm16 2-2.3 2.3a28.4 28.4 0 0 0-5.3 5.8 28.1 28.1 0 0 0-1.9 3.4L2 8 M5.8 2.5C4 4.2 4 7 5.8 8.5 m1.2 4.5-2.1-2.1a26.6 26.6 0 0 1 1.9-3.4L12 20.5a28.4 28.4 0 0 1 1 1.8',
-  Store: 'm2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7 M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8 M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4 M2 7h20',
-  HardHat: 'M10 10V6a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4 M4 16a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v3a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z',
-  ShieldCheck: 'M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z m-3 7 2 2 4-4',
-  Globe2: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20 M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20 M2 12h20',
-  Bike: 'M18.5 21a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7 M5.5 21a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7 M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2 M12 17.5V14l-3-3 4-3 2 3h2',
-  MonitorSmartphone: 'M5 7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v12H5z M5 7h14 M9 21h6 M2 17v1a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-1',
-  Usb: 'M10 7a1 1 0 1 0 0-2 1 1 0 0 0 0 2 M4 20a1 1 0 1 0 0-2 1 1 0 0 0 0 2 M4.7 19.3 19 5 M21 3l-3 1 2 2Z M9.26 7.68 5 12l2 5 M10 14l5 2 3.5-3.5',
-};
-
 export default function ServicesExplorer() {
   const [active, setActive] = useState<ServiceCategory | 'All'>('All');
   const [query, setQuery] = useState('');
@@ -177,21 +159,16 @@ export default function ServicesExplorer() {
                       <div className="relative z-10">
                         <div className="flex items-start justify-between gap-3">
                           <span
-                            className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-champagne/30 bg-midnight text-champagne transition-transform duration-300 group-hover:scale-110"
+                            className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-light-border bg-white p-1.5 shadow-subtle transition-transform duration-300 group-hover:scale-105 sm:h-16 sm:w-16"
                             aria-hidden="true"
                           >
-                            <svg
-                              width="22"
-                              height="22"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="1.8"
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                            >
-                              <path d={iconPaths[s.icon] ?? iconPaths.FileText} />
-                            </svg>
+                            <img
+                              src={`/images/services/${s.slug}.webp`}
+                              alt=""
+                              loading="lazy"
+                              decoding="async"
+                              className="h-full w-full select-none object-contain"
+                            />
                           </span>
                           <div className="flex flex-col items-end gap-1.5">
                             <span className="rounded-full border border-light-border bg-surface-alt px-3 py-1 text-right font-mono text-[10px] font-semibold uppercase leading-snug tracking-[0.12em] text-dark-gold-text">
@@ -206,7 +183,7 @@ export default function ServicesExplorer() {
                           </div>
                         </div>
 
-                        <h3 className="mt-5 font-display text-xl font-bold leading-snug text-heading transition-colors group-hover:text-dark-gold-text">
+                        <h3 className="mt-4 font-display text-xl font-bold leading-snug text-heading transition-colors group-hover:text-dark-gold-text">
                           {s.title}
                         </h3>
                         <p className="mt-1 text-sm font-semibold text-ink/80">{s.tagline}</p>
@@ -215,7 +192,7 @@ export default function ServicesExplorer() {
                         </p>
                       </div>
 
-                      <div className="relative z-10 mt-5 flex items-center justify-between gap-2 border-t border-light-border/70 pt-4">
+                      <div className="relative z-10 mt-4 flex items-center justify-between gap-2 border-t border-light-border/70 pt-4">
                         <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-alt px-3 py-1.5 text-xs font-semibold text-dark-gold-text transition-colors group-hover:bg-champagne/20">
                           <RotateCcw className="h-3.5 w-3.5 transition-transform duration-500 group-hover:rotate-180" aria-hidden="true" />
                           <span>Flip for docs</span>
